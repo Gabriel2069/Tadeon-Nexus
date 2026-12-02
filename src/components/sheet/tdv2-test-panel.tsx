@@ -1,3 +1,4 @@
+import { LeiturasNovembro } from "./tdv2-november-readings";
 import { TdvTestWeave } from "./tdv2-visual-instruments";
 import { TdvDie } from "./tdv2-emblem";
 import { useState } from "react";
@@ -486,6 +487,10 @@ export function TdvTestPanel({
   return (
     <div className="tdv-test-panel">
       {intro}
+      {character.foundation?.revision === "TDV-2026-11-23" && (
+        <LeiturasNovembro key={JSON.stringify([request.matrix, request.alinhavo])}
+          character={character} matrix={request.matrix} alinhavo={request.alinhavo} canEdit={canEdit} />
+      )}
       {quick ? (
         <>
           {selection}
