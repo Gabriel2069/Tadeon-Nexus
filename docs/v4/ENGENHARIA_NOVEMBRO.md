@@ -24,3 +24,7 @@ A criação no dashboard de desenvolvimento aceita a revisão TDV-2026-11-23 qua
 O roteiro de PostgreSQL carrega scripts/fixtures/tdv-novembro.sql somente no banco de teste. Confere o registro do resultado, a cobrança de 1 PE, a recusa da repetição com versão desatualizada e a leitura conforme o papel. O roteiro de navegador usa NEXUS_AUDIT_SCOPE=november-play para jogar, salvar, recarregar e conferir a leitura do Mestre. A criação de produção continua na Fundação VIII.
 
 A habilitação no banco real depende da reconciliação do esquema e da revisão operacional completa. Desvio com dois Prumos, Arremate com Corte e rodada por etapas continuam pendentes. Os resultados de navegador usam serviços simulados. O playtest em mesa e a inspeção em dispositivos físicos têm verificações próprias.
+
+## Leituras avulsas da revisão de novembro
+
+A Ficha oferece Desvio com dois Prumos, tolerância declarada e alocação sequencial dos d4. Arremate compara um único Dado de Corte com as faces originais e conserva igualdade. Um Corte em Desvio precede as correções. Este instrumento digital utiliza os graus da ficha e apresenta a leitura na sessão aberta. Registro na cena, custos e modificadores temporários seguem pendentes para esses procedimentos. Referência do lote: NEX-047, Caderno do Motor de novembro.
