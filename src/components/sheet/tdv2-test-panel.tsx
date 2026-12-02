@@ -489,7 +489,7 @@ export function TdvTestPanel({
       {intro}
       {character.foundation?.revision === "TDV-2026-11-23" && (
         <LeiturasNovembro key={JSON.stringify([request.matrix, request.alinhavo])}
-          character={character} matrix={request.matrix} alinhavo={request.alinhavo} canEdit={canEdit} />
+          onChange={resolver ? undefined : onChange} character={character} matrix={request.matrix} alinhavo={request.alinhavo} canEdit={canEdit} />
       )}
       {quick ? (
         <>
