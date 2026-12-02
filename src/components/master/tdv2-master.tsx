@@ -758,6 +758,12 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
                     {row.tdv2_data.foundation?.revision === "TDV-2026-11-23" && (
                       <span className="tdv-note">
                         {row.tdv2_data.resources.pe} PE · {row.tdv2_data.scene.tests?.at(-1)?.intention ?? "Nenhum teste registrado"}
+                        {row.tdv2_data.scene.paidEvents?.filter((event) => event.reading).map((event) => (
+                          <span key={event.id}>
+                            <br />
+                            {event.source} · {event.pe} PE · {event.pi} PI
+                          </span>
+                        ))}
                       </span>
                     )}
                     <Button

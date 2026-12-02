@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { constitution, DICE, type Matrix, type TdvCharacter } from "@/lib/tdv2";
+import { constitution, DICE, prepareTest, uid, type Matrix, type TdvCharacter } from "@/lib/tdv2";
 import { capacidadeDesvio, lerCorte, lerDesvio, type Correção } from "@/lib/tdv2-november-readings";
-import { TdvSelect } from "./tdv2-fields";
+import { payDeclared } from "@/lib/tdv2-play";
+import { TdvField, TdvNumber, TdvSelect } from "./tdv2-fields";
 
 type Sessão = {
+  id: string;
+  bonus: number;
   fios: [number, number];
   corte: number;
   limite: number;
@@ -20,16 +23,22 @@ export function LeiturasNovembro({
   matrix,
   alinhavo,
   canEdit,
+  onChange,
 }: {
   character: TdvCharacter;
   matrix: Matrix;
   alinhavo: string;
   canEdit: boolean;
+  onChange?: (next: TdvCharacter) => void;
 }) {
   const [modo, escolher] = useState("Desvio");
   const [dado, definirCorte] = useState("Sem Corte");
   const [exigência, definirExigência] = useState("Equilibrado");
   const [sessão, atualizar] = useState<Sessão | null>(null);
+  const [intenção, nomear] = useState("");
+  const [pe, definirPE] = useState(0);
+  const [pi, definirPI] = useState(0);
+  const [erro, informar] = useState("");
   const desvio = modo === "Desvio";
   const bloqueado = !canEdit || !!sessão;
   const resultado =
@@ -37,10 +46,10 @@ export function LeiturasNovembro({
   const leitura = sessão && lerCorte(...sessão.fios, sessão.corte);
   return (
     <details className="tdv-disclosure">
-      <summary>Desvio e Arremate · leitura avulsa</summary>
+      <summary>Desvio e Arremate</summary>
       <p>
-        Usa os graus de {matrix} e {alinhavo} da ficha. A leitura avulsa não gasta reservas nem
-        grava na cena.
+        Usa os graus de {matrix} e {alinhavo} da ficha. Declare a ação e seus custos para registrar
+        a leitura na cena. Deixe a ação vazia para uma leitura avulsa.
       </p>
       <TdvSelect
         label="Procedimento"
@@ -68,24 +77,80 @@ export function LeiturasNovembro({
         onChange={definirCorte}
         disabled={bloqueado}
       />
+      {onChange && (
+        <>
+          <TdvField
+            label="Ação da leitura"
+            value={intenção}
+            onChange={nomear}
+            disabled={bloqueado}
+            short
+          />
+          {intenção.trim() && (
+            <div className="tdv-grid">
+              <TdvNumber
+                label="Custo declarado em PE"
+                value={pe}
+                max={100}
+                onChange={definirPE}
+                disabled={bloqueado}
+              />
+              <TdvNumber
+                label="Custo declarado em PI"
+                value={pi}
+                max={100}
+                onChange={definirPI}
+                disabled={bloqueado}
+              />
+            </div>
+          )}
+        </>
+      )}
+      {erro && <p role="alert">{erro}</p>}
       {!sessão && (
         <Button
           disabled={!canEdit || !character.ready}
           onClick={() => {
-            const c = constitution(character);
-            const m = c.matrices[matrix],
-              a = c.alinhavos[alinhavo] ?? 0;
-            const fios: [number, number] = [rolar(DICE[m]), rolar(desvio ? DICE[m] : DICE[a])];
-            const corte = dado === "Sem Corte" ? 0 : rolar(Number(dado.slice(1)));
-            const limite = capacidadeDesvio(m, a);
-            atualizar({
-              fios,
-              corte,
-              limite,
-              correções: [],
-              pendente: null,
-              encerrada: !desvio || limite === 0 || fios.some((f) => f < corte),
-            });
+            informar("");
+            try {
+              if (intenção.trim().length > 500)
+                throw new Error("Resuma a ação em até 500 caracteres.");
+              const dice = prepareTest(character, {
+                matrix,
+                alinhavo,
+                dt: 2,
+                prumoPro: 0,
+                prumoDes: 0,
+                tentoPro: 0,
+                tentoDes: 0,
+                force: "",
+                extraordinary: false,
+                counterpart: "",
+              });
+              if (intenção.trim() && (pe > character.resources.pe || pi > character.resources.pi))
+                throw new Error("Reservas insuficientes para iniciar a leitura.");
+              const c = constitution(character);
+              const m = c.matrices[matrix],
+                a = c.alinhavos[alinhavo] ?? 0;
+              const fios: [number, number] = [
+                rolar(dice.prumo),
+                rolar(desvio ? dice.prumo : dice.tento),
+              ];
+              const corte = dado === "Sem Corte" ? 0 : rolar(Number(dado.slice(1)));
+              const limite = capacidadeDesvio(m, a);
+              atualizar({
+                id: uid(),
+                bonus: desvio ? 0 : dice.bonus,
+                fios,
+                corte,
+                limite,
+                correções: [],
+                pendente: null,
+                encerrada: !desvio || limite === 0 || fios.some((f) => f < corte),
+              });
+            } catch (e) {
+              informar((e as Error).message);
+            }
           }}
         >
           Iniciar leitura
@@ -156,8 +221,47 @@ export function LeiturasNovembro({
             </>
           ) : (
             <p>
-              Enlace {leitura.enlace} · Ascendente {leitura.ascendente} · Retorno {leitura.retorno}
+              Enlace {leitura.enlace + sessão.bonus}{" "}
+              {sessão.bonus !== 0 && `(modificador ${sessão.bonus})`} · Ascendente{" "}
+              {leitura.ascendente} · Retorno {leitura.retorno}
             </p>
+          )}
+          {sessão.encerrada && intenção.trim() && onChange && (
+            <Button
+              disabled={!canEdit || character.scene.paidEvents?.some((e) => e.id === sessão.id)}
+              onClick={() => {
+                try {
+                  const resumo = desvio
+                    ? `${exigência} · lados ${resultado.lados.join(" e ")} · diferença ${resultado.diferença} · ${resultado.sucesso ? "alcançado" : "não alcançado"}`
+                    : `Enlace ${leitura.enlace + sessão.bonus} · Ascendente ${leitura.ascendente} · Retorno ${leitura.retorno}`;
+                  const source = [
+                    modo,
+                    intenção.trim(),
+                    matrix,
+                    alinhavo,
+                    "Fios " + sessão.fios.join(" e "),
+                    dado + " · face " + sessão.corte,
+                    ...sessão.correções.map((c) => "+" + c.face + " no lado " + (c.lado + 1)),
+                    "Modificador " + sessão.bonus,
+                    resumo,
+                  ].join(" · ");
+                  onChange(
+                    payDeclared(character, {
+                      id: sessão.id,
+                      source,
+                      pe,
+                      pi,
+                      reading: desvio ? "Desvio" : "Arremate",
+                    }),
+                  );
+                  informar("");
+                } catch (e) {
+                  informar((e as Error).message);
+                }
+              }}
+            >
+              Registrar na cena · {pe} PE · {pi} PI
+            </Button>
           )}
           {sessão.encerrada && (
             <Button disabled={!canEdit} onClick={() => atualizar(null)}>

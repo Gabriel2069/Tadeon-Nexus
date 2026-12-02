@@ -311,6 +311,7 @@ export const tdv2CharacterSchema = z
           z.object({
             id: z.string(),
             source: text,
+            reading: z.enum(["Desvio", "Arremate"]).optional(),
             pe: z.number().int().min(0),
             pi: z.number().int().min(0),
           }),

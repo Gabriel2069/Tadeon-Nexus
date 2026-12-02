@@ -37,7 +37,7 @@ export function rest(c: TdvCharacter, name: string, fields: Record<string, strin
 }
 export function payDeclared(
   c: TdvCharacter,
-  event: { id: string; source: string; pe: number; pi: number },
+  event: { id: string; source: string; pe: number; pi: number; reading?: "Desvio" | "Arremate" },
 ): TdvCharacter {
   required(event.id, "Identifique o acontecimento de custo.");
   required(event.source, "Declare de onde vem o custo.");

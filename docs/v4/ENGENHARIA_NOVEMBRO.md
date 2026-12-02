@@ -28,3 +28,7 @@ A habilitação no banco real depende da reconciliação do esquema e da revisã
 ## Leituras avulsas da revisão de novembro
 
 A Ficha oferece Desvio com dois Prumos, tolerância declarada e alocação sequencial dos d4. Arremate compara um único Dado de Corte com as faces originais e conserva igualdade. Um Corte em Desvio precede as correções. Este instrumento digital utiliza os graus da ficha e apresenta a leitura na sessão aberta. Registro na cena, custos e modificadores temporários seguem pendentes para esses procedimentos. Referência do lote: NEX-047, Caderno do Motor de novembro.
+
+## Registro na cena
+
+O Caderno de Regras consolidado em 30/11/2026 orienta a implementação de NEX-047 e NEX-049. Fonte consultada em 02/12/2026: https://docs.google.com/document/d/1JE6QI7h9gJ7V7nh54byYTyDOriatkGNve0cxRqi0wGE/edit. O custo declarado e a leitura concluída compartilham o identificador do acontecimento. O painel privado do Mestre recupera as faces, correções, resultado e custos da cena. O botão de registro está disponível na ficha de novembro e os procedimentos com resolução própria conservam o fluxo anterior.
