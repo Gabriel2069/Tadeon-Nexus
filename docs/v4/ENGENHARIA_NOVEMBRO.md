@@ -32,3 +32,7 @@ A Ficha oferece Desvio com dois Prumos, tolerância declarada e alocação seque
 ## Registro na cena
 
 O Caderno de Regras consolidado em 30/11/2026 orienta a implementação de NEX-047 e NEX-049. Fonte consultada em 02/12/2026: https://docs.google.com/document/d/1JE6QI7h9gJ7V7nh54byYTyDOriatkGNve0cxRqi0wGE/edit. O custo declarado e a leitura concluída compartilham o identificador do acontecimento. O painel privado do Mestre recupera as faces, correções, resultado e custos da cena. O botão de registro está disponível na ficha de novembro e os procedimentos com resolução própria conservam o fluxo anterior.
+
+## Rodada por etapas no Mestre
+
+NEX-049 · Caderno consolidado III.3. O Mestre pode abrir a próxima rodada por etapas. A condução anterior continua disponível nas cenas sem etapa. Abertura conserva a declaração e a escolha individual. Suporte e Intervenção liberam os Impulsos apenas na etapa escolhida. Fechamento expira o saldo. A próxima Abertura renova a economia respeitando Sucumbindo. Respostas dependem de gatilho adjudicado pelo Mestre. Pressão, Urgência e durações dependem da ficção. Declarações permanecem no estado privado de condução.

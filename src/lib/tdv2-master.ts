@@ -12,6 +12,7 @@ export const tdvMasterSchema = z.object({
   urgency: text,
   rest: text,
   round: z.number().int().min(1),
+  phase: z.enum(["Abertura", "Suporte", "Intervenção", "Fechamento"]).optional(),
   pressures: z
     .array(
       z.object({
@@ -31,6 +32,8 @@ export const tdvMasterSchema = z.object({
         sheetId: z.string(),
         name: text,
         cadence: z.number().int().min(0).max(5),
+        actionStage: z.enum(["Suporte", "Intervenção"]).optional(),
+        intention: text.optional(),
         score: z.number().int().nullable(),
         impulses: z.number().int().min(0).max(2),
         response: z.boolean(),
@@ -129,6 +132,8 @@ export function spendImpulse(state: TdvMasterState, id: string, cost: 1 | 2): Td
     ...state,
     participants: state.participants.map((p) => {
       if (p.id !== id) return p;
+      if (state.phase && state.phase !== p.actionStage)
+        throw new Error("Aguarde a etapa declarada para usar Impulsos.");
       if (p.impulses < cost) throw new Error("Impulsos insuficientes nesta rodada.");
       return { ...p, impulses: p.impulses - cost };
     }),
@@ -147,10 +152,12 @@ export function spendResponse(state: TdvMasterState, id: string): TdvMasterState
 export function nextRound(
   state: TdvMasterState,
   sheets: { id: string; tdv2_data: TdvCharacter }[] = [],
+  phased = Boolean(state.phase),
 ): TdvMasterState {
   return {
     ...state,
     round: state.round + 1,
+    ...(phased ? { phase: "Abertura" as const } : {}),
     participants: state.participants.map((p) => {
       const sheet = sheets.find((s) => s.id === p.sheetId),
         exhausted = sheet
@@ -158,6 +165,7 @@ export function nextRound(
           : p.maxImpulses === 1 && p.ordinaryResponse === false;
       return {
         ...p,
+        ...(phased ? { actionStage: undefined, intention: undefined, score: null } : {}),
         maxImpulses: exhausted ? 1 : 2,
         ordinaryResponse: !exhausted,
         impulses: exhausted ? 1 : 2,
@@ -165,6 +173,27 @@ export function nextRound(
       };
     }),
   };
+}
+export function advancePhase(state: TdvMasterState): TdvMasterState {
+  if (
+    state.phase === "Abertura" &&
+    state.participants.some((p) => p.actionStage && !p.intention?.trim())
+  )
+    throw new Error("Declare a intenção dos participantes que vão atuar.");
+  if (state.phase === "Abertura") return { ...state, phase: "Suporte" };
+  if (state.phase === "Suporte")
+    return {
+      ...state,
+      phase: "Intervenção",
+      participants: state.participants.map((p) => ({ ...p, score: null })),
+    };
+  if (state.phase === "Intervenção")
+    return {
+      ...state,
+      phase: "Fechamento",
+      participants: state.participants.map((p) => ({ ...p, impulses: 0, score: null })),
+    };
+  throw new Error("Abra uma nova rodada.");
 }
 export function orderInitiative(state: TdvMasterState): TdvMasterState {
   return {

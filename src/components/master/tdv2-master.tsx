@@ -52,7 +52,7 @@ import {
   OPPOSITION_FIELDS,
   newOpposition,
   newTdvMaster,
-  nextRound,
+  nextRound, advancePhase,
   orderInitiative,
   pressureChange,
   spendImpulse,
@@ -306,7 +306,7 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
         ),
       );
       const current = latest.current;
-      if (current)
+      if (current && current.round === s.round && current.phase === s.phase)
         update({
           ...current,
           participants: current.participants.map((p) =>
@@ -661,17 +661,20 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
               onChange={setInitiativeSkill}
             />
             <div className="tdv-actions">
-              <Button variant="outline" onClick={() => run(() => nextRound(s, roster))}>
+              {s.phase && <strong aria-live="polite">{s.phase}</strong>}
+              {s.phase && s.phase !== "Fechamento" && <Button onClick={() => run(() => advancePhase(s))}>Avançar etapa</Button>}
+              {!s.phase && <Button onClick={() => run(() => nextRound(s, roster, true))}>Abrir próxima rodada por etapas</Button>}
+              {(!s.phase || s.phase === "Fechamento") && <Button variant="outline" onClick={() => run(() => nextRound(s, roster))}>
                 Iniciar próxima rodada
-              </Button>
-              <Button variant="outline" onClick={() => run(() => orderInitiative(s))}>
+              </Button>}
+              {!s.phase && <Button variant="outline" onClick={() => run(() => orderInitiative(s))}>
                 Ordenar prioridade contestada
-              </Button>
+              </Button>}
             </div>
             <p className="tdv-note">
-              Ordem primariamente ficcional. Quando disputada: abordagem pertinente pelo Motor;
+              {s.phase ? "Declare a intenção na Abertura. Impulsos pertencem à etapa escolhida. Respostas dependem de gatilho em qualquer etapa. Dispute precedência somente entre ações concorrentes. Cadência desempata; efeitos compatíveis podem ser simultâneos. No Fechamento, confira durações e gatilhos." : <>Ordem primariamente ficcional. Quando disputada: abordagem pertinente pelo Motor;
               maior Enlace, depois Cadência. Persistindo empate, a ordem anterior permanece para
-              decisão da ficção. Impulsos não acumulam.
+              decisão da ficção. Impulsos não acumulam.</>}
             </p>
             <div className="tdv-master-participants">
               {s.participants.map((p) => (
@@ -693,6 +696,12 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
                     </Button>
                   </div>
                   <div className="tdv-grid">
+                    {s.phase && <>
+                      <TdvField label={`Intenção de ${p.name}`} value={p.intention ?? ""} disabled={s.phase !== "Abertura" && s.phase !== p.actionStage}
+                        onChange={(intention) => update({...s, participants:s.participants.map(x=>x.id===p.id?{...x,intention}:x)})} short />
+                      <TdvSelect label={`Etapa de ${p.name}`} options={["Sem atuação", "Suporte", "Intervenção"]} value={p.actionStage ?? "Sem atuação"} disabled={s.phase !== "Abertura"}
+                        onChange={(v) => update({...s,participants:s.participants.map(x=>x.id===p.id?{...x,actionStage:v==="Suporte"||v==="Intervenção"?v:undefined}:x)})}/>
+                    </>}
                     <TdvSelect
                       label={`Posição de ${p.name}`}
                       value={p.position}
@@ -712,14 +721,14 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
                       </output>
                       <Button
                         variant="outline"
-                        disabled={p.impulses < 1}
+                        disabled={p.impulses < 1 || Boolean(s.phase && s.phase !== p.actionStage)}
                         onClick={() => run(() => spendImpulse(s, p.id, 1))}
                       >
                         Usar 1 Impulso
                       </Button>
                       <Button
                         variant="outline"
-                        disabled={p.impulses < 2}
+                        disabled={p.impulses < 2 || Boolean(s.phase && s.phase !== p.actionStage)}
                         onClick={() => run(() => spendImpulse(s, p.id, 2))}
                       >
                         Usar 2 Impulsos
@@ -739,7 +748,7 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
                     </span>
                     <Button
                       variant="outline"
-                      disabled={Boolean(busy)}
+                      disabled={Boolean(busy) || Boolean(s.phase && s.phase !== p.actionStage)}
                       onClick={() => void rollInitiative(p.id)}
                     >
                       Disputar prioridade
