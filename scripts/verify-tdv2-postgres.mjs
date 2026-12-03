@@ -640,7 +640,14 @@ assert.equal((await saveTitle("Segunda edição", firstWrite.token)).length, 1);
 checks++;
 // Exercise the dated sheet through the same insert, CAS save and role-scoped reads as the app.
 await db.exec("reset role");
-await db.exec(readFileSync("scripts/fixtures/tdv-novembro.sql", "utf8"));
+const historicalSheets = async () => (await db.query(
+  "select id, rules_version, md5(tdv2_data::text) as fingerprint, updated_at, case when rules_version=2 then private.tdv2_character_valid(tdv2_data) end as valid from public.character_sheets order by id"
+)).rows;
+const beforeNovember = await historicalSheets();
+assert.ok(beforeNovember.length > 0);
+await db.exec(readFileSync("supabase/migrations/20261203105225_tdv_november_revision.sql", "utf8"));
+assert.deepEqual(await historicalSheets(), beforeNovember);
+checks += 2;
 await auth(player);
 const datedId = "00000000-0000-4000-8000-000000000b24";
 const initial = newTdvCharacter("reference", NOVEMBER_REVISION);
@@ -685,6 +692,7 @@ console.log(
       "20261102183118_tdv_progression_without_form_gate",
       "20261102234203_tdv_resource_effects",
       "20261103200854_tdv_foundation_viii",
+      "20261203105225_tdv_november_revision",
     ],
     legacyUnchanged: true,
   }),

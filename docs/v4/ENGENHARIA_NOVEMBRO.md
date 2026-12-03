@@ -21,9 +21,9 @@ Base de trabalho em 24/11/2026 · `587d248a4095f559521b92e092b179d15560fb17` · 
 
 A criação no dashboard de desenvolvimento aceita a revisão TDV-2026-11-23 quando configurada com VITE_TDV_NOVEMBER_CREATION=true. A personagem recebe 10 PU na criação, seguido de 4 PU por Marco e 2 adicionais a cada novo Patamar. A Ficha mantém a edição de origem ao salvar. O Jogo usa o mesmo motor para Enlace físico e digital. O painel privado do Mestre lê o último teste e o saldo de PE da personagem.
 
-O roteiro de PostgreSQL carrega scripts/fixtures/tdv-novembro.sql somente no banco de teste. Confere o registro do resultado, a cobrança de 1 PE, a recusa da repetição com versão desatualizada e a leitura conforme o papel. O roteiro de navegador usa NEXUS_AUDIT_SCOPE=november-play para jogar, salvar, recarregar e conferir a leitura do Mestre. A criação de produção continua na Fundação VIII.
+O roteiro de PostgreSQL aplica a migração versionada 20261203105225_tdv_november_revision no banco de teste. Compara o conteúdo, a data de atualização e o resultado da validação das fichas históricas antes e depois da migração. Confere o registro do resultado, a cobrança de 1 PE, a recusa da repetição com versão desatualizada e a leitura conforme o papel. O roteiro de navegador usa NEXUS_AUDIT_SCOPE=november-play para jogar, salvar, recarregar e conferir a leitura do Mestre. A criação de produção continua na Fundação VIII.
 
-A habilitação no banco real depende da reconciliação do esquema e da revisão operacional completa. Desvio com dois Prumos, Arremate com Corte e rodada por etapas continuam pendentes. Os resultados de navegador usam serviços simulados. O playtest em mesa e a inspeção em dispositivos físicos têm verificações próprias.
+A migração 20261203105225 foi aplicada e verificada no banco de produção em 03/12/2026. A criação pública pela interface continua na Fundação VIII e tem ativação própria. Desvio com dois Prumos, Arremate com Corte e rodada por etapas continuam pendentes. Os resultados de navegador usam serviços simulados. O playtest em mesa e a inspeção em dispositivos físicos têm verificações próprias.
 
 ## Leituras avulsas da revisão de novembro
 

@@ -1,4 +1,4 @@
--- Banco de ensaio da revisão de novembro. Executar após Fundação VIII.
+-- Extend the existing sheet validator without converting stored sheets.
 create or replace function private.tdv2_character_valid(d jsonb)
 returns boolean language plpgsql immutable security invoker set search_path='' as $$
 declare
