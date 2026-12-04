@@ -1,4 +1,4 @@
-import { useState, useId, type ReactNode } from "react";
+import { Fragment, useState, useId, type ReactNode } from "react";
 import {
   Dialog,
   DialogContent,
@@ -19,6 +19,7 @@ export interface FieldDef {
   type?: "text" | "number" | "textarea" | "select";
   options?: string[];
   placeholder?: string;
+  group?: string;
 }
 
 export function AddItemDialog<T>({
@@ -91,12 +92,14 @@ export function AddItemDialog<T>({
           onSubmit={handleSubmit}
           className={composition ? "tdv-item-composition" : "space-y-3"}
         >
-          {fields.map((f) => {
+          {fields.map((f, index) => {
             const rec = data as unknown as Record<string, unknown>;
             const v = rec[f.key];
             const set = (val: unknown) => setData({ ...rec, [f.key]: val } as unknown as T);
             return (
-              <div key={f.key} data-field={f.key} data-field-type={f.type}>
+              <Fragment key={f.key}>
+              {f.group && f.group !== fields[index-1]?.group && <h3 className="tdv-form-chapter">{f.group}</h3>}
+              <div data-field={f.key} data-field-type={f.type}>
                 <Label htmlFor={`${formId}-${f.key}`}>{f.label}</Label>
                 {f.type === "textarea" ? (
                   <Textarea
@@ -131,6 +134,7 @@ export function AddItemDialog<T>({
                   />
                 )}
               </div>
+              </Fragment>
             );
           })}
           <DialogFooter>

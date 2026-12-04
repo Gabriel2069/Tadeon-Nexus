@@ -201,6 +201,23 @@ export function Tdv2Belongings({
   );
 }
 
+const cadernoCampos: Partial<Record<TdvRecord["kind"], Record<string, string[]>>> = {
+  Lavor: {
+    "Aquisição": ["Vertente", "Tipo", "Requisitos", "Aptidão funcional", "Origem e acontecimento"],
+    "Ativação": ["Gatilho", "Gesto", "Custo", "Duração e alcance"],
+    "Efeito e limites": ["Expressão", "Preço/limite"],
+  },
+  Trama: {
+    "Assinatura e acesso": ["Assinatura", "Natureza", "Domínio", "Acesso e aprendizado"],
+    "Tecitura": ["Intensidade", "Composição", "Ação e momento", "Custo em PE", "DT técnica", "Via de resolução", "Resistência", "Alvo", "Alcance", "Expressão"],
+    "Continuidade": ["Duração", "Sustentação", "Incidência", "Puxagem e acesso", "Refluxo", "Relaxamento", "Interações"],
+  },
+  Fragmento: {
+    "Procedência e suporte": ["Suporte", "Procedência", "Assinatura", "Categoria", "Relação preservada", "Integridade", "Condição"],
+    "Operação": ["Acesso", "Uso", "Gatilhos", "Limite seguro", "Compatibilidades", "Alcance e alvo", "Custo e risco", "Oposição", "Ocupação adicional"],
+    "Conservação": ["Contenção", "Desgaste", "Restauro", "Desfecho e sinais", "Conservação"],
+  },
+};
 /** Separate, always visible homes for the player's acquired works and phenomena. */
 export function TdvRecordCollection({
   character: c,
@@ -216,6 +233,15 @@ export function TdvRecordCollection({
   const phenomenonRail = useRef<HTMLDivElement>(null);
   const [phenomenon, setPhenomenon] = useState<"Trama" | "Fragmento" | "Selo">("Trama");
   const [editingRecords, setEditingRecords] = useState<Record<string, boolean>>({});
+  const gruposDeCampos = (kind: TdvRecord["kind"]) => {
+    const groups = cadernoCampos[kind];
+    if (!groups) return { "": RECORD_FIELDS[kind] };
+    if (c.foundation?.revision === "TDV-2026-11-23") return groups;
+    return Object.fromEntries(Object.entries(groups).map(([title, fields]) => [
+      title, fields.filter(field => RECORD_FIELDS[kind].includes(field)),
+    ]));
+  };
+  const campos = (kind: TdvRecord["kind"]) => Object.values(gruposDeCampos(kind)).flat();
   const groups = [
     { id: "tdv-lavores", title: "Lavores", kinds: ["Lavor"] },
     {
@@ -262,14 +288,15 @@ export function TdvRecordCollection({
                     initial={{
                       nome: "",
                       ...Object.fromEntries(
-                        RECORD_FIELDS[kind as TdvRecord["kind"]].map((field) => [field, ""]),
+                        campos(kind as TdvRecord["kind"]).map((field) => [field, ""]),
                       ),
                     }}
                     fields={[
                       { key: "nome", label: "Nome" },
-                      ...RECORD_FIELDS[kind as TdvRecord["kind"]].map((key) => ({
+                      ...campos(kind as TdvRecord["kind"]).map((key) => ({
                         key,
                         label: key,
+                        group: Object.entries(gruposDeCampos(kind as TdvRecord["kind"])).find(([, keys]) => keys.includes(key))?.[0],
                         type: ([
                           "Expressão",
                           "Efeito",
@@ -358,9 +385,13 @@ export function TdvRecordCollection({
                     disabled={!canEdit}
                     onChange={(name) => patch({ ...record, name })}
                   />
-                  <div className="tdv-record-facts">
-                    {[...new Set([...RECORD_FIELDS[record.kind], ...Object.keys(record.fields)])]
-                      .filter((field) => editingRecords[record.id] || record.fields[field]?.trim())
+                  {Object.entries(gruposDeCampos(record.kind)).concat(
+                    [["Outros campos", Object.keys(record.fields).filter(k => !campos(record.kind).includes(k))]]
+                  ).map(([grupo, keys]) => {
+                    const visible = keys.filter(k => editingRecords[record.id] || record.fields[k]?.trim());
+                    if (!visible.length) return null;
+                    return <div key={grupo} className="tdv-record-chapter">{grupo && <h4>{grupo}</h4>}<div className="tdv-record-facts">
+                    {visible
                       .map((field) => (
                         <TdvInscription
                           key={field}
@@ -372,7 +403,8 @@ export function TdvRecordCollection({
                           }
                         />
                       ))}
-                  </div>
+                  </div></div>;
+                  })}
                   <div className="tdv-record-actions">
                     {canEdit && (
                       <Button

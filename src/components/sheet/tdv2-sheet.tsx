@@ -192,6 +192,7 @@ export function Tdv2Sheet({
     [careAction, setCareAction] = useState("");
   const stats = constitution(c),
     disabled = !canEdit || Boolean(initialDraft);
+  const consolidated = c.foundation?.revision === "TDV-2026-11-23";
   const investmentGrade =
     kind === "Matriz"
       ? stats.matrices[target as Matrix]
@@ -235,7 +236,7 @@ export function Tdv2Sheet({
       : c.conditions.length
         ? "Leve"
         : "Nenhuma";
-  const face = (key: "origin" | "occupation" | "conviction" | "limit", value: string) =>
+  const face = <K extends keyof TdvCharacter["face"]>(key: K, value: TdvCharacter["face"][K]) =>
     upd("face", { ...c.face, [key]: value });
   const activeTab = presentation === "game" ? gameTab : tab;
   const sheetContents = (
@@ -271,24 +272,20 @@ export function Tdv2Sheet({
       <TabsContent value="pessoa" data-sheet-content>
         <div className="tdv-persona-layout">
           <div className="tdv-persona-dossier">
-            <Section variant="folio" id="tdv-feicao" title="Pessoa">
-              <div className="tdv-grid tdv-grid--identity">
-                {(
-                  [
-                    ["origin", "Origem"],
-                    ["occupation", "Ofício"],
-                    ["conviction", "Convicção"],
-                    ["limit", "Limite"],
-                  ] as const
-                ).map(([key, label]) => (
-                  <FaceField
-                    key={key}
-                    label={label}
-                    short={key === "origin" || key === "occupation"}
-                    value={c.face[key]}
-                    onChange={(v) => face(key, v)}
-                    disabled={disabled}
-                  />
+            <Section variant="folio" id="tdv-feicao" title={consolidated ? "Feição" : "Pessoa"}>
+              <div className="tdv-feicao-spread">
+                {([
+                  ["Identidade", [["origin", "Origem"], ["occupation", "Ofício"]]],
+                  ["Princípios", [["conviction", "Convicção"], ["limit", "Limite"]]],
+                ] as const).map(([grupo, campos]) => (
+                  <section key={grupo} aria-label={grupo}>
+                    <h3>{grupo}</h3>
+                    <div className="tdv-grid tdv-grid--identity">
+                      {campos.map(([key,label]) => <FaceField key={key} label={label}
+                        short={key === "origin" || key === "occupation"} value={c.face[key]}
+                        onChange={v => face(key,v)} disabled={disabled} />)}
+                    </div>
+                  </section>
                 ))}
               </div>
               {c.foundation && (
@@ -324,6 +321,25 @@ export function Tdv2Sheet({
                   disabled={disabled}
                 />
               )}
+              {consolidated && <section className="tdv-caderno-block" aria-label="Atrito e Incidências">
+                <header><h3>Atrito</h3><strong>{c.face.friction ?? 0} / 3</strong></header>
+                <div className="tdv-grid">
+                  <TdvNumber label="Pontos de Atrito" max={3} value={c.face.friction ?? 0} disabled={disabled}
+                    onChange={friction => face("friction", friction)} />
+                  <div><h4>Incidências do Limite</h4>
+                    <p>{c.face.incidences?.join(" · ") || "Escolha quatro Alinhavos relacionados ao Limite."}</p>
+                    <TdvAction title="Escolher Incidências" disabled={disabled}>
+                      <div className="tdv-grid">{ALINHAVOS.map(name => {
+                        const chosen = c.face.incidences ?? [];
+                        return <TdvCheck key={name} label={name} value={chosen.includes(name)}
+                          disabled={disabled || (!chosen.includes(name) && chosen.length >= 4)}
+                          onChange={checked => face("incidences", checked ? [...chosen,name] : chosen.filter(x=>x!==name))}/>;
+                      })}</div>
+                    </TdvAction>
+                  </div>
+                </div>
+                <small>Registre até 1 ponto por cena por falha com risco real em uma Incidência. Antes de um Enlace, cada ponto gasto acrescenta +1.</small>
+              </section>}
               <TdvConvictionUse character={c} onChange={onChange} canEdit={!disabled} />
               <div
                 className="tdv-mark-reading"
@@ -338,8 +354,8 @@ export function Tdv2Sheet({
                       [
                         ["trigger", "Gatilho"],
                         ["manifestation", "Manifestação"],
-                        ["residue", "Resíduo"],
-                        ...(c.foundation
+                        ...(consolidated ? ([["avesso", "Avesso"]] as const) : ([["residue", "Resíduo"]] as const)),
+                        ...(c.foundation && !consolidated
                           ? ([
                               ["effect", "Efeito"],
                               ["counterpart", "Contrapartida"],
@@ -362,6 +378,9 @@ export function Tdv2Sheet({
                 ) : (
                   <p>Não manifestada</p>
                 )}
+                {consolidated && <p className="tdv-note">Ativação uma vez por cena. Custo em PI por rodada de manifestação: d4, d6, d8, d10, d12 e d20.</p>}
+                {consolidated && (["residue","effect","counterpart","ending"] as const).some(k=>c.face.mark[k]) &&
+                  <details><summary>Anotações anteriores da Marca</summary>{(["residue","effect","counterpart","ending"] as const).map((k,i)=>c.face.mark[k] && <p key={k}><strong>{["Resíduo","Efeito","Contrapartida","Encerramento"][i]}</strong> · {c.face.mark[k]}</p>)}</details>}
                 {canEdit && !Object.values(c.face.mark).some((value) => value?.trim()) && (
                   <Button
                     variant="ghost"
@@ -971,6 +990,11 @@ export function Tdv2Sheet({
         </div>
       </TabsContent>
       <TabsContent value="expressao" data-sheet-content>
+        {consolidated && <section className="tdv-caderno-block" aria-label="Capacidade de Composição">
+          <header><h3>Composição de Nexo</h3><strong>{stats.matrices.Nexo + 1} espaços</strong></header>
+          <dl className="tdv-caderno-scale">{["Repuxo","Tração","Estiramento"].map((nome,i)=><div key={nome}><dt>{nome}</dt><dd>{i+1}</dd></div>)}</dl>
+          <small>Ocupação por intensidade enquanto o padrão exige controle. A capacidade acompanha o grau permanente de Nexo.</small>
+        </section>}
         {presentation !== "game" && belongings}
         <TdvActiveExpressions character={c} onChange={onChange} canEdit={canEdit} />
         <TdvRecordCollection
@@ -1020,7 +1044,7 @@ export function Tdv2Sheet({
                   run(() => grantMilestone(c));
                 }}
               >
-                Conceder Marco · +5% e {c.foundation ? 3 : 2} PU
+                Conceder Marco · +5% e {consolidated ? ((c.milestones.length + 1) % 4 === 0 ? 6 : 4) : c.foundation ? 3 : 2} PU
               </Button>
             )}
             {isMaster && (

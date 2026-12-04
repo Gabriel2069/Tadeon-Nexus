@@ -275,7 +275,7 @@ export function TdvDevelopment({
           <small>%</small>
         </strong>
         <span>
-          {band}
+          {milestonePU === 4 ? `Patamar ${Math.floor(percent / 20)}` : band}
           <small>{percent / 5} de 20 Marcos</small>
         </span>
         <div>
@@ -298,11 +298,7 @@ export function TdvDevelopment({
         ))}
       </div>
       <div className="tdv-development-landmarks" aria-hidden="true">
-        <span>0%</span>
-        <span>25%</span>
-        <span>50%</span>
-        <span>75%</span>
-        <span>100%</span>
+        {(milestonePU === 4 ? [0,20,40,60,80,100] : [0,25,50,75,100]).map(n=><span key={n}>{n}%</span>)}
       </div>
       <p>
         {milestonePU === 4 ? "Caderno de novembro · 10 PU na criação, 4 por Marco e mais 2 por novo Patamar." : `Marcos de 5% · ${milestonePU} PU por Marco.`} A faixa orienta o desenvolvimento; não acrescenta

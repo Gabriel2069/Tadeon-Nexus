@@ -2786,3 +2786,16 @@
 
 .tadeon-tdv2-sheet :is(button,input,textarea,select,[contenteditable="true"]) { scroll-margin-block: calc(var(--sheet-sticky-top,5rem) + .75rem) 1rem; }
 .tadeon-tdv2-sheet .tadeon-sheet-section--folio { scroll-margin-top: calc(var(--sheet-sticky-top,5rem) + .75rem); }
+
+/* Ficha consolidada · capacidades vinculadas à Feição e à Expressão. */
+.tdv-caderno-block { margin-block: 1rem; padding: clamp(.85rem, 2vw, 1.4rem); border-inline-start: 2px solid #bd9b75; background: linear-gradient(105deg, #ba946816, transparent 85%); }
+.tdv-caderno-block header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .8rem; }
+.tdv-caderno-block h3 { font: 600 1.45rem var(--font-display, serif); margin: 0; }
+.tdv-caderno-block header strong, .tdv-caderno-scale dd { color: #e4c39e; font-family: var(--font-mono); }
+.tdv-caderno-scale { display: grid; grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); gap: .8rem; margin: .6rem 0; }
+.tdv-caderno-scale div { border-top: 1px solid #ba94684a; padding-top: .45rem; }
+.tdv-caderno-scale dd { margin: .2rem 0; }
+.tdv-feicao-spread { display: grid; gap: 1rem; }
+.tdv-feicao-spread section > h3, .tdv-record-chapter h4 { color: #dac3a6; font: 600 1.1rem var(--font-display,serif); border-bottom: 1px solid #ba946844; padding-bottom: .35rem; margin: .5rem 0; }
+.tdv-record-chapter { min-width: 0; }
+.tdv-item-composition > .tdv-form-chapter { grid-column: 1 / -1; border-bottom: 1px solid rgb(var(--folio-rgb) / 35%); color: rgb(var(--folio-rgb)); font-size: 1.05rem; padding-bottom: .3rem; }

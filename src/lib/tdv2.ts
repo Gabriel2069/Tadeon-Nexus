@@ -211,9 +211,12 @@ export const tdv2CharacterSchema = z
       convictionCategory: z.enum(CONVICTIONS).optional(),
       limitCategory: z.enum(LIMITS).optional(),
       limitConsequence: text.optional(),
+      friction: z.number().int().min(0).max(3).optional(),
+      incidences: z.array(z.enum(ALINHAVOS)).max(4).refine(values => new Set(values).size === values.length).optional(),
       mark: z.object({
         trigger: text,
         manifestation: text,
+        avesso: text.optional(),
         residue: text,
         effect: text.optional(),
         counterpart: text.optional(),

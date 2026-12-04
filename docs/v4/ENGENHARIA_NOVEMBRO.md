@@ -36,3 +36,7 @@ O Caderno de Regras consolidado em 30/11/2026 orienta a implementação de NEX-0
 ## Rodada por etapas no Mestre
 
 NEX-049 · Caderno consolidado III.3. O Mestre pode abrir a próxima rodada por etapas. A condução anterior continua disponível nas cenas sem etapa. Abertura conserva a declaração e a escolha individual. Suporte e Intervenção liberam os Impulsos apenas na etapa escolhida. Fechamento expira o saldo. A próxima Abertura renova a economia respeitando Sucumbindo. Respostas dependem de gatilho adjudicado pelo Mestre. Pressão, Urgência e durações dependem da ficção. Declarações permanecem no estado privado de condução.
+
+## Ficha · composição do Caderno
+
+NEX-046 e NEX-047. Feição reúne identidade, princípios e a Marca. A edição consolidada registra quatro Incidências distintas, saldo manual de Atrito e Avesso. Anotações históricas da Marca continuam legíveis. Ação explicita base, Matriz e bônus de Patamar nas Defesas. Expressão apresenta capacidade permanente de Composição e organiza os contratos de Lavor, Trama e Fragmento em blocos de consulta e de inscrição (Caderno VI.9). Transformação mostra os seis Patamares e o crédito do próximo Marco. A escolha da edição para criação pública segue em sua etapa própria.
