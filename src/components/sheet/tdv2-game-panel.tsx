@@ -275,7 +275,7 @@ export function TdvGamePanel({
             data-shaken={c.face.anchor.shaken}
             onClick={() => onOpen("pessoa")}
           >
-            Âncora · {c.face.anchor.shaken ? "Abalada" : c.face.anchor.pillar}
+            Âncora · {c.foundation?.revision === "TDV-2026-11-23" ? c.face.anchor.element || "Definir elemento" : c.face.anchor.shaken ? "Abalada" : c.face.anchor.pillar}
           </Button>
           {links.length > 0 && (
             <Button variant="ghost" onClick={() => onOpen("pessoa")}>

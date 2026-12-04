@@ -64,11 +64,18 @@ export async function verifyNovember({ page, role, geometry, assert, writes, get
 
 export async function verifyNovemberPlay({ page, role, assert, saved, getRow, geometry }) {
   await page.getByRole("tab", { name: "Feição", exact: true }).click();
+  for (const [label, value] of [["Elemento","O cais"], ["Significado","O lugar de retorno"], ["Alcance","O cais e seus moradores"]]) {
+    await page.getByRole("button", { name: "Editar " + label, exact:true }).click();
+    const field = page.getByRole("textbox", {name: label, exact:true});
+    await field.fill(value);
+    await field.blur();
+  }
+  assert(await page.getByText("Ancorar e abalar Âncora", {exact:true}).count() === 0, "Anchor has no wear");
   await page.getByLabel("Pontos de Atrito").fill("2");
   await page.getByRole("button", { name: "Escolher Incidências" }).click();
   await page.getByRole("dialog").getByLabel("Investigação", {exact:true}).check();
   await page.keyboard.press("Escape");
-  await saved(() => getRow().tdv2_data.face.friction === 2 && getRow().tdv2_data.face.incidences.includes("Investigação"));
+  await saved(() => getRow().tdv2_data.face.anchor.scope === "O cais e seus moradores" && getRow().tdv2_data.face.friction === 2 && getRow().tdv2_data.face.incidences.includes("Investigação"));
   await geometry("feicao-caderno");
   await page.getByRole("tab", { name: "Expressão", exact: true }).click();
   await page.getByRole("heading", {name:"Composição de Nexo"}).waitFor();

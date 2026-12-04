@@ -686,6 +686,22 @@ function SheetPage() {
                     >
                       <ArrowLeft className="h-4 w-4" />
                     </Button>
+                    {sheet.caderno_has_original && canEdit && (
+                      <Button variant="outline" onClick={async () => {
+                        const {data, error} = await supabase.rpc("get_caderno_sheet_original", {p_sheet_id:id});
+                        if (error || !data) {
+                          toast.error("Não foi possível consultar o original preservado.");
+                          return;
+                        }
+                        const url = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)], {type:"application/json"}));
+                        const link = document.createElement("a");
+                        link.href = url;
+                        link.download = `ficha-original-${id}.json`;
+                        link.click();
+                        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+                      }}>Baixar ficha original</Button>
+                    )}
+                    {parsed.data.foundation?.revision !== "TDV-2026-11-23" && (
                     <Button
                       variant="outline"
                       onClick={() =>
@@ -698,6 +714,7 @@ function SheetPage() {
                     >
                       Ficha da edição anterior
                     </Button>
+                    )}
                     {sheet.power_form_enabled && (
                       <Button
                         variant="outline"
@@ -787,6 +804,9 @@ function SheetPage() {
               Concluir guia
             </Button>
           </div>
+        )}
+        {sheet.caderno_has_original && !parsed.data.ready && (
+          <p className="tdv-creation-note">Distribuição em revisão. Confira as Matrizes e os Alinhavos em Ação. Os Marcos já alcançados aparecem em Transformação.</p>
         )}
         <Tdv2Sheet
           key={`${user?.id}:${id}`}

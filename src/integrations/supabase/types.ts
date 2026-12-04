@@ -603,6 +603,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      get_caderno_sheet_original: { Args: { p_sheet_id: string }; Returns: Json };
       get_public_game_settings: { Args: never; Returns: Json };
       get_user_role: {
         Args: { _user_id: string };

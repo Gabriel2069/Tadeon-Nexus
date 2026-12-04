@@ -52,6 +52,8 @@ import {
   CONVICTIONS,
   LIMITS,
   BOND_GRADES,
+  CADERNO_BOND_LABELS,
+  bondLabel,
   capabilityCost,
   capabilityCeiling,
   spendNexoStep,
@@ -281,39 +283,23 @@ export function Tdv2Sheet({
                   <section key={grupo} aria-label={grupo}>
                     <h3>{grupo}</h3>
                     <div className="tdv-grid tdv-grid--identity">
-                      {campos.map(([key,label]) => <FaceField key={key} label={label}
-                        short={key === "origin" || key === "occupation"} value={c.face[key]}
-                        onChange={v => face(key,v)} disabled={disabled} />)}
+                      {campos.map(([key,label]) => <div key={key}>
+                        {c.foundation && key === "conviction" && <TdvSelect
+                          label="Categoria de Convicção" value={c.face.convictionCategory ?? ""} options={CONVICTIONS}
+                          onChange={v => face("convictionCategory", v as typeof c.face.convictionCategory)}
+                          disabled={disabled || (c.ready && !isMaster)} />}
+                        {c.foundation && key === "limit" && <TdvSelect
+                          label="Categoria de Limite" value={c.face.limitCategory ?? ""} options={LIMITS}
+                          onChange={v => face("limitCategory", v as typeof c.face.limitCategory)}
+                          disabled={disabled || (c.ready && !isMaster)} />}
+                        <FaceField label={label} short={key === "origin" || key === "occupation"} value={c.face[key]}
+                          onChange={v => face(key,v)} disabled={disabled} />
+                      </div>)}
                     </div>
                   </section>
                 ))}
               </div>
-              {c.foundation && (
-                <TdvAction title="Convicção e Limite">
-                  <TdvSelect
-                    label="Categoria de Convicção"
-                    value={c.face.convictionCategory ?? ""}
-                    options={CONVICTIONS}
-                    onChange={(v) =>
-                      upd("face", {
-                        ...c.face,
-                        convictionCategory: v as typeof c.face.convictionCategory,
-                      })
-                    }
-                    disabled={disabled || (c.ready && !isMaster)}
-                  />
-                  <TdvSelect
-                    label="Categoria de Limite"
-                    value={c.face.limitCategory ?? ""}
-                    options={LIMITS}
-                    onChange={(v) =>
-                      upd("face", { ...c.face, limitCategory: v as typeof c.face.limitCategory })
-                    }
-                    disabled={disabled || (c.ready && !isMaster)}
-                  />
-                </TdvAction>
-              )}
-              {c.foundation && (
+              {c.foundation && !consolidated && (
                 <TdvInscription
                   label="Consequência do Limite"
                   value={c.face.limitConsequence ?? ""}
@@ -348,7 +334,7 @@ export function Tdv2Sheet({
                 <h3>
                   <span aria-hidden="true">◇</span> Marca
                 </h3>
-                {markEditing || Object.values(c.face.mark).some((value) => value?.trim()) ? (
+                {consolidated || markEditing || Object.values(c.face.mark).some((value) => value?.trim()) ? (
                   <div className="tdv-mark-triptych">
                     {(
                       [
@@ -381,7 +367,7 @@ export function Tdv2Sheet({
                 {consolidated && <p className="tdv-note">Ativação uma vez por cena. Custo em PI por rodada de manifestação: d4, d6, d8, d10, d12 e d20.</p>}
                 {consolidated && (["residue","effect","counterpart","ending"] as const).some(k=>c.face.mark[k]) &&
                   <details><summary>Anotações anteriores da Marca</summary>{(["residue","effect","counterpart","ending"] as const).map((k,i)=>c.face.mark[k] && <p key={k}><strong>{["Resíduo","Efeito","Contrapartida","Encerramento"][i]}</strong> · {c.face.mark[k]}</p>)}</details>}
-                {canEdit && !Object.values(c.face.mark).some((value) => value?.trim()) && (
+                {!consolidated && canEdit && !Object.values(c.face.mark).some((value) => value?.trim()) && (
                   <Button
                     variant="ghost"
                     disabled={disabled}
@@ -394,6 +380,18 @@ export function Tdv2Sheet({
             </Section>
           </div>
           <Section variant="folio" id="tdv-ancora" title="Âncora">
+            {consolidated ? <>
+              <div className="tdv-grid">
+                {([["element", "Elemento"], ["detail", "Significado"], ["scope", "Alcance"]] as const).map(([key, label]) => (
+                  <FaceField key={key} label={label} value={c.face.anchor[key] ?? ""}
+                    onChange={value => upd("face", { ...c.face, anchor: { ...c.face.anchor, [key]: value } })}
+                    disabled={disabled} />
+                ))}
+              </div>
+              <TdvDisclosure initiallyOpen={false}><summary>Aplicar a Âncora</summary>
+                <p>Uma vez por rodada, reduza à metade o dano elegível à Inteireza, arredondando para cima. Role d4. Com 1, aplique o dano reduzido a PI. Com 2, aplique a PE ou escolha PI. Com 3, aplique a PV. Com 4, anule o dano. O excedente de PE ou PV retorna a PI. Gastos voluntários de PI ficam fora desse procedimento.</p>
+              </TdvDisclosure>
+            </> : <>
             <div className="tdv-anchor-state" data-shaken={c.face.anchor.shaken}>
               <span aria-hidden="true" className="tdv-anchor-knot" />
               <div>
@@ -481,9 +479,9 @@ export function Tdv2Sheet({
                   </Button>
                 </div>
               </TdvAction>
-            </div>
+            </div></>}
           </Section>
-          {personaExtra}
+          {consolidated ? null : personaExtra}
         </div>
         <Section variant="folio" id="tdv-vinculos" title="Vínculos">
           <div className="tdv-folios tdv-link-list">
@@ -516,9 +514,9 @@ export function Tdv2Sheet({
                   <strong>{link.node.trim() || `Vínculo ${index + 1}`}</strong>
                   <small>{link.nature.trim() || "Definir relação"}</small>
                   <span className="tdv-link-state" data-link-state={link.state}>
-                    {link.state}
+                    {bondLabel(c, link)}
                   </span>
-                  {(link.offer || link.demand) && (
+                  {!consolidated && (link.offer || link.demand) && (
                     <span className="tdv-link-exchange">
                       {link.offer && (
                         <span>
@@ -545,7 +543,7 @@ export function Tdv2Sheet({
                         ["demand", "Cobrança"],
                         ["tension", "Condição de tensão"],
                       ] as const
-                    ).map(([key, label]) => (
+                    ).filter(([key]) => !consolidated || key === "node" || key === "nature").map(([key, label]) => (
                       <TdvInscription
                         key={key}
                         label={`${label} do vínculo ${index + 1}`}
@@ -563,8 +561,8 @@ export function Tdv2Sheet({
                       />
                     ))}
                     <TdvSelect
-                      label={`Estado do vínculo ${index + 1}`}
-                      value={link.state}
+                      label={`${consolidated ? "Grau" : "Estado"} do vínculo ${index + 1}`}
+                      value={bondLabel(c, link)}
                       options={c.foundation ? BOND_GRADES : LINK_STATES}
                       onChange={(v) =>
                         upd("face", {
@@ -573,9 +571,9 @@ export function Tdv2Sheet({
                             l.id === link.id
                               ? {
                                   ...l,
-                                  state: v as typeof link.state,
+                                  state: consolidated ? BOND_GRADES[CADERNO_BOND_LABELS.findIndex(label => label === v)] : v as typeof link.state,
                                   ...(c.foundation
-                                    ? { grade: BOND_GRADES.findIndex((s) => s === v) }
+                                    ? { grade: (consolidated ? CADERNO_BOND_LABELS : BOND_GRADES).findIndex((s) => s === v) }
                                     : {}),
                                 }
                               : l,
@@ -627,7 +625,8 @@ export function Tdv2Sheet({
                     id,
                     node: "",
                     nature: "",
-                    state: "Presente",
+                    state: consolidated ? "Frágil" : "Presente",
+                    ...(consolidated ? { grade: 1 } : {}),
                     offer: "",
                     demand: "",
                     tension: "",
@@ -639,7 +638,9 @@ export function Tdv2Sheet({
             Novo vínculo
           </Button>
         </Section>
-        {narrative}
+        {consolidated && narrative ? <TdvDisclosure initiallyOpen={false}>
+          <summary>História e anotações da personagem</summary>{narrative}
+        </TdvDisclosure> : narrative}
         <Section variant="folio" id="tdv-historia" title="História e memória">
           {!narrative && (
             <TdvField
@@ -995,7 +996,7 @@ export function Tdv2Sheet({
           <dl className="tdv-caderno-scale">{["Repuxo","Tração","Estiramento"].map((nome,i)=><div key={nome}><dt>{nome}</dt><dd>{i+1}</dd></div>)}</dl>
           <small>Ocupação por intensidade enquanto o padrão exige controle. A capacidade acompanha o grau permanente de Nexo.</small>
         </section>}
-        {presentation !== "game" && belongings}
+        {!consolidated && presentation !== "game" && belongings}
         <TdvActiveExpressions character={c} onChange={onChange} canEdit={canEdit} />
         <TdvRecordCollection
           character={c}
@@ -1003,7 +1004,7 @@ export function Tdv2Sheet({
           canEdit={canEdit}
           onUse={setExpressionUse}
         />
-        {presentation === "game" && belongings}
+        {(consolidated || presentation === "game") && belongings}
       </TabsContent>
       <TabsContent value="percurso" data-sheet-content>
         <Section variant="folio" id="tdv-desenvolvimento" title="Desenvolvimento e PU">

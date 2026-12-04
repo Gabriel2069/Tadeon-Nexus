@@ -1,5 +1,5 @@
 import { useId } from "react";
-import type { TdvCharacter } from "@/lib/tdv2";
+import { bondLabel, type TdvCharacter } from "@/lib/tdv2";
 
 /** Original thread studies: each drawing reads actual character state. */
 export function TdvFeicaoPortrait({ character: c }: { character: TdvCharacter }) {
@@ -245,7 +245,7 @@ export function TdvLinkAtlas({
             <i aria-hidden="true" />
             <strong>{link.node}</strong>
             <small>
-              {link.nature} · {link.state}
+              {link.nature} · {bondLabel(c, link)}
             </small>
           </button>
         ))}

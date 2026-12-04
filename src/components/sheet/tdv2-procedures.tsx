@@ -10,7 +10,7 @@ import { Shield } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { uid, constitution, type TdvCharacter, type TdvRecord } from "@/lib/tdv2";
+import { BOND_GRADES, uid, constitution, type TdvCharacter, type TdvRecord } from "@/lib/tdv2";
 import {
   configureGuard,
   activateLink,
@@ -157,6 +157,23 @@ export function TdvLinkUse({
   const [mode, setMode] = useState("Abrir"),
     [effect, setEffect] = useState(""),
     [contribution, setContribution] = useState("");
+  if (c.foundation?.revision === "TDV-2026-11-23") {
+    const link = c.face.links.find(item => item.id === linkId)!;
+    const grade = link.grade ?? BOND_GRADES.findIndex(state => state === link.state);
+    return (
+    <TdvDisclosure initiallyOpen={false}><summary>Mobilizar vínculo</summary>
+      <p>Um Vínculo por teste, uma mobilização por rodada. Some o Dado de Vínculo ao teste.</p>
+      <dl><dt>Favorecer</dt><dd>Role o dado ao beneficiar diretamente o relacionado. Conserve o grau.</dd>
+      <dt>Cobrar</dt><dd>Role o dado em benefício próprio. Face ímpar reduz o grau em um.</dd>
+      <dt>Exigir</dt><dd>Use a face máxima e reduza o grau em um.</dd></dl>
+      <Button variant="outline" disabled={!canEdit || !c.ready || grade < 1}
+        onClick={() => onChange({...c, face: {...c.face, links: c.face.links.map(item => item.id === linkId
+          ? {...item, grade: grade - 1, state: BOND_GRADES[grade - 1]} : item)}})}>
+        Registrar perda de um grau
+      </Button>
+    </TdvDisclosure>
+    );
+  }
   return (
     <TdvAction title="Mobilizar vínculo">
       <TdvSelect

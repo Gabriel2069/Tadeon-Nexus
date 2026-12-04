@@ -14,6 +14,7 @@ import {
   BOND_GRADES,
   MATRICES,
   ALINHAVOS,
+  bondLabel,
   type TdvCharacter,
   type RecoveryFronts,
 } from "@/lib/tdv2";
@@ -184,15 +185,16 @@ export function TdvConvictionUse({ character: c, onChange, canEdit }: Props) {
     <TdvAction
       title={c.scene.convictionInvoked ? "Convicção invocada nesta cena" : "Invocar Convicção"}
     >
+      {c.foundation.revision === NOVEMBER_REVISION && <p>Antes do teste, invoque a Convicção para obter Proveito no Prumo. Se falhar na condição principal, registre a perda de {c.milestones.length < 8 ? 1 : c.milestones.length < 16 ? 2 : 3} PI.</p>}
       <TdvSelect
         label="Fio favorecido"
         value={target}
-        options={[...MATRICES, ...ALINHAVOS]}
+        options={c.foundation.revision === NOVEMBER_REVISION ? MATRICES : [...MATRICES, ...ALINHAVOS]}
         onChange={setTarget}
         disabled={!canEdit}
       />
       <TdvField
-        label="Decisão e custo significativo"
+        label={c.foundation.revision === NOVEMBER_REVISION ? "Ação em defesa da Convicção" : "Decisão e custo significativo"}
         value={cost}
         onChange={setCost}
         disabled={!canEdit}
@@ -218,11 +220,11 @@ export function TdvBondProgress({
   return (
     <div className="tdv-actions">
       <span className="tdv-link-state">
-        {grade < 0 ? "Grau a revisar com o Mestre" : `${grade} · ${BOND_GRADES[grade]}`}
+        {grade < 0 ? "Grau a revisar com o Mestre" : c.foundation.revision === NOVEMBER_REVISION ? bondLabel(c,link) : `${grade} · ${BOND_GRADES[grade]}`}
       </span>
       <Button
         variant="outline"
-        disabled={!canEdit || !c.ready || c.scene.bondAdvanced || grade < 0 || grade >= 3}
+        disabled={!canEdit || !c.ready || (c.foundation.revision === NOVEMBER_REVISION ? c.scene.advancedLinkIds?.includes(linkId) : c.scene.bondAdvanced) || grade < 0 || grade >= 3}
         title="Um avanço por cena, após acontecimento significativo e reciprocidade"
         onClick={() => commit(onChange, () => advanceBond(c, linkId))}
       >
