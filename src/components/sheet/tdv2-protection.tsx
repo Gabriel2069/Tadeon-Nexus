@@ -8,7 +8,7 @@ export function TdvProtection({ character: c }: { character: TdvCharacter }) {
     ["Resistência", HeartPulse, "Ímpeto", "Corpo"],
     ["Evasão", Footprints, "Cadência", "Movimento"],
     ...(!c.foundation ? ([["Lucidez", Eye, "Nexo + Lastro", "Percepção"]] as const) : []),
-    ["Firmeza", Mountain, c.foundation ? "Lastro" : "Lastro + Nexo", "Presença"],
+    ["Firmeza", Mountain, c.foundation ? "Lastro" : "Lastro + Nexo", "Mente"],
   ] as const;
   return (
     <div className="tdv-protection-instrument" data-broken={c.guard.broken}>
@@ -46,7 +46,7 @@ export function TdvProtection({ character: c }: { character: TdvCharacter }) {
               <small>{scope}</small>
             </dt>
             <dd>{stats.defenses[name]}</dd>
-            <span>{source}</span>
+            <span>{c.foundation ? `${name === "Evasão" ? 9 : 8} + ${source} + ${Math.floor(c.milestones.length / 4)} de Patamar` : source}</span>
           </div>
         ))}
       </dl>
