@@ -680,6 +680,27 @@ checks += 4;
 await auth(stranger);
 assert.equal((await db.query("select id from character_sheets where id=$1", [datedId])).rows.length, 0);
 checks++;
+await db.exec("reset role; select set_config('request.jwt.claim.sub','',false)");
+const originals = (await db.query("select id,to_jsonb(s) as original from character_sheets s where tdv2_data#>>'{foundation,revision}' is distinct from 'TDV-2026-11-23' order by id")).rows;
+await db.exec("begin");
+await db.exec(readFileSync("supabase/migrations/20261204150000_caderno_character_sheets.sql","utf8"));
+await db.exec("commit");
+const archived = (await db.query("select sheet_id as id,original from private.caderno_sheet_originals order by sheet_id")).rows;
+assert.deepEqual(archived, originals);
+const converted = (await db.query("select tdv2_data from character_sheets where caderno_has_original")).rows;
+assert.equal(converted.length,originals.length);
+for (const {tdv2_data} of converted) {
+  assert.equal(tdv2_data.foundation.revision,NOVEMBER_REVISION);
+  assert.ok(await valid(tdv2_data));
+  constitution(tdv2_data);
+}
+const owned = originals.find(row => row.original.owner_id === player);
+assert.ok(owned);
+await auth(player);
+assert.deepEqual((await db.query("select public.get_caderno_sheet_original($1) as original",[owned.id])).rows[0].original,owned.original);
+await auth(stranger);
+assert.equal((await db.query("select public.get_caderno_sheet_original($1) as original",[owned.id])).rows[0].original,null);
+checks += 4 + 2*converted.length;
 console.log(
   JSON.stringify({
     passed: true,
@@ -693,8 +714,9 @@ console.log(
       "20261102234203_tdv_resource_effects",
       "20261103200854_tdv_foundation_viii",
       "20261203105225_tdv_november_revision",
+      "20261204150000_caderno_character_sheets",
     ],
-    legacyUnchanged: true,
+    originalsPreserved: true,
   }),
 );
 await db.close();

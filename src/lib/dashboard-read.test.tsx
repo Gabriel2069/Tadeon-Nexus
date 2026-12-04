@@ -247,8 +247,8 @@ it("preserves confirmed creation when optional tutorial storage is unavailable",
   expect(mock.error).not.toHaveBeenCalled();
 });
 
-it.each([["true", "TDV-2026-11-23", 14], ["false", "VIII", 10]])(
-  "submits the initial constitution selected by the development setting %s",
+it.each([["true", "TDV-2026-11-23", 14], ["false", "TDV-2026-11-23", 14]])(
+  "creates the consolidated sheet regardless of the former preview setting %s",
   async (setting, revision, pv) => {
     vi.stubEnv("VITE_TDV_NOVEMBER_CREATION", String(setting));
     try {

@@ -39,6 +39,11 @@ export const LINK_STATES = [
   "Sólido",
 ] as const;
 export const BOND_GRADES = ["Rompido", "Frágil", "Presente", "Sólido"] as const;
+export const CADERNO_BOND_LABELS = ["0 · Tênue · sem dado", "1 · Presente · d4", "2 · Marcante · d6", "3 · Estruturante · d8"] as const;
+export function bondLabel(character: TdvCharacter, link: TdvCharacter["face"]["links"][number]) {
+  if (character.foundation?.revision !== NOVEMBER_REVISION) return link.state;
+  return CADERNO_BOND_LABELS[link.grade ?? BOND_GRADES.indexOf(link.state as typeof BOND_GRADES[number])] ?? "Grau a definir";
+}
 export const CONVICTIONS = [
   "Proteger",
   "Revelar",
@@ -236,7 +241,7 @@ export const tdv2CharacterSchema = z
           }),
         )
         .max(50),
-      anchor: z.object({ pillar: z.enum(PILLARS), detail: text, shaken: z.boolean() }),
+      anchor: z.object({ pillar: z.enum(PILLARS), element: text.optional(), detail: text, scope: text.optional(), shaken: z.boolean() }),
     }),
     resources: z.object({
       pv: z.number().int().min(0).max(100000),
@@ -307,6 +312,7 @@ export const tdv2CharacterSchema = z
       recoveryWindow: text,
       convictionInvoked: z.boolean().optional(),
       bondAdvanced: z.boolean().optional(),
+      advancedLinkIds: z.array(z.string()).max(50).optional(),
       recoveryWindows: z.array(text).max(200).optional(),
       tests: z.array(sceneTestSchema).max(200).optional(),
       paidEvents: z
@@ -627,15 +633,18 @@ export function cargoProfile(c: TdvCharacter) {
   };
 }
 export function advanceBond(c: TdvCharacter, id: string): TdvCharacter {
-  if (!c.foundation || c.scene.bondAdvanced)
+  const consolidated = c.foundation?.revision === NOVEMBER_REVISION;
+  if (!c.foundation || (consolidated ? c.scene.advancedLinkIds?.includes(id) : c.scene.bondAdvanced))
     throw new Error("Um único avanço mecânico de Vínculo por cena, com reciprocidade reconhecida.");
   const link = c.face.links.find((l) => l.id === id);
   const grade = link?.grade ?? BOND_GRADES.findIndex((s) => s === link?.state);
   if (!link || grade < 0 || grade >= 3)
-    throw new Error("Revise o grau do Vínculo; o máximo é Sólido.");
+    throw new Error("O Vínculo precisa ter grau definido e inferior a 3.");
   return {
     ...c,
-    scene: { ...c.scene, bondAdvanced: true },
+    scene: consolidated
+      ? { ...c.scene, advancedLinkIds: [...(c.scene.advancedLinkIds ?? []).filter(key => c.face.links.some(link => link.id === key)), id] }
+      : { ...c.scene, bondAdvanced: true },
     face: {
       ...c.face,
       links: c.face.links.map((l) =>
@@ -761,7 +770,7 @@ export function newTdvCharacter(
       limit: "",
       mark: { trigger: "", manifestation: "", residue: "" },
       links: [
-        { id: uid(), node: "", nature: "", state: "Presente", offer: "", demand: "", tension: "" },
+        { id: uid(), node: "", nature: "", state: revision === NOVEMBER_REVISION ? "Frágil" : "Presente", ...(revision === NOVEMBER_REVISION ? {grade: 1} : {}), offer: "", demand: "", tension: "" },
       ],
       anchor: { pillar: "Convicção", detail: "", shaken: false },
     },
@@ -1328,6 +1337,7 @@ export function endCharacterScene(c: TdvCharacter): TdvCharacter {
       forcedAtZero: false,
       convictionInvoked: false,
       bondAdvanced: false,
+      advancedLinkIds: [],
       tests: [],
       paidEvents: [],
     },

@@ -451,6 +451,7 @@ Evidências: [docs/v4/MATERIAIS_E_FECHAMENTO.md](../docs/v4/MATERIAIS_E_FECHAMEN
 
 ## NEX-046 — V4 fase 3: Ficha Integral em quatro guias (DEC-033)
 
+- Abrir fichas existentes e novas no Caderno consolidado, com a narrativa no endereço anterior e cópia integral do original para dono e mestre.
 - Preservar todos os campos, IDs, narrativa, inventário, vínculos, rascunhos, CAS e acesso histórico.
 - Recompor Feição/Ação/Expressão/Transformação, com destinos equivalentes para a antiga Cena, história longa e estados densos sem truncamento; pares compactos no celular e estrutura bifocal no tablet.
 - Primeiro lote visual autorizado antes do fechamento do backup (DEC-024): atlas de cinco fólios, Âncora progressiva, recursos e Equilíbrio com apresentação própria; publicar após gates normais sem alterar banco.

@@ -19,7 +19,7 @@ Base de trabalho em 24/11/2026 · `587d248a4095f559521b92e092b179d15560fb17` · 
 
 ## Ficha jogável no ambiente de ensaio
 
-A criação no dashboard de desenvolvimento aceita a revisão TDV-2026-11-23 quando configurada com VITE_TDV_NOVEMBER_CREATION=true. A personagem recebe 10 PU na criação, seguido de 4 PU por Marco e 2 adicionais a cada novo Patamar. A Ficha mantém a edição de origem ao salvar. O Jogo usa o mesmo motor para Enlace físico e digital. O painel privado do Mestre lê o último teste e o saldo de PE da personagem.
+A criação pelo painel de jogador ou de mestre utiliza a revisão TDV-2026-11-23. A personagem recebe 10 PU na criação, seguido de 4 PU por Marco e 2 adicionais a cada novo Patamar. A Ficha mantém a edição de origem ao salvar. O Jogo usa o mesmo motor para Enlace físico e digital. O painel privado do Mestre lê o último teste e o saldo de PE da personagem.
 
 O roteiro de PostgreSQL aplica a migração versionada 20261203105225_tdv_november_revision no banco de teste. Compara o conteúdo, a data de atualização e o resultado da validação das fichas históricas antes e depois da migração. Confere o registro do resultado, a cobrança de 1 PE, a recusa da repetição com versão desatualizada e a leitura conforme o papel. O roteiro de navegador usa NEXUS_AUDIT_SCOPE=november-play para jogar, salvar, recarregar e conferir a leitura do Mestre. A criação de produção continua na Fundação VIII.
 
@@ -39,4 +39,6 @@ NEX-049 · Caderno consolidado III.3. O Mestre pode abrir a próxima rodada por 
 
 ## Ficha · composição do Caderno
 
-NEX-046 e NEX-047. Feição reúne identidade, princípios e a Marca. A edição consolidada registra quatro Incidências distintas, saldo manual de Atrito e Avesso. Anotações históricas da Marca continuam legíveis. Ação explicita base, Matriz e bônus de Patamar nas Defesas. Expressão apresenta capacidade permanente de Composição e organiza os contratos de Lavor, Trama e Fragmento em blocos de consulta e de inscrição (Caderno VI.9). Transformação mostra os seis Patamares e o crédito do próximo Marco. A escolha da edição para criação pública segue em sua etapa própria.
+NEX-046 e NEX-047. Feição reúne identidade, princípios e a Marca. A edição consolidada registra quatro Incidências distintas, saldo manual de Atrito e Avesso. Anotações históricas da Marca continuam legíveis. Ação explicita base, Matriz e bônus de Patamar nas Defesas. Expressão apresenta capacidade permanente de Composição e organiza os contratos de Lavor, Trama e Fragmento em blocos de consulta e de inscrição (Caderno VI.9). Transformação mostra os seis Patamares e o crédito do próximo Marco. A criação pública utiliza o Caderno consolidado. A Âncora registra Elemento, Significado e Alcance. Cada Vínculo mostra grau e dado, com uso e desgaste conforme I.9.4. Os campos de outras edições continuam no registro de origem.
+
+NEX-046 · Ao abrir o endereço habitual, personagens de edições anteriores usam o Caderno. A migração arquiva a linha integral, mantém o identificador e os Marcos e testa a distribuição e cada investimento contra o validador. O que exige redistribuição volta para revisão. Dono e mestre podem baixar a cópia integral em Registros históricos.

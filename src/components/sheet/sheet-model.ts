@@ -34,6 +34,7 @@ export interface DefenseItem {
 
 export interface SheetData {
   rules_version?: number;
+  caderno_has_original?: boolean;
   tdv2_data?: unknown;
   id: string;
   owner_id: string;
