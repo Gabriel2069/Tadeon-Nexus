@@ -2822,3 +2822,12 @@
 }
 .tdv-tab-sign { width:1.35rem; height:1.35rem; flex:none; }
 .tdv-tree-layer button[aria-pressed=true] { border-left-width:3px; }
+.tdv-tree-depth { display:none; }
+@media(max-width:600px) {
+ .tdv-tree-depth { display:flex; gap:.2rem; margin-top:.6rem; border-bottom:1px solid #566d66; }
+ .tdv-tree-depth button { flex:1; min-height:2rem; font-size:.78rem; }
+ .tdv-tree-depth [aria-pressed=true] { color:#e4c78c; border-bottom:2px solid currentColor; }
+ .tdv-tree-layer[data-selected=false],.tdv-tree-layer h3 { display:none; }
+ .tdv-tree-picker { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; padding-bottom:.2rem; }
+ .tdv-tree-picker button,.tdv-tree-layer button { flex:none; min-height:2rem; }
+}

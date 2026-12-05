@@ -20,10 +20,15 @@ export function TdvLavorTree() {
           </button>
         ))}
       </div>
+      <div className="tdv-tree-depth" aria-label="Profundidade">
+        {[...new Set(branch.map(node => node.depth))].map(depth =>
+          <button type="button" key={depth} aria-pressed={selected.depth === depth}
+            onClick={()=>select(branch.find(node=>node.depth === depth)!)}>{depth}</button>)}
+      </div>
       <div className="tdv-tree-layout">
         <div>
           {[...new Set(branch.map((node) => node.depth))].map((depth) => (
-            <section key={depth} className="tdv-tree-layer">
+            <section key={depth} className="tdv-tree-layer" data-selected={depth === selected.depth}>
               <h3>{depth}</h3>
               <div>
                 {branch

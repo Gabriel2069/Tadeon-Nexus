@@ -28928,7 +28928,7 @@
       ]
     },
     "src/components/sheet/tdv-lavor-tree.tsx": {
-      "sha256": "7269f02abe8c75132b6c6d9ad20256e9fdafb8ae69c640fa8570fd89495b0e90",
+      "sha256": "56652506406cf5ef97155d52c6b40fca52610113ca0e1e7c434f6cada8f73ff9",
       "imports": [
         {
           "specifier": "react",
@@ -28976,52 +28976,60 @@
           "line": 23
         },
         {
-          "component": "div",
-          "line": 24
-        },
-        {
-          "component": "section",
-          "line": 26
-        },
-        {
-          "component": "h3",
-          "line": 27
+          "component": "button",
+          "line": 25
         },
         {
           "component": "div",
           "line": 28
         },
         {
-          "component": "button",
-          "line": 32
+          "component": "div",
+          "line": 29
         },
         {
-          "component": "article",
-          "line": 45
-        },
-        {
-          "component": "small",
-          "line": 46
+          "component": "section",
+          "line": 31
         },
         {
           "component": "h3",
-          "line": 49
+          "line": 32
         },
         {
-          "component": "p",
-          "line": 50
+          "component": "div",
+          "line": 33
         },
         {
           "component": "button",
+          "line": 37
+        },
+        {
+          "component": "article",
+          "line": 50
+        },
+        {
+          "component": "small",
+          "line": 51
+        },
+        {
+          "component": "h3",
           "line": 54
         },
         {
           "component": "p",
-          "line": 65
+          "line": 55
+        },
+        {
+          "component": "button",
+          "line": 59
+        },
+        {
+          "component": "p",
+          "line": 70
         },
         {
           "component": "strong",
-          "line": 66
+          "line": 71
         }
       ],
       "actions": [
@@ -29035,7 +29043,15 @@
         },
         {
           "component": "button",
-          "line": 36,
+          "line": 26,
+          "event": "onClick",
+          "expression": "{()=>select(branch.find(node=>node.depth === depth)!)}",
+          "label": null,
+          "certification": "source-only"
+        },
+        {
+          "component": "button",
+          "line": 41,
           "event": "onClick",
           "expression": "{() => select(node)}",
           "label": null,
@@ -29043,7 +29059,7 @@
         },
         {
           "component": "button",
-          "line": 58,
+          "line": 63,
           "event": "onClick",
           "expression": "{() => select(node)}",
           "label": null,
