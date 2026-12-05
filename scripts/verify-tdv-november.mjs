@@ -71,7 +71,7 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
     await field.blur();
   }
   assert(await page.getByText("Ancorar e abalar Âncora", {exact:true}).count() === 0, "Anchor has no wear");
-  await page.getByLabel("Pontos de Atrito").fill("2");
+  await page.getByRole("button",{name:"Ganhar um ponto de Atrito"}).dblclick();
   await page.getByRole("button", { name: "Escolher Incidências" }).click();
   await page.getByRole("dialog").getByLabel("Investigação", {exact:true}).check();
   await page.keyboard.press("Escape");
@@ -79,6 +79,10 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
   await geometry("feicao-caderno");
   await page.getByRole("tab", { name: "Expressão", exact: true }).click();
   await page.getByRole("heading", {name:"Composição de Nexo"}).waitFor();
+  await page.getByRole("button",{name:"Compasso",exact:true}).click();
+  await page.getByRole("button",{name:"Primeiro Sinal",exact:true}).click();
+  await page.getByRole("heading",{name:"Primeiro Sinal",exact:true}).waitFor();
+  await page.locator("#tdv-arvores").scrollIntoViewIfNeeded();
   await geometry("expressao-caderno");
   await page.getByRole("tab", { name: "Transformação", exact: true }).click();
   assert((await page.locator(".tdv-development-instrument").innerText()).includes("10 PU na criação"), "Dated development");

@@ -4,7 +4,7 @@ import { TdvDie } from "./tdv2-emblem";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { TdvDisclosure, TdvField, TdvSelect, TdvNumber, TdvCheck } from "./tdv2-fields";
+import { TdvChoices, TdvDisclosure, TdvField, TdvSelect, TdvNumber, TdvCheck } from "./tdv2-fields";
 import {
   ALINHAVOS,
   MATRICES,
@@ -225,12 +225,13 @@ export function TdvTestPanel({
       )}
     </>
   );
+  const ThreadChoice = character.foundation?.revision === "TDV-2026-11-23" ? TdvChoices : TdvSelect;
   const selection = (
     <>
       <div className={`tdv-grid tdv-grid--three${quick ? " tdv-thread-console" : ""}`}>
         <div className="tdv-thread-control">
           {quick && prepared && <TdvDie sides={prepared.prumo} />}
-          <TdvSelect
+          <ThreadChoice
             label="Matriz de Prumo"
             value={request.matrix}
             options={MATRICES}
@@ -249,7 +250,7 @@ export function TdvTestPanel({
           />
         </div>
         {character.foundation && (
-          <TdvSelect
+          <ThreadChoice
             label="Leitura principal anunciada"
             value={request.reading ?? "Enlace"}
             options={character.foundation?.revision === "TDV-2026-11-23" ? ["Enlace", "Ascendente", "Retorno"] : ["Enlace", "Ascendente", "Retorno", "Desvio", "Arremate"]}

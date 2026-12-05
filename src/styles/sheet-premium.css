@@ -2799,3 +2799,26 @@
 .tdv-feicao-spread section > h3, .tdv-record-chapter h4 { color: #dac3a6; font: 600 1.1rem var(--font-display,serif); border-bottom: 1px solid #ba946844; padding-bottom: .35rem; margin: .5rem 0; }
 .tdv-record-chapter { min-width: 0; }
 .tdv-item-composition > .tdv-form-chapter { grid-column: 1 / -1; border-bottom: 1px solid rgb(var(--folio-rgb) / 35%); color: rgb(var(--folio-rgb)); font-size: 1.05rem; padding-bottom: .3rem; }
+
+.tdv-official-sign { display:block; background:currentColor; mask-repeat:no-repeat; mask-position:center; mask-size:contain; }
+.tdv-card-symbol .tdv-official-sign { width:100%; height:100%; }
+.tdv-official-sign.tdv-card-watermark { opacity:.09; }
+.tdv-atrito { display:flex; align-items:center; gap:.65rem; }
+.tdv-atrito input { width:min(8rem,45%); accent-color:#c99d75; }
+.tdv-atrito button { width:2.4rem; height:2.4rem; border:1px solid #84634d; border-radius:50%; }
+.tdv-tree-picker,.tdv-tree-layer > div { display:flex; flex-wrap:wrap; gap:.35rem; }
+.tdv-tree-picker button,.tdv-tree-layer button { padding:.42rem .68rem; border:1px solid #566d66; border-radius:.8rem .2rem; }
+.tdv-tree-picker [aria-pressed=true],.tdv-tree-layer [aria-pressed=true] { background:#28443d; color:#f3ead9; border-color:#a8cbb6; }
+.tdv-tree-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:1rem; margin-top:.9rem; }
+.tdv-tree-layer { border-left:2px solid #718e80; padding:0 0 .8rem .7rem; }
+.tdv-tree-reading { background:#17241f; padding:.85rem; align-self:start; border-radius:.2rem 1rem; }
+.tdv-tree-reading p { margin-top:.45rem; }
+@media(max-width:600px) {
+ .tdv-tree-layout { grid-template-columns:minmax(0,1fr); gap:.35rem; }
+ .tdv-tree-picker button,.tdv-tree-layer button { padding:.28rem .5rem; font-size:.84rem; }
+ .tadeon-tdv2-sheet .tadeon-sheet-section--folio { padding:.65rem .75rem; }
+ .tadeon-tdv2-sheet .tdv-grid--identity { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.45rem; }
+ .tdv-official-sign.tdv-card-watermark { width:4rem; height:4rem; }
+}
+.tdv-tab-sign { width:1.35rem; height:1.35rem; flex:none; }
+.tdv-tree-layer button[aria-pressed=true] { border-left-width:3px; }

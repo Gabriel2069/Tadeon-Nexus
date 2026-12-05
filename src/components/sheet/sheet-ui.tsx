@@ -144,6 +144,13 @@ export function Section({
         "tdv-permanencias": NotebookPen,
       } as Record<string, typeof UserRound>
     )[presentationKey] ?? Layers3;
+  const sign = ({
+    "tdv-feicao":"fio", "tdv-ancora":"ancora", "tdv-vinculos":"malha", "tdv-constituicao":"malha",
+    "tdv-protecao":"veu", "tdv-desenvolvimento":"dobra", "tdv-historia":"reverbero", "sec-armas":"ruptura",
+    "sec-inv":"folga", "tdv-lavores":"sutura", "tdv-arvores":"malha", "tramas-fragmentos":"dobra",
+    "tdv-recuperacao":"sutura", "tdv-cena":"reverbero",
+  } as Record<string,string>)[presentationKey];
+  const signStyle = {maskImage: `url(/icons/fio-mestre/${sign}.svg)`};
   const storageKey = `tadeon.sheet.section:${presentationKey}`;
   const fieldId = useId();
   const bodyId = `sheet-section-body-${fieldId}`;
@@ -175,14 +182,14 @@ export function Section({
       data-collapsed={collapsed ? "true" : "false"}
       className={`tadeon-sheet-section ${variant === "folio" ? "tadeon-sheet-section--folio" : ""} scroll-mt-44 ${className}`}
     >
-      {variant === "folio" && <FolioIcon className="tdv-card-watermark" aria-hidden="true" />}
+      {variant === "folio" && (sign ? <span aria-hidden="true" style={signStyle} className="tdv-official-sign tdv-card-watermark"/> : <FolioIcon className="tdv-card-watermark" aria-hidden="true" />)}
       {variant !== "folio" && <FabricFilaments className="tadeon-sheet-fabric" />}
       <Collapsible open={!collapsed} onOpenChange={(open) => setCollapsed(!open)}>
         <div className="tadeon-sheet-section__heading">
           <div className="tadeon-sheet-section__title-group">
             {variant === "folio" && (
               <span className="tdv-card-symbol" aria-hidden="true">
-                <FolioIcon />
+                {sign ? <span className="tdv-official-sign" style={signStyle}/> : <FolioIcon />}
               </span>
             )}
             {variant !== "folio" && (
