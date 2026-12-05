@@ -805,9 +805,6 @@ function SheetPage() {
             </Button>
           </div>
         )}
-        {sheet.caderno_has_original && !parsed.data.ready && (
-          <p className="tdv-creation-note">Distribuição em revisão. Confira as Matrizes e os Alinhavos em Ação. Os Marcos já alcançados aparecem em Transformação.</p>
-        )}
         <Tdv2Sheet
           key={`${user?.id}:${id}`}
           preferenceKey={`${user?.id}:${id}`}

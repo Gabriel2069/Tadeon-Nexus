@@ -1,3 +1,4 @@
+import { TdvLavorTree } from "./tdv-lavor-tree";
 import {
   TdvFoundationConversion,
   TdvFoundationDevelopment,
@@ -11,7 +12,7 @@ import { TdvGamePanel } from "./tdv2-game-panel";
 import { TdvProtection } from "./tdv2-protection";
 import { TdvRecordCollection } from "./tdv2-retained-tools";
 import { TdvAnchorSeal } from "./tdv2-visual-instruments";
-import { LayoutPanelLeft, UserRound, Layers3, Sprout } from "lucide-react";
+
 import { TdvCreationLoom, TdvFamiliarities } from "./tdv2-creation-loom";
 import { TdvPlayPresence } from "./tdv2-play-presence";
 import { TdvCompetency, TdvDevelopment, MATRIX_CATEGORIES } from "./tdv2-competencies";
@@ -253,12 +254,12 @@ export function Tdv2Sheet({
       >
         {(
           [
-            ["pessoa", "Feição", "Feição", UserRound],
-            ["constituicao", "Ação", "Ação", LayoutPanelLeft],
-            ["expressao", "Expressão", "Expressão", Layers3],
-            ["percurso", "Transformação", "Transformação", Sprout],
+            ["pessoa", "Feição", "Feição", "fio"],
+            ["constituicao", "Ação", "Ação", "ruptura"],
+            ["expressao", "Expressão", "Expressão", "malha"],
+            ["percurso", "Transformação", "Transformação", "dobra"],
           ] as const
-        ).map(([value, label, compact, Icon]) => (
+        ).map(([value, label, compact, sign]) => (
           <TabsTrigger
             key={value}
             value={value}
@@ -266,7 +267,7 @@ export function Tdv2Sheet({
             title={label}
             disabled={Boolean(initialDraft) && !["pessoa", "constituicao"].includes(value)}
           >
-            <Icon aria-hidden="true" />
+            <i aria-hidden="true" className="tdv-official-sign tdv-tab-sign" style={{maskImage:`url(/icons/fio-mestre/${sign}.svg)`}} />
             <span>{compact}</span>
           </TabsTrigger>
         ))}
@@ -310,8 +311,9 @@ export function Tdv2Sheet({
               {consolidated && <section className="tdv-caderno-block" aria-label="Atrito e Incidências">
                 <header><h3>Atrito</h3><strong>{c.face.friction ?? 0} / 3</strong></header>
                 <div className="tdv-grid">
-                  <TdvNumber label="Pontos de Atrito" max={3} value={c.face.friction ?? 0} disabled={disabled}
-                    onChange={friction => face("friction", friction)} />
+                  <div className="tdv-atrito"><button type="button" aria-label="Gastar um ponto de Atrito" disabled={disabled || !c.face.friction} onClick={()=>face("friction",(c.face.friction ?? 0)-1)}>−</button>
+                    <input aria-label="Pontos de Atrito" type="range" min={0} max={3} step={1} value={c.face.friction ?? 0} disabled={disabled} onChange={event=>face("friction",Number(event.target.value))}/>
+                    <button type="button" aria-label="Ganhar um ponto de Atrito" disabled={disabled || c.face.friction===3} onClick={()=>face("friction",(c.face.friction ?? 0)+1)}>+</button></div>
                   <div><h4>Incidências do Limite</h4>
                     <p>{c.face.incidences?.join(" · ") || "Escolha quatro Alinhavos relacionados ao Limite."}</p>
                     <TdvAction title="Escolher Incidências" disabled={disabled}>
@@ -998,6 +1000,7 @@ export function Tdv2Sheet({
         </section>}
         {!consolidated && presentation !== "game" && belongings}
         <TdvActiveExpressions character={c} onChange={onChange} canEdit={canEdit} />
+        {consolidated && <TdvLavorTree />}
         <TdvRecordCollection
           character={c}
           onChange={onChange}
