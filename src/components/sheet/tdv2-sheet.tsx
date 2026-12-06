@@ -129,7 +129,7 @@ export function Tdv2Sheet({
     if (initialDraft) setInitialDraft(next);
     else onPersist(next);
   };
-  const [tab, setTab] = useState(c.ready ? "constituicao" : "pessoa"),
+  const [tab, setTab] = useState(c.ready && c.foundation?.revision !== "TDV-2026-11-23" ? "constituicao" : "pessoa"),
     [reason, setReason] = useState(""),
     [kind, setKind] = useState("Matriz"),
     [target, setTarget] = useState<string>(MATRICES[0]),
@@ -195,6 +195,7 @@ export function Tdv2Sheet({
     [careAction, setCareAction] = useState("");
   const stats = constitution(c),
     disabled = !canEdit || Boolean(initialDraft);
+  const [intensityCost, setIntensityCost] = useState(1);
   const consolidated = c.foundation?.revision === "TDV-2026-11-23";
   const investmentGrade =
     kind === "Matriz"
@@ -250,6 +251,7 @@ export function Tdv2Sheet({
     >
       <TabsList
         className="tdv-tabs tdv-tabs--sheet"
+        data-caderno={consolidated || undefined}
         aria-label={presentation === "game" ? "Instrumentos de jogo" : "Fólios da Ficha Integral"}
       >
         {(
@@ -273,26 +275,32 @@ export function Tdv2Sheet({
         ))}
       </TabsList>
       <TabsContent value="pessoa" data-sheet-content>
-        <div className="tdv-persona-layout">
-          <div className="tdv-persona-dossier">
-            <Section variant="folio" id="tdv-feicao" title={consolidated ? "Feição" : "Pessoa"}>
+        <div className="tdv-persona-layout" data-caderno={consolidated || undefined}>
+            <Section variant="folio" id="tdv-feicao" title={consolidated ? "Identidade" : "Pessoa"}>
               <div className="tdv-feicao-spread">
                 {([
                   ["Identidade", [["origin", "Origem"], ["occupation", "Ofício"]]],
                   ["Princípios", [["conviction", "Convicção"], ["limit", "Limite"]]],
                 ] as const).map(([grupo, campos]) => (
                   <section key={grupo} aria-label={grupo}>
-                    <h3>{grupo}</h3>
+                    {(!consolidated || grupo !== "Identidade") && <h3>{grupo}</h3>}
                     <div className="tdv-grid tdv-grid--identity">
                       {campos.map(([key,label]) => <div key={key}>
-                        {c.foundation && key === "conviction" && <TdvSelect
-                          label="Categoria de Convicção" value={c.face.convictionCategory ?? ""} options={CONVICTIONS}
-                          onChange={v => face("convictionCategory", v as typeof c.face.convictionCategory)}
-                          disabled={disabled || (c.ready && !isMaster)} />}
-                        {c.foundation && key === "limit" && <TdvSelect
-                          label="Categoria de Limite" value={c.face.limitCategory ?? ""} options={LIMITS}
-                          onChange={v => face("limitCategory", v as typeof c.face.limitCategory)}
-                          disabled={disabled || (c.ready && !isMaster)} />}
+                        {c.foundation && (key === "conviction" || key === "limit") && (() => {
+                          const isConviction = key === "conviction";
+                          const category = isConviction ? c.face.convictionCategory : c.face.limitCategory;
+                          const categoryLabel = isConviction ? "Categoria de Convicção" : "Categoria de Limite";
+                          return disabled || (c.ready && !isMaster)
+                            ? <small className="tdv-principle-category" aria-label={categoryLabel}>{category}</small>
+                            : <TdvAction title={categoryLabel}>
+                                <TdvChoices label={categoryLabel} value={category ?? ""}
+                                  options={isConviction ? CONVICTIONS : LIMITS}
+                                  onChange={value => isConviction
+                                    ? face("convictionCategory", value as typeof c.face.convictionCategory)
+                                    : face("limitCategory", value as typeof c.face.limitCategory)}
+                                />
+                              </TdvAction>;
+                        })()}
                         <FaceField label={label} short={key === "origin" || key === "occupation"} value={c.face[key]}
                           onChange={v => face(key,v)} disabled={disabled} />
                       </div>)}
@@ -308,14 +316,20 @@ export function Tdv2Sheet({
                   disabled={disabled}
                 />
               )}
-              {consolidated && <section className="tdv-caderno-block" aria-label="Atrito e Incidências">
-                <header><h3>Atrito</h3><strong>{c.face.friction ?? 0} / 3</strong></header>
-                <div className="tdv-grid">
+              <TdvConvictionUse character={c} onChange={onChange} canEdit={!disabled} />
+            </Section>
+              {consolidated && <Section variant="folio" id="tdv-atrito" title="Atrito">
+
+                <div className="tdv-friction-instrument">
                   <div className="tdv-atrito"><button type="button" aria-label="Gastar um ponto de Atrito" disabled={disabled || !c.face.friction} onClick={()=>face("friction",(c.face.friction ?? 0)-1)}>−</button>
-                    <input aria-label="Pontos de Atrito" type="range" min={0} max={3} step={1} value={c.face.friction ?? 0} disabled={disabled} onChange={event=>face("friction",Number(event.target.value))}/>
+                    <div className="tdv-atrito-thread"><div aria-hidden="true">{[0,1,2,3].map(n=><i key={n} data-filled={n <= (c.face.friction ?? 0)}>{n}</i>)}</div><input aria-label="Pontos de Atrito" type="range" min={0} max={3} step={1} value={c.face.friction ?? 0} disabled={disabled} onChange={event=>face("friction",Number(event.target.value))}/></div>
                     <button type="button" aria-label="Ganhar um ponto de Atrito" disabled={disabled || c.face.friction===3} onClick={()=>face("friction",(c.face.friction ?? 0)+1)}>+</button></div>
                   <div><h4>Incidências do Limite</h4>
-                    <p>{c.face.incidences?.join(" · ") || "Escolha quatro Alinhavos relacionados ao Limite."}</p>
+                    <ul className="tdv-incidence-slots" aria-label="Quatro Incidências do Limite">
+                      {Array.from({length:4}, (_, i) => <li key={i} data-chosen={Boolean(c.face.incidences?.[i])}>
+                        {c.face.incidences?.[i] ?? <span aria-label="Incidência disponível">◇</span>}
+                      </li>)}
+                    </ul>
                     <TdvAction title="Escolher Incidências" disabled={disabled}>
                       <div className="tdv-grid">{ALINHAVOS.map(name => {
                         const chosen = c.face.incidences ?? [];
@@ -327,15 +341,8 @@ export function Tdv2Sheet({
                   </div>
                 </div>
                 <small>Registre até 1 ponto por cena por falha com risco real em uma Incidência. Antes de um Enlace, cada ponto gasto acrescenta +1.</small>
-              </section>}
-              <TdvConvictionUse character={c} onChange={onChange} canEdit={!disabled} />
-              <div
-                className="tdv-mark-reading"
-                data-manifested={Object.values(c.face.mark).some((value) => value?.trim())}
-              >
-                <h3>
-                  <span aria-hidden="true">◇</span> Marca
-                </h3>
+              </Section>}
+            <Section variant="folio" id="tdv-marca" title="Marca">
                 {consolidated || markEditing || Object.values(c.face.mark).some((value) => value?.trim()) ? (
                   <div className="tdv-mark-triptych">
                     {(
@@ -378,9 +385,7 @@ export function Tdv2Sheet({
                     {markEditing ? "Fechar edição" : "Definir Marca"}
                   </Button>
                 )}
-              </div>
             </Section>
-          </div>
           <Section variant="folio" id="tdv-ancora" title="Âncora">
             {consolidated ? <>
               <div className="tdv-grid">
@@ -664,6 +669,22 @@ export function Tdv2Sheet({
         </Section>
       </TabsContent>
       <TabsContent value="constituicao" data-sheet-content>
+        {consolidated && <nav className="tdv-action-index" aria-label="Ir para instrumento de Ação">
+          {([["tdv-constituicao","Matrizes"],["tdv-alinhavos-title","Alinhavos"],["tdv-protecao","Proteção"],["tdv-motor","Consequência"]] as const).map(([id,label]) => (
+            <button key={id} type="button" onClick={(event) => {
+              const panel = event.currentTarget.closest('[role="tabpanel"]');
+              if (id === "tdv-alinhavos-title") {
+                panel?.querySelector<HTMLButtonElement>('#tdv-constituicao[data-collapsed="true"] [data-sheet-fold-trigger]')?.click();
+              }
+              requestAnimationFrame(() => {
+              const target = panel?.querySelector<HTMLElement>("#" + id);
+              const heading = target?.matches("h3") ? target : target?.querySelector<HTMLElement>("h2,button");
+              heading?.focus({preventScroll:true});
+              (heading ?? target)?.scrollIntoView({block:"center"});
+              });
+            }}>{label}</button>
+          ))}
+        </nav>}
         <Section variant="folio" id="tdv-constituicao" title="Matrizes e Alinhavos">
           {initialUnlocked && (
             <p className="tdv-allocation-status" role="status">
@@ -744,7 +765,7 @@ export function Tdv2Sheet({
             </div>
           </div>
           <div className="tdv-alinhavos-heading">
-            <h3>Alinhavos</h3>
+            <h3 id="tdv-alinhavos-title" tabIndex={-1}>Alinhavos</h3>
             <div className="tdv-capability-filters">
               {presentation === "game" && c.ready && (
                 <button
@@ -875,7 +896,7 @@ export function Tdv2Sheet({
                 {c.critical}: 0 PV incapacita; uma nova consequência física relevante pode levar a À
                 Beira.
               </p>
-              <TdvSelect
+              <TdvChoices
                 label="Estado crítico físico"
                 value={c.critical}
                 options={
@@ -993,11 +1014,15 @@ export function Tdv2Sheet({
         </div>
       </TabsContent>
       <TabsContent value="expressao" data-sheet-content>
-        {consolidated && <section className="tdv-caderno-block" aria-label="Capacidade de Composição">
-          <header><h3>Composição de Nexo</h3><strong>{stats.matrices.Nexo + 1} espaços</strong></header>
-          <dl className="tdv-caderno-scale">{["Repuxo","Tração","Estiramento"].map((nome,i)=><div key={nome}><dt>{nome}</dt><dd>{i+1}</dd></div>)}</dl>
-          <small>Ocupação por intensidade enquanto o padrão exige controle. A capacidade acompanha o grau permanente de Nexo.</small>
-        </section>}
+        {consolidated && <Section variant="folio" id="tdv-composicao" title="Composição de Nexo">
+          <div className="tdv-compose"><div aria-label="Intensidade">{["Repuxo","Tração","Estiramento"].map((label,i)=>
+            <button type="button" key={label} aria-pressed={intensityCost===i+1} onClick={()=>setIntensityCost(i+1)}>{label}</button>)}</div>
+            <output aria-live="polite"><b>{intensityCost}</b> / {stats.matrices.Nexo + 1} espaços
+              <span aria-hidden="true">{Array.from({length:stats.matrices.Nexo+1},(_,i)=><i key={i} data-used={i<intensityCost}/>)}</span>
+              <small>{intensityCost > stats.matrices.Nexo+1 ? "Excede a capacidade de Nexo" : "Ocupação de um padrão nessa intensidade"}</small>
+            </output>
+          </div>
+        </Section>}
         {!consolidated && presentation !== "game" && belongings}
         <TdvActiveExpressions character={c} onChange={onChange} canEdit={canEdit} />
         {consolidated && <TdvLavorTree />}
@@ -1017,7 +1042,7 @@ export function Tdv2Sheet({
             spent={stats.spent}
             milestonePU={c.foundation?.revision === "TDV-2026-11-23" ? 4 : c.foundation ? 3 : 2}
           />
-          {c.foundation?.revision !== "TDV-2026-11-23" && <TdvDevelopmentPreview character={c} />}
+          <TdvDevelopmentPreview character={c} />
           <TdvFoundationConversion
             character={c}
             onChange={onChange}
@@ -1321,10 +1346,10 @@ export function Tdv2Sheet({
                 </DialogDescription>
               </DialogHeader>
               <div className="tdv-grid">
-                <TdvSelect
+                <TdvChoices
                   label="Tipo de investimento"
                   value={kind}
-                  options={["Matriz", "Alinhavo", "Lavor", "Ampliação"]}
+                  options={consolidated ? ["Matriz", "Alinhavo"] : ["Matriz", "Alinhavo", "Lavor", "Ampliação"]}
                   onChange={(v) => {
                     setKind(v);
                     setTarget(v === "Matriz" ? MATRICES[0] : v === "Alinhavo" ? ALINHAVOS[0] : "");

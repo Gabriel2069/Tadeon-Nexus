@@ -1,77 +1,156 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import nodes from "@/lib/tdv-lavores.json";
 import { Section } from "./sheet-ui";
 
-const trees = [...new Set(nodes.map((node) => node.tree))];
+type Node = (typeof nodes)[number];
+const depths = ["Fundação", "Desdobramento", "Culminância"];
+const territories = ["INTERVIR", "COMPREENDER", "SUSTENTAR"];
+const trees = nodes.filter((node, i) => !i || node.tree !== nodes[i - 1].tree);
+const pigment: Record<string, string> = {
+  INTERVIR: "217 159 127",
+  COMPREENDER: "173 165 219",
+  SUSTENTAR: "139 194 170",
+};
+const sign: Record<string, string> = {
+  INTERVIR: "ruptura",
+  COMPREENDER: "veu",
+  SUSTENTAR: "sutura",
+};
+const stages = ["Marco 0 · 2 PU", "Marco 4 · 3 PU", "Marco 12 · 4 PU"];
+
+function layout(branch: Node[]) {
+  return depths.flatMap((depth, column) => {
+    const group = branch.filter((node) => node.depth === depth);
+    return group.map((node, index) => ({
+      node,
+      x: ((column + 0.5) * 100) / 3,
+      y: ((index + 0.5) * 100) / group.length,
+    }));
+  });
+}
+
 export function TdvLavorTree() {
   const [selected, select] = useState(nodes[0]);
   const branch = nodes.filter((node) => node.tree === selected.tree);
+  const knots = layout(branch);
+  const threads = knots.flatMap((to) =>
+    knots
+      .filter((from) => from !== to && to.node.requirement.includes(from.node.name))
+      .map((from) => ({ from, to })),
+  );
+  const parents = threads.filter((edge) => edge.to.node === selected).map((edge) => edge.from.node);
+  const children = threads
+    .filter((edge) => edge.from.node === selected)
+    .map((edge) => edge.to.node);
+  const active = (node: Node) => parents.includes(node) || children.includes(node);
+  const style = { "--tree-ink": pigment[selected.territory] } as CSSProperties;
   return (
     <Section variant="folio" id="tdv-arvores" title="Árvores de Lavores">
-      <div className="tdv-tree-picker" aria-label="Árvores">
-        {trees.map((tree) => (
-          <button
-            type="button"
-            key={tree}
-            aria-pressed={selected.tree === tree}
-            onClick={() => select(nodes.find((node) => node.tree === tree)!)}
-          >
-            {tree}
-          </button>
-        ))}
-      </div>
-      <div className="tdv-tree-depth" aria-label="Profundidade">
-        {[...new Set(branch.map(node => node.depth))].map(depth =>
-          <button type="button" key={depth} aria-pressed={selected.depth === depth}
-            onClick={()=>select(branch.find(node=>node.depth === depth)!)}>{depth}</button>)}
-      </div>
-      <div className="tdv-tree-layout">
-        <div>
-          {[...new Set(branch.map((node) => node.depth))].map((depth) => (
-            <section key={depth} className="tdv-tree-layer" data-selected={depth === selected.depth}>
-              <h3>{depth}</h3>
-              <div>
-                {branch
-                  .filter((node) => node.depth === depth)
-                  .map((node) => (
+      <div className="tdv-tree-atlas" style={style}>
+        <nav className="tdv-tree-index" aria-label="Árvores por território">
+          {territories.map((territory) => (
+            <div key={territory} style={{ "--tree-ink": pigment[territory] } as CSSProperties}>
+              <h3>{territory.toLocaleLowerCase("pt-BR")}</h3>
+              {trees
+                .filter((tree) => tree.territory === territory)
+                .map((tree) => (
+                  <button
+                    type="button"
+                    key={tree.id}
+                    aria-pressed={tree.tree === selected.tree}
+                    onClick={() => select(tree)}
+                  >
+                    {tree.tree}
+                  </button>
+                ))}
+            </div>
+          ))}
+        </nav>
+        <section className="tdv-tree-map" aria-label={`Conexões de ${selected.tree}`}>
+          <header>
+            <span
+              className="tdv-official-sign"
+              aria-hidden="true"
+              style={{ maskImage: `url(/icons/fio-mestre/${sign[selected.territory]}.svg)` }}
+            />
+            <h3>{selected.tree}</h3>
+            <small>{branch.length} Lavores</small>
+          </header>
+          <div className="tdv-tree-stages">
+            {depths.map((depth, i) => (
+              <div key={depth}>
+                <strong>{depth}</strong>
+                <small>{stages[i]}</small>
+              </div>
+            ))}
+          </div>
+          <div className="tdv-tree-loom">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              {threads.map(({ from, to }) => {
+                const bend = from.x === to.x ? from.x + 16 : (from.x + to.x) / 2;
+                return (
+                  <path
+                    key={from.node.id + to.node.id}
+                    data-lit={from.node === selected || to.node === selected}
+                    vectorEffect="non-scaling-stroke"
+                    d={`M${from.x} ${from.y} C${bend} ${from.y} ${bend} ${to.y} ${to.x} ${to.y}`}
+                  />
+                );
+              })}
+            </svg>
+            {knots.map(({ node, x, y }) => (
+              <span key={node.id} className="tdv-tree-knot" style={{ left: x + "%", top: y + "%" }}>
+                <button
+                  type="button"
+                  aria-pressed={selected === node}
+                  data-connected={active(node)}
+                  onClick={() => select(node)}
+                >
+                  {node.name}
+                </button>
+              </span>
+            ))}
+          </div>
+        </section>
+        <article className="tdv-tree-reading" aria-live="polite">
+          <header>
+            <small>
+              {selected.depth} · {selected.requirement.split("|")[0].trim()}
+            </small>
+            <h3>{selected.name}</h3>
+            <p>{selected.requirement.split("|").slice(1).join(" · ").trim()}</p>
+          </header>
+          <p className="tdv-tree-effect">{selected.effect.replace(/^Efeito:\s*/, "")}</p>
+          <dl>
+            {[selected.activation, selected.limit, selected.synthetic].map((line) => (
+              <div key={line}>
+                <dt>{line.split(":")[0]}</dt>
+                <dd>{line.slice(line.indexOf(":") + 1).trim()}</dd>
+              </div>
+            ))}
+          </dl>
+          {(
+            [
+              ["Requer", parents],
+              ["Abre caminho para", children],
+            ] as const
+          ).map(
+            ([label, items]) =>
+              items.length > 0 && (
+                <div className="tdv-tree-links" key={label}>
+                  <strong>{label}</strong>
+                  {items.map((node) => (
                     <button
                       type="button"
                       key={node.id}
-                      aria-pressed={node.id === selected.id}
                       onClick={() => select(node)}
+                      aria-label={`Seguir para ${node.name}`}
                     >
-                      {node.name}
+                      {node.name} ↗
                     </button>
                   ))}
-              </div>
-            </section>
-          ))}
-        </div>
-        <article className="tdv-tree-reading" aria-live="polite">
-          <small>
-            {selected.tree} · {selected.depth}
-          </small>
-          <h3>{selected.name}</h3>
-          <p>{selected.requirement}</p>
-          {branch
-            .filter((node) => selected.requirement.includes(node.name))
-            .map((node) => (
-              <button
-                type="button"
-                className="underline"
-                key={node.id}
-                onClick={() => select(node)}
-              >
-                Ver {node.name}
-              </button>
-            ))}
-          {[selected.activation, selected.effect, selected.limit, selected.synthetic].map(
-            (line) => (
-              <p key={line}>
-                <strong>{line.split(":")[0]}</strong>
-                {line.slice(line.indexOf(":") + 1)}
-              </p>
-            ),
+                </div>
+              ),
           )}
         </article>
       </div>
