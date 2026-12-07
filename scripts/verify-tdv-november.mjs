@@ -87,7 +87,7 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
   await geometry("feicao-caderno");
   await page.getByRole("tab", {name:"Ação",exact:true}).click();
   await page.getByRole("navigation",{name:"Ir para instrumento de Ação"}).getByRole("button",{name:"Proteção",exact:true}).click();
-  assert(await page.locator("#tdv-protecao h2").evaluate(el=>el===document.activeElement),"Atalho leva o foco ao instrumento");
+  await page.locator("#tdv-protecao h2:focus").waitFor({state:"visible"});
   await geometry("acao-caderno");
   await page.getByRole("tab", { name: "Expressão", exact: true }).click();
   await page.getByRole("heading", {name:"Composição de Nexo"}).waitFor();

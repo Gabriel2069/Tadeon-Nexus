@@ -2850,9 +2850,10 @@
 }
 @media(max-width:600px) {
  .tdv-tree-index { gap:.4rem; }
+ .tdv-tree-index h3 { font:.84rem/1.4 var(--font-inter); letter-spacing:normal; text-transform:capitalize; }
  .tdv-tree-index button { display:block; width:100%; min-height:1.9rem; text-align:left; padding:.15rem .3rem; font-size:.85rem; }
  .tdv-tree-loom { min-height:18rem; }
- .tdv-tree-loom button { min-height:1.85rem; font-size:.77rem; }
+ .tdv-tree-loom button { position:relative; width:94%; min-height:1.85rem; font-size:.77rem; hyphens:auto; }
  .tdv-tree-stages strong { font-size:.83rem; }
 }
 .tadeon-tdv2-sheet [data-section="tdv-atrito"] { --section-rgb:222 155 147; }
