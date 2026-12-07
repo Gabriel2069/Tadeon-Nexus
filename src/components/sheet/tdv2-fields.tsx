@@ -1,3 +1,4 @@
+import { FioIcon } from "./fio-icon";
 import { TdvSurfaceContext } from "./tdv2-surface-context";
 import {
   Anchor,
@@ -135,6 +136,7 @@ export function TdvAction({
 
 /** Native radio semantics keep keyboard choice and one selected value. */
 export function TdvChoices({
+  icons = false,
   label,
   value,
   options,
@@ -144,6 +146,7 @@ export function TdvChoices({
   label: string;
   value: string;
   options: readonly string[];
+  icons?: boolean;
   onChange: (value: string) => void;
   disabled?: boolean;
 }) {
@@ -162,7 +165,7 @@ export function TdvChoices({
               onChange={() => onChange(option)}
             />
             <span>
-              <i aria-hidden="true" />
+              {icons ? <FioIcon name={option} /> : <i aria-hidden="true" />}
               {option}
             </span>
           </label>

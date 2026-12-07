@@ -439,3 +439,19 @@ describe("TdV II operational procedures", () => {
     expect(c.resources.pe).toBe(8);
   });
 });
+
+it("spends declared Atrito on a confirmed November Enlace and preserves the balance on failure", () => {
+  const c = newTdvCharacter("reference", "TDV-2026-11-23");
+  c.ready = true;
+  c.face.friction = 2;
+  const action = { ...request, frictionSpend: 2 };
+  expect(prepareTest(c, action).bonus).toBe(2);
+  expect(() => resolveTest(c, action, undefined, {prumo:30,tento:2})).toThrow();
+  expect(c.face.friction).toBe(2);
+  const roll = resolveTest(c, action, undefined, {prumo:3,tento:2});
+  expect(roll.result.enlace).toBe(7);
+  expect(roll.character.face.friction).toBe(0);
+  expect(() => prepareTest(roll.character, action)).toThrow(/Atrito/);
+  expect(() => prepareTest(c, {...action, reading:"Retorno"})).toThrow(/Enlace/);
+  expect(() => prepareTest(c, {...action, frictionSpend:-1})).toThrow(/Atrito/);
+});

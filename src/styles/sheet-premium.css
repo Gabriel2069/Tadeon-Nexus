@@ -2203,7 +2203,7 @@
 .tdv-play-presence { display: grid; gap: .6rem; padding-block: .25rem .75rem; border-bottom: 1px solid #d5c3a536; }
 .tdv-cockpit { display: grid; gap: .65rem 1rem; min-width: 0; }
 .tdv-play-resources { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .45rem; min-width: 0; }
-.tdv-resource { --resource-rgb: 91 239 147; container: tdv-reserve / inline-size; display: grid; align-content: center; min-width: 0; padding: .65rem .4rem .45rem; border-top: 2px solid rgb(var(--resource-rgb) / 75%); border-radius: 1rem .25rem .55rem .55rem; background: radial-gradient(ellipse at 50% 100%,rgb(var(--resource-rgb) / 12%),transparent 78%); }
+.tdv-resource { --resource-rgb: 91 239 147; container: tdv-reserve / inline-size; display: grid; grid-template-columns: minmax(0,1fr); align-content: center; min-width: 0; padding: .65rem .4rem .45rem; border-top: 2px solid rgb(var(--resource-rgb) / 75%); border-radius: 1rem .25rem .55rem .55rem; background: radial-gradient(ellipse at 50% 100%,rgb(var(--resource-rgb) / 12%),transparent 78%); }
 .tdv-resource[data-resource="pv"] { --resource-rgb: 255 91 116; }
 .tdv-resource[data-resource="pi"] { --resource-rgb: 179 139 255; }
 .tdv-resource h2 { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .15rem; font: 500 clamp(1rem,2cqi,1.3rem)/1 var(--font-cinzel); color: rgb(var(--resource-rgb)); }
@@ -2910,4 +2910,63 @@
   .tdv-pocket-reserves [data-reserve=pi] small { color:#c9a7ed; }
   .tdv-pocket-reserves [data-reserve=pe] small { color:#95cfb2; }
   .tdv-pocket-toggle { align-self:center; color:#d7c29d; font-size:.8rem; }
+}
+
+/* Fio-Mestre 1.3. A gravura ocupa a margem; o padrão acompanha o título. */
+.tdv-fio-icon { display:inline-block; vertical-align:middle; width:1.4em; height:1.4em; margin-inline-end:.35em; flex:none; }
+.tdv-resource h2 > span, .tdv-pocket-reserves [data-reserve] > small { display:inline-flex; align-items:center; }
+@container tdv-reserve (max-width: 7rem) {
+  .tdv-resource h2 > span { flex-direction:column; align-items:flex-start; }
+}
+.tdv-pocket-reserves [data-reserve] > small { display:flex; }
+.tdv-pocket-reserves .tdv-fio-icon { width:1rem; height:1rem; }
+.tdv-matrix h3 .tdv-fio-icon { height:1.4rem; width:1.4rem; }
+.tdv-folio-engraving { grid-column:2; grid-row:1; width:clamp(4rem,13cqi,10rem); height:clamp(2.8rem,8cqi,6rem); object-fit:contain; margin-inline:auto .5rem; opacity:.85; pointer-events:none; }
+.tadeon-tdv2-sheet[data-folio="pessoa"] { --oficio-pattern:url('/icons/fio-mestre/oficio/curso.svg'); }
+.tadeon-tdv2-sheet[data-folio="constituicao"] { --oficio-pattern:url('/icons/fio-mestre/oficio/entrelace.svg'); }
+.tadeon-tdv2-sheet[data-folio="expressao"] { --oficio-pattern:url('/icons/fio-mestre/oficio/dobra.svg'); }
+.tadeon-tdv2-sheet[data-folio="percurso"] { --oficio-pattern:url('/icons/fio-mestre/oficio/reverbero.svg'); }
+.tadeon-tdv2-sheet .tadeon-sheet-section__heading:has(.tdv-folio-engraving) {
+  grid-template-columns:minmax(0,1fr) auto 44px; position:relative; isolation:isolate; background:linear-gradient(100deg,rgb(var(--section-rgb) / .11),transparent 75%);
+  border-block:1px solid rgb(var(--section-rgb) / .35); padding:.25rem .5rem;
+}
+.tadeon-sheet-section__heading:has(.tdv-folio-engraving) > .tadeon-sheet-section__toggle { grid-row:1; grid-column:3; }
+.tadeon-sheet-section__heading:has(.tdv-folio-engraving)::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:.43;
+  background-image:var(--oficio-pattern); background-size:7rem auto;
+  mask-image:linear-gradient(90deg,transparent 12%,#000 60%,transparent 95%);
+}
+.tdv-face-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; }
+.tdv-face-pair fieldset,.tdv-friction-spend { min-width:0; padding:.5rem .65rem; border:1px solid #91877961; background:#13151b; }
+.tdv-face-pair legend,.tdv-friction-spend legend { color:#e9e3d5; font:500 1.1rem var(--font-cinzel); padding:0 .2rem; }
+.tdv-face-pair fieldset > div { display:grid; grid-template-columns:repeat(auto-fit,minmax(2.1rem,1fr)); gap:.18rem; }
+.tdv-face-pair button,.tdv-friction-spend button { min-height:2rem; border:1px solid #69626c; color:#e9e3d5; background:#1a1c22; font-variant-numeric:tabular-nums; }
+.tdv-face-pair button[aria-pressed=true],.tdv-friction-spend button[aria-pressed=true] { background:#d9d7a4; color:#15191a; border-color:#f2eec8; }
+.tdv-friction-spend { margin-block:.5rem; }
+.tdv-friction-spend > div { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.25rem; }
+.tdv-friction-spend button:disabled { opacity:.35; }
+.tdv-friction-spend small { display:block; margin-top:.35rem; color:#c5bbaf; }
+@media(max-width:600px) {
+  .tdv-folio-engraving { width:3.7rem; height:2.8rem; margin-inline:auto .1rem; }
+  .tdv-face-pair { gap:.35rem; }
+  .tdv-face-pair fieldset { padding:.3rem; }
+}
+.tdv-trace-branch { margin-inline-start:auto; padding:.25rem .55rem; border:1px solid rgb(var(--tree-ink) / .45); color:rgb(var(--tree-ink)); font-size:.85rem; }
+.tdv-trace-branch[aria-pressed=true] { background:rgb(var(--tree-ink)); color:#171b1a; }
+.tdv-tree-column button[data-muted=true] { border-style:dashed; background:#101617; color:#a4aba6; border-color:#39423c; }
+.tdv-tree-loom path[data-muted=true] { opacity:.12; }
+.tdv-patamar-choices { display:grid; grid-template-columns:repeat(6,1fr); gap:.25rem; }
+.tdv-patamar-choices button { display:grid; justify-items:center; gap:.15rem; padding:.35rem; border-block:1px solid #75663f; }
+.tdv-patamar-choices .tdv-fio-icon { margin:0; width:1.65rem; height:1.65rem; }
+.tdv-patamar-choices button[aria-pressed=true] { background:#3e392b; border-color:#d9d7a4; }
+.tdv-patamar-choices button:disabled { opacity:.4; }
+@media(max-width:600px) {
+ .tdv-tree-map header { flex-wrap:wrap; gap:.3rem .5rem; }
+ .tdv-tree-map header small { margin-inline-start:0; font-size:.75rem; }
+}
+@container tdv-atlas (max-width:380px) {
+  .tadeon-tdv2-sheet .tadeon-sheet-section__heading:has(.tdv-folio-engraving) { grid-template-columns:minmax(0,1fr) 40px; min-height:3.35rem; }
+  .tadeon-sheet-section__heading:has(.tdv-folio-engraving) > .tadeon-sheet-section__toggle { grid-column:2; }
+  .tadeon-sheet-section__heading:has(.tdv-folio-engraving) h2 { overflow-wrap:normal; }
+  .tdv-folio-engraving { position:absolute; right:2.5rem; top:0; height:100%; width:4rem; opacity:.38; z-index:-1; }
 }
