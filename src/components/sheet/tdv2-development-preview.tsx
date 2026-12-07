@@ -1,3 +1,4 @@
+import { FioIcon } from "./fio-icon";
 import { useState } from "react";
 import { TdvAction } from "./tdv2-fields";
 import { previewNovember } from "@/lib/tdv-constitution-november";
@@ -27,6 +28,15 @@ export function TdvDevelopmentPreview({ character }: { character: TdvCharacter }
             onChange={(event) => setSelected(Number(event.target.value))}
           />
         </label>
+        {consolidated && <div className="tdv-patamar-choices" role="group" aria-label="Projetar até um Patamar">
+          {[0,1,2,3,4,5].map(level => (
+            <button type="button" key={level} disabled={level * 4 < origin}
+              aria-label={`Projetar até o Patamar ${level}, Marco ${level * 4}`}
+              aria-pressed={marco === level * 4} onClick={() => setSelected(level * 4)}>
+              <FioIcon name="Patamar" /><b>{level}</b>
+            </button>
+          ))}
+        </div>}
         <table>
           <caption>Reservas · Patamar {projection.patamar}</caption>
           <thead>

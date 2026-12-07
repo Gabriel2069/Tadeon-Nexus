@@ -31,6 +31,7 @@ function layout(branch: Node[]) {
 
 export function TdvLavorTree() {
   const [selected, select] = useState(nodes[0]);
+  const [isolate, setIsolate] = useState(false);
   const branch = nodes.filter((node) => node.tree === selected.tree);
   const knots = layout(branch);
   const threads = knots.flatMap((to) =>
@@ -43,6 +44,22 @@ export function TdvLavorTree() {
     .filter((edge) => edge.from.node === selected)
     .map((edge) => edge.to.node);
   const active = (node: Node) => parents.includes(node) || children.includes(node);
+  const connected = new Set([selected]);
+  function trace(node: Node, backwards: boolean, seen: Set<Node>) {
+    if (seen.has(node)) return;
+    seen.add(node);
+    for (const edge of threads) {
+      const start = backwards ? edge.to.node : edge.from.node;
+      if (start !== node) continue;
+      const next = backwards ? edge.from.node : edge.to.node;
+      connected.add(next);
+      trace(next, backwards, seen);
+    }
+  }
+  if (isolate) {
+    trace(selected, true, new Set());
+    trace(selected, false, new Set());
+  }
   const style = { "--tree-ink": pigment[selected.territory] } as CSSProperties;
   return (
     <Section variant="folio" id="tdv-arvores" title="Árvores de Lavores">
@@ -74,7 +91,9 @@ export function TdvLavorTree() {
               style={{ maskImage: `url(/icons/fio-mestre/${sign[selected.territory]}.svg)` }}
             />
             <h3>{selected.tree}</h3>
-            <small>{branch.length} Lavores</small>
+            <button type="button" className="tdv-trace-branch" aria-pressed={isolate}
+              onClick={() => setIsolate(value => !value)}>Destacar percurso</button>
+            <small>{isolate ? connected.size + " de " : ""}{branch.length} Lavores</small>
           </header>
           <div className="tdv-tree-stages">
             {depths.map((depth, i) => (
@@ -91,6 +110,7 @@ export function TdvLavorTree() {
                 return (
                   <path
                     key={from.node.id + to.node.id}
+                    data-muted={isolate && !(connected.has(from.node) && connected.has(to.node))}
                     data-lit={from.node === selected || to.node === selected}
                     vectorEffect="non-scaling-stroke"
                     d={`M${from.x} ${from.y} C${bend} ${from.y} ${bend} ${to.y} ${to.x} ${to.y}`}
@@ -106,6 +126,7 @@ export function TdvLavorTree() {
                     type="button"
                     aria-pressed={selected === node}
                     data-connected={active(node)}
+                    data-muted={isolate && !connected.has(node)}
                     onClick={() => select(node)}
                   >
                     {node.name}

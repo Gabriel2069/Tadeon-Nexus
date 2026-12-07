@@ -1454,6 +1454,7 @@ export interface TestRequest {
   tentoPro: number;
   tentoDes: number;
   force: Thread | "";
+  frictionSpend?: number;
   extraordinary: boolean;
   counterpart: string;
   helper?: { name: string; grade: number; contribution: string };
@@ -1493,6 +1494,11 @@ export function capabilityConditions(c: TdvCharacter, target: string) {
 }
 export function prepareTest(c: TdvCharacter, r: TestRequest) {
   if (!c.ready) throw new Error("Conclua a criação da personagem.");
+  const frictionSpend = r.frictionSpend ?? 0;
+  if (!Number.isInteger(frictionSpend) || frictionSpend < 0 || frictionSpend > (c.face.friction ?? 0))
+    throw new Error("Escolha uma quantidade de Atrito disponível.");
+  if (frictionSpend && (c.foundation?.revision !== NOVEMBER_REVISION || (r.reading ?? "Enlace") !== "Enlace"))
+    throw new Error("O gasto de Atrito se aplica ao Enlace do Caderno.");
   if (c.foundation?.revision === NOVEMBER_REVISION && (r.reading === "Desvio" || r.reading === "Arremate" || r.arremate))
     throw new Error("O procedimento de Corte e Desvio desta edição exige resolução assistida.");
   if (c.foundation && r.extraordinary && !c.progression?.allowExtraordinary)
@@ -1607,7 +1613,8 @@ export function prepareTest(c: TdvCharacter, r: TestRequest) {
     forcingCost: cost,
     piCost: declaredPI,
     zero,
-    bonus: bonus(r.matrix) + (r.helper ? 0 : bonus(r.alinhavo)),
+    frictionSpend,
+    bonus: frictionSpend + bonus(r.matrix) + (r.helper ? 0 : bonus(r.alinhavo)),
   };
 }
 export function testSignature(context: NonNullable<TestRequest["context"]>) {
@@ -1727,13 +1734,14 @@ export function resolveTest(
     },
   );
   // A plain roll is transient; only mechanical effects or explicit records change the sheet.
-  if (!(dice.cost || dice.piCost || dice.zero || result.criticalFailure || r.context || r.costs))
+  if (!(dice.frictionSpend || dice.cost || dice.piCost || dice.zero || result.criticalFailure || r.context || r.costs))
     return { result, dice, character: c };
   return {
     result,
     dice,
     character: withResourceConditions({
       ...c,
+      ...(dice.frictionSpend ? { face: { ...c.face, friction: (c.face.friction ?? 0) - dice.frictionSpend } } : {}),
       resources: {
         ...c.resources,
         pe: c.resources.pe - dice.cost,

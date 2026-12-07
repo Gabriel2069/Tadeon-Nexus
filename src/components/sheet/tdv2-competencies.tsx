@@ -1,3 +1,4 @@
+import { FioIcon } from "./fio-icon";
 import { Sparkles } from "lucide-react";
 import { TdvEffectEditor, TdvEffectBadges, type TdvEffectControls } from "./tdv2-effects-menu";
 import { TdvDie } from "./tdv2-emblem";
@@ -102,6 +103,7 @@ export function TdvCompetency({
       data-affected={effects.length > 0 || undefined}
     >
       <h3>
+        {matrix && <FioIcon name={name} />}
         {name}
         {familiar && (
           <Sparkles className="tdv-familiarity-mark" role="img" aria-label="Familiaridade">
@@ -129,7 +131,7 @@ export function TdvCompetency({
         >
           <header>
             <small>{matrix ? "Matriz · Prumo" : "Alinhavo · Tento"}</small>
-            <h3>{name}</h3>
+            <h3>{matrix && <FioIcon name={name} />}{name}</h3>
             <span className="tdv-popup-die">
               <TdvDie sides={DICE[grade]} />
             </span>
@@ -276,7 +278,7 @@ export function TdvDevelopment({
         </strong>
         <span>
           {milestonePU === 4 ? `Patamar ${Math.floor(percent / 20)}` : band}
-          <small>{percent / 5} de 20 Marcos</small>
+          <small><FioIcon name="Marco" />{percent / 5} de 20 Marcos</small>
         </span>
         <div>
           <strong>{available}</strong>

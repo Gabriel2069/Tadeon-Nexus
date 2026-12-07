@@ -150,7 +150,14 @@ export function Section({
     "sec-inv":"folga", "tdv-lavores":"sutura", "tdv-atrito":"ruptura", "tdv-composicao":"malha", "tdv-arvores":"malha", "tramas-fragmentos":"dobra",
     "tdv-recuperacao":"sutura", "tdv-cena":"reverbero",
   } as Record<string,string>)[presentationKey];
-  const signStyle = {maskImage: `url(/icons/fio-mestre/${sign}.svg)`};
+  const signStyle = {maskImage: presentationKey === "tdv-atrito"
+    ? "url(/icons/fio-mestre/oficio/atrito.svg)" : `url(/icons/fio-mestre/${sign}.svg)`};
+  const engraving = ({
+    "tdv-feicao": "lente-de-observacao",
+    "tdv-constituicao": "feixe-em-tensao",
+    "tdv-arvores": "trama-seccionada",
+    "tdv-desenvolvimento": "rastro-de-propagacao",
+  } as Record<string, string>)[presentationKey];
   const storageKey = `tadeon.sheet.section:${presentationKey}`;
   const fieldId = useId();
   const bodyId = `sheet-section-body-${fieldId}`;
@@ -217,6 +224,8 @@ export function Section({
               </h2>
             </span>
           </div>
+          {engraving && variant === "folio" && <img className="tdv-folio-engraving" alt=""
+            src={`/icons/fio-mestre/oficio/${engraving}.svg`} width="120" height="82" />}
           {extra && <div className="tadeon-sheet-section__actions">{extra}</div>}
           <CollapsibleTrigger asChild>
             <button

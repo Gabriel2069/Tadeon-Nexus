@@ -1,3 +1,4 @@
+import { FioIcon } from "./fio-icon";
 import { HeartPulse, Footprints, Eye, Mountain } from "lucide-react";
 import { constitution, type TdvCharacter } from "@/lib/tdv2";
 
@@ -19,7 +20,7 @@ export function TdvProtection({ character: c }: { character: TdvCharacter }) {
           <path d={c.guard.broken ? "m65 7-17 40 22 13-25 40 17 30" : "M36 37h48M32 94h56"} />
         </svg>
         <div>
-          <small>Guarda</small>
+          <small><FioIcon name="Guarda" />Guarda</small>
           <strong>{stats.guard ?? "∅"}</strong>
           <span>{c.guard.broken ? "Quebrada" : "Disponível"}</span>
         </div>
@@ -40,7 +41,7 @@ export function TdvProtection({ character: c }: { character: TdvCharacter }) {
       <dl className="tdv-defense">
         {thresholds.map(([name, Icon, source, scope]) => (
           <div key={name} data-defense={name}>
-            <Icon aria-hidden="true" />
+            {name === "Lucidez" ? <Icon aria-hidden="true" /> : <FioIcon name={name} />}
             <dt>
               {name}
               <small>{scope}</small>

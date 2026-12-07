@@ -1,3 +1,4 @@
+import { FioIcon } from "./fio-icon";
 import { LeiturasNovembro } from "./tdv2-november-readings";
 import { TdvTestWeave } from "./tdv2-visual-instruments";
 import { TdvDie } from "./tdv2-emblem";
@@ -59,6 +60,7 @@ export function TdvTestPanel({
     counterpart: "",
     context: { intention: "", approach: "", change: "", point: "", risk: false },
   });
+  const consolidated = character.foundation?.revision === "TDV-2026-11-23";
   const [physical, setPhysical] = useState(initialPhysical);
   const [confirmedPhysical, setConfirmedPhysical] = useState("");
   const [faces, setFaces] = useState({ prumo: 1, tento: 1 });
@@ -197,7 +199,22 @@ export function TdvTestPanel({
           />
         </div>
       )}
-      {physical && prepared && (
+      {physical && prepared && consolidated && (
+        <div className="tdv-face-pair">
+          {(["prumo", "tento"] as const).map(thread => {
+            const label = thread === "prumo" ? "Prumo" : "Tento";
+            return <fieldset key={thread} disabled={!canEdit}>
+              <legend><FioIcon name={label} />{label} · d{prepared[thread]}</legend>
+              <div>{Array.from({length: prepared[thread]}, (_, i) => i + 1).map(value => (
+                <button type="button" key={value} aria-pressed={faces[thread] === value}
+                  aria-label={`Face ${value} de ${label}`}
+                  onClick={() => setFaces(previous => ({...previous, [thread]:value}))}>{value}</button>
+              ))}</div>
+            </fieldset>;
+          })}
+        </div>
+      )}
+      {physical && prepared && !consolidated && (
         <div className="tdv-physical-dice">
           <div>
             <TdvDie sides={prepared.prumo} />
@@ -232,6 +249,7 @@ export function TdvTestPanel({
         <div className="tdv-thread-control">
           {quick && prepared && <TdvDie sides={prepared.prumo} />}
           <ThreadChoice
+            {...(consolidated && {icons:true})}
             label="Matriz de Prumo"
             value={request.matrix}
             options={MATRICES}
@@ -251,10 +269,11 @@ export function TdvTestPanel({
         </div>
         {character.foundation && (
           <ThreadChoice
+            {...(consolidated && {icons:true})}
             label="Leitura principal anunciada"
             value={request.reading ?? "Enlace"}
             options={character.foundation?.revision === "TDV-2026-11-23" ? ["Enlace", "Ascendente", "Retorno"] : ["Enlace", "Ascendente", "Retorno", "Desvio", "Arremate"]}
-            onChange={(v) => upd("reading", v as TestRequest["reading"])}
+            onChange={(v) => setRequest(previous => ({...previous, reading:v as TestRequest["reading"], frictionSpend:0}))}
             disabled={!canEdit}
           />
         )}
@@ -297,7 +316,7 @@ export function TdvTestPanel({
           Fontes opostas se cancelam por Fio; no máximo uma categoria líquida. Matriz Abalada e
           efeitos declarados de Condições já estão incluídos. Informe apenas outras fontes.
         </p>
-        <TdvSelect
+        <ThreadChoice
           label="Forçar um Fio"
           options={["Não forçar", "Prumo", "Tento"]}
           value={request.force || "Não forçar"}
@@ -334,6 +353,16 @@ export function TdvTestPanel({
   );
   const roll = (
     <>
+      {consolidated && (request.reading ?? "Enlace") === "Enlace" && ((character.face.friction ?? 0) > 0 || !!request.frictionSpend) && (
+        <fieldset className="tdv-friction-spend" disabled={!canEdit}>
+          <legend><FioIcon name="Atrito" />Atrito no Enlace</legend>
+          <div>{[0,1,2,3].map(value => <button type="button" key={value}
+            aria-pressed={(request.frictionSpend ?? 0) === value}
+            disabled={value > (character.face.friction ?? 0)}
+            onClick={() => upd("frictionSpend", value)}>{value ? `+${value}` : "Poupar"}</button>)}</div>
+          <small>{character.face.friction ?? 0} disponíveis · gasto ao confirmar a rolagem</small>
+        </fieldset>
+      )}
       <div className={`tdv-test-dice${quick ? " tdv-test-dice--quick" : ""}`}>
         {!quick && (
           <>
@@ -358,7 +387,10 @@ export function TdvTestPanel({
               if (rolled.character !== character) onChange(rolled.character);
               setLast(rolled);
               onRead?.({ matrix: effective.matrix, alinhavo: effective.alinhavo, physical, result: rolled.result });
-              if (physical) setConfirmedPhysical(physicalSignature);
+              if (effective.frictionSpend) {
+                upd("frictionSpend", 0);
+                if (physical) setConfirmedPhysical(JSON.stringify({request:{...effective, frictionSpend:0}, faces}));
+              } else if (physical) setConfirmedPhysical(physicalSignature);
             } catch (e) {
               toast.error((e as Error).message);
             }

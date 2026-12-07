@@ -1,3 +1,4 @@
+import { FioIcon } from "./fio-icon";
 import { TdvCrisisTrackers } from "./tdv2-crisis-trackers";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,8 @@ import {
   type TdvCharacter,
 } from "@/lib/tdv2";
 import { toast } from "sonner";
+const reserveNames = {pv: "Vitalidade", pi: "Inteireza", pe: "Esforço"} as const;
+
 export function TdvPlayPresence({
   name,
   character: c,
@@ -54,7 +57,7 @@ export function TdvPlayPresence({
           onClick={() => setReservesOpen(open => !open)}>
           {(["pv", "pi", "pe"] as const).map(key => (
             <span key={key} data-reserve={key}>
-              <small>{key.toUpperCase()}</small>
+              <small><FioIcon name={reserveNames[key]} />{key.toUpperCase()}</small>
               <b>{c.resources[key]}</b><span>/{stats.maximums[key]}</span>
             </span>
           ))}
@@ -66,7 +69,7 @@ export function TdvPlayPresence({
           {(["pv", "pi", "pe"] as const).map((key) => (
             <div className="tdv-resource" data-resource={key} key={key}>
               <h2>
-                <span>{{ pv: "Vitalidade", pi: "Inteireza", pe: "Esforço" }[key]}</span>
+                <span><FioIcon name={reserveNames[key]} />{reserveNames[key]}</span>
                 <small>{key.toUpperCase()}</small>
               </h2>
               <TdvResourceActions
