@@ -2918,15 +2918,16 @@
 .tdv-pocket-reserves [data-reserve] > small { display:flex; }
 .tdv-pocket-reserves .tdv-fio-icon { width:1rem; height:1rem; }
 .tdv-matrix h3 .tdv-fio-icon { height:1.4rem; width:1.4rem; }
-.tdv-folio-engraving { flex:0 1 auto; width:clamp(4rem,13cqi,10rem); height:clamp(2.8rem,8cqi,6rem); object-fit:contain; margin-inline:auto .5rem; opacity:.85; pointer-events:none; }
+.tdv-folio-engraving { grid-column:2; grid-row:1; width:clamp(4rem,13cqi,10rem); height:clamp(2.8rem,8cqi,6rem); object-fit:contain; margin-inline:auto .5rem; opacity:.85; pointer-events:none; }
 .tadeon-tdv2-sheet[data-folio="pessoa"] { --oficio-pattern:url('/icons/fio-mestre/oficio/curso.svg'); }
 .tadeon-tdv2-sheet[data-folio="constituicao"] { --oficio-pattern:url('/icons/fio-mestre/oficio/entrelace.svg'); }
 .tadeon-tdv2-sheet[data-folio="expressao"] { --oficio-pattern:url('/icons/fio-mestre/oficio/dobra.svg'); }
 .tadeon-tdv2-sheet[data-folio="percurso"] { --oficio-pattern:url('/icons/fio-mestre/oficio/reverbero.svg'); }
 .tadeon-tdv2-sheet .tadeon-sheet-section__heading:has(.tdv-folio-engraving) {
-  position:relative; isolation:isolate; background:linear-gradient(100deg,rgb(var(--section-rgb) / .11),transparent 75%);
+  grid-template-columns:minmax(0,1fr) auto 44px; position:relative; isolation:isolate; background:linear-gradient(100deg,rgb(var(--section-rgb) / .11),transparent 75%);
   border-block:1px solid rgb(var(--section-rgb) / .35); padding:.25rem .5rem;
 }
+.tadeon-sheet-section__heading:has(.tdv-folio-engraving) > .tadeon-sheet-section__toggle { grid-row:1; grid-column:3; }
 .tadeon-sheet-section__heading:has(.tdv-folio-engraving)::before {
   content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:.43;
   background-image:var(--oficio-pattern); background-size:7rem auto;
