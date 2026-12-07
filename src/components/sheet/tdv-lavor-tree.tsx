@@ -98,17 +98,20 @@ export function TdvLavorTree() {
                 );
               })}
             </svg>
-            {knots.map(({ node, x, y }) => (
-              <span key={node.id} className="tdv-tree-knot" style={{ left: x + "%", top: y + "%" }}>
-                <button
-                  type="button"
-                  aria-pressed={selected === node}
-                  data-connected={active(node)}
-                  onClick={() => select(node)}
-                >
-                  {node.name}
-                </button>
-              </span>
+            {depths.map(depth => (
+              <div key={depth} className="tdv-tree-column">
+                {branch.filter(node => node.depth === depth).map(node => (
+                  <button
+                    key={node.id}
+                    type="button"
+                    aria-pressed={selected === node}
+                    data-connected={active(node)}
+                    onClick={() => select(node)}
+                  >
+                    {node.name}
+                  </button>
+                ))}
+              </div>
             ))}
           </div>
         </section>

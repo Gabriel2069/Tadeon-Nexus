@@ -64,6 +64,13 @@ export async function verifyNovember({ page, role, geometry, assert, writes, get
 
 export async function verifyNovemberPlay({ page, role, assert, saved, getRow, geometry }) {
   await page.getByRole("tab", { name: "Feição", exact: true }).click();
+  const pocket = page.locator(".tdv-pocket-reserves");
+  if (await pocket.isVisible()) {
+    assert(!(await page.locator(".tdv-cockpit").isVisible()), "Reservas compactas ao abrir a ficha");
+    await pocket.click();
+    await page.getByRole("button",{name:"Consultar Equilíbrio 0"}).waitFor({state:"visible"});
+    await pocket.click();
+  }
   for (const [label, value] of [["Elemento","O cais"], ["Significado","O lugar de retorno"], ["Alcance","O cais e seus moradores"]]) {
     await page.getByRole("button", { name: "Editar " + label, exact:true }).click();
     const field = page.getByRole("textbox", {name: label, exact:true});
@@ -93,14 +100,21 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
   await page.getByRole("button",{name:"Primeiro Sinal",exact:true}).click();
   await page.getByRole("heading",{name:"Primeiro Sinal",exact:true}).waitFor();
   await page.locator("#tdv-arvores").scrollIntoViewIfNeeded();
-  const contained = await page.locator(".tdv-tree-loom").evaluate(loom => {
-    const frame = loom.getBoundingClientRect();
-    return [...loom.querySelectorAll("button")].every(button => {
-      const rect = button.getBoundingClientRect();
-      return rect.left >= frame.left && rect.right <= frame.right && rect.top >= frame.top && rect.bottom <= frame.bottom;
+  for (const tree of await page.locator(".tdv-tree-index button").all()) {
+    await tree.click();
+    const invalid = await page.locator(".tdv-tree-loom").evaluate(loom => {
+      const frame = loom.getBoundingClientRect();
+      const nodes = [...loom.querySelectorAll("button")];
+      const boxes = nodes.map(button => button.getBoundingClientRect());
+      return nodes.filter((_, i) => {
+        const r = boxes[i];
+        return r.left < frame.left - 1 || r.right > frame.right + 1 ||
+          r.top < frame.top - 1 || r.bottom > frame.bottom + 1 ||
+          boxes.some((b, j) => i !== j && r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top);
+      }).map(button => button.textContent);
     });
-  });
-  assert(contained,"Todos os nós permanecem dentro do mapa da árvore");
+    assert(!invalid.length, "Nós sobrepostos ou fora da árvore: " + invalid.join(", "));
+  }
   await geometry("expressao-caderno");
   await page.getByRole("tab", { name: "Transformação", exact: true }).click();
   await page.getByRole("button",{name:"Explorar os próximos Marcos"}).click();

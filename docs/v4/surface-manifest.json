@@ -28928,7 +28928,7 @@
       ]
     },
     "src/components/sheet/tdv-lavor-tree.tsx": {
-      "sha256": "67d6b25b7e23bd892ee6a636546c4657f7760414dea5206af16cb4f325360e14",
+      "sha256": "68659cdf0b4ed4a1fbed02d96852b694499ec47c3ed1990c2d624b0d62df1281",
       "imports": [
         {
           "specifier": "react",
@@ -29032,64 +29032,64 @@
           "line": 92
         },
         {
-          "component": "span",
+          "component": "div",
           "line": 102
         },
         {
           "component": "button",
-          "line": 103
+          "line": 104
         },
         {
           "component": "article",
-          "line": 115
+          "line": 118
         },
         {
           "component": "header",
-          "line": 116
+          "line": 119
         },
         {
           "component": "small",
-          "line": 117
-        },
-        {
-          "component": "h3",
           "line": 120
         },
         {
-          "component": "p",
-          "line": 121
-        },
-        {
-          "component": "p",
+          "component": "h3",
           "line": 123
         },
         {
-          "component": "dl",
+          "component": "p",
           "line": 124
         },
         {
-          "component": "div",
+          "component": "p",
           "line": 126
         },
         {
-          "component": "dt",
+          "component": "dl",
           "line": 127
         },
         {
+          "component": "div",
+          "line": 129
+        },
+        {
+          "component": "dt",
+          "line": 130
+        },
+        {
           "component": "dd",
-          "line": 128
+          "line": 131
         },
         {
           "component": "div",
-          "line": 140
+          "line": 143
         },
         {
           "component": "strong",
-          "line": 141
+          "line": 144
         },
         {
           "component": "button",
-          "line": 143
+          "line": 146
         }
       ],
       "actions": [
@@ -29103,7 +29103,7 @@
         },
         {
           "component": "button",
-          "line": 107,
+          "line": 109,
           "event": "onClick",
           "expression": "{() => select(node)}",
           "label": null,
@@ -29111,7 +29111,7 @@
         },
         {
           "component": "button",
-          "line": 146,
+          "line": 149,
           "event": "onClick",
           "expression": "{() => select(node)}",
           "label": "{`Seguir para ${node.name}`}",
@@ -32210,7 +32210,7 @@
       ]
     },
     "src/components/sheet/tdv2-play-presence.tsx": {
-      "sha256": "53c5dd74ff3f3d90975a2e4ae3a7ab22ce1a050f03e629d1a4a6e9ff14543ce4",
+      "sha256": "9b0ba8540c4f43f666cfe2b36eae0bb5802f5d2d203c979d2707ff98c13cfcf8",
       "imports": [
         {
           "specifier": "./tdv2-crisis-trackers",
@@ -32224,7 +32224,8 @@
         {
           "specifier": "react",
           "names": [
-            "useId"
+            "useId",
+            "useState"
           ],
           "line": 2,
           "kind": "static",
@@ -32294,189 +32295,221 @@
       "renders": [
         {
           "component": "section",
-          "line": 43
-        },
-        {
-          "component": "p",
           "line": 45
         },
         {
-          "component": "div",
-          "line": 49
-        },
-        {
-          "component": "div",
-          "line": 50
-        },
-        {
-          "component": "div",
-          "line": 52
-        },
-        {
-          "component": "h2",
-          "line": 53
-        },
-        {
-          "component": "span",
-          "line": 54
-        },
-        {
-          "component": "small",
-          "line": 55
-        },
-        {
-          "component": "TdvResourceActions",
-          "line": 57
-        },
-        {
-          "component": "div",
-          "line": 72
-        },
-        {
-          "component": "header",
-          "line": 73
-        },
-        {
-          "component": "h2",
-          "line": 74
-        },
-        {
-          "component": "Popover",
-          "line": 75
-        },
-        {
-          "component": "PopoverTrigger",
-          "line": 76
+          "component": "p",
+          "line": 47
         },
         {
           "component": "button",
-          "line": 77
+          "line": 52
         },
         {
-          "component": "PopoverContent",
-          "line": 86
+          "component": "span",
+          "line": 56
         },
         {
-          "component": "header",
+          "component": "small",
+          "line": 57
+        },
+        {
+          "component": "b",
+          "line": 58
+        },
+        {
+          "component": "span",
+          "line": 58
+        },
+        {
+          "component": "span",
+          "line": 61
+        },
+        {
+          "component": "div",
+          "line": 64
+        },
+        {
+          "component": "div",
+          "line": 65
+        },
+        {
+          "component": "div",
+          "line": 67
+        },
+        {
+          "component": "h2",
+          "line": 68
+        },
+        {
+          "component": "span",
+          "line": 69
+        },
+        {
+          "component": "small",
+          "line": 70
+        },
+        {
+          "component": "TdvResourceActions",
+          "line": 72
+        },
+        {
+          "component": "div",
           "line": 87
         },
         {
-          "component": "small",
+          "component": "header",
           "line": 88
         },
         {
-          "component": "h3",
+          "component": "h2",
           "line": 89
         },
         {
-          "component": "strong",
+          "component": "Popover",
           "line": 90
         },
         {
-          "component": "div",
-          "line": 95
+          "component": "PopoverTrigger",
+          "line": 91
         },
         {
-          "component": "span",
-          "line": 96
+          "component": "button",
+          "line": 92
         },
         {
-          "component": "p",
-          "line": 98
+          "component": "PopoverContent",
+          "line": 101
         },
         {
-          "component": "p",
+          "component": "header",
           "line": 102
         },
         {
-          "component": "label",
+          "component": "small",
           "line": 103
         },
         {
-          "component": "input",
+          "component": "h3",
           "line": 104
         },
         {
+          "component": "strong",
+          "line": 105
+        },
+        {
           "component": "div",
+          "line": 110
+        },
+        {
+          "component": "span",
+          "line": 111
+        },
+        {
+          "component": "p",
+          "line": 113
+        },
+        {
+          "component": "p",
+          "line": 117
+        },
+        {
+          "component": "label",
           "line": 118
         },
         {
-          "component": "span",
-          "line": 123
+          "component": "input",
+          "line": 119
         },
         {
           "component": "div",
-          "line": 125
+          "line": 133
         },
         {
           "component": "span",
-          "line": 126
-        },
-        {
-          "component": "span",
-          "line": 127
-        },
-        {
-          "component": "div",
-          "line": 129
-        },
-        {
-          "component": "Button",
-          "line": 130
-        },
-        {
-          "component": "div",
           "line": 138
         },
         {
-          "component": "small",
-          "line": 139
-        },
-        {
-          "component": "output",
+          "component": "div",
           "line": 140
         },
         {
           "component": "span",
-          "line": 144
-        },
-        {
-          "component": "i",
-          "line": 146
-        },
-        {
-          "component": "Button",
-          "line": 154
-        },
-        {
-          "component": "div",
-          "line": 169
+          "line": 141
         },
         {
           "component": "span",
-          "line": 170
+          "line": 142
+        },
+        {
+          "component": "div",
+          "line": 144
         },
         {
           "component": "Button",
-          "line": 180
+          "line": 145
         },
         {
-          "component": "TdvCrisisTrackers",
+          "component": "div",
+          "line": 153
+        },
+        {
+          "component": "small",
+          "line": 154
+        },
+        {
+          "component": "output",
+          "line": 155
+        },
+        {
+          "component": "span",
+          "line": 159
+        },
+        {
+          "component": "i",
+          "line": 161
+        },
+        {
+          "component": "Button",
+          "line": 169
+        },
+        {
+          "component": "div",
+          "line": 184
+        },
+        {
+          "component": "span",
           "line": 185
         },
         {
+          "component": "Button",
+          "line": 195
+        },
+        {
+          "component": "TdvCrisisTrackers",
+          "line": 200
+        },
+        {
           "component": "TdvConditions",
-          "line": 190
+          "line": 205
         },
         {
           "component": "p",
-          "line": 192
+          "line": 207
         }
       ],
       "actions": [
         {
+          "component": "button",
+          "line": 54,
+          "event": "onClick",
+          "expression": "{() => setReservesOpen(open => !open)}",
+          "label": null,
+          "certification": "source-only"
+        },
+        {
           "component": "TdvResourceActions",
-          "line": 63,
+          "line": 78,
           "event": "onApply",
           "expression": "{(current, modifier) => run(() => setResourceModifier(c, key, modifier, current)) }",
           "label": "{key.toUpperCase()}",
@@ -32484,7 +32517,7 @@
         },
         {
           "component": "TdvResourceActions",
-          "line": 67,
+          "line": 82,
           "event": "onChange",
           "expression": "{(value) => run(() => setResource(c, key, value))}",
           "label": "{key.toUpperCase()}",
@@ -32492,7 +32525,7 @@
         },
         {
           "component": "input",
-          "line": 113,
+          "line": 128,
           "event": "onChange",
           "expression": "{(e) => onChange({ ...c, equilibrium: Number(e.target.value) })}",
           "label": "{id}",
@@ -32500,7 +32533,7 @@
         },
         {
           "component": "Button",
-          "line": 134,
+          "line": 149,
           "event": "onClick",
           "expression": "{() => run(() => addTension(c, -1))}",
           "label": "\"Tensão −1\"",
@@ -32508,7 +32541,7 @@
         },
         {
           "component": "Button",
-          "line": 158,
+          "line": 173,
           "event": "onClick",
           "expression": "{() => run(() => addTension(c, 1))}",
           "label": "\"Tensão +1\"",
@@ -32516,7 +32549,7 @@
         },
         {
           "component": "Button",
-          "line": 180,
+          "line": 195,
           "event": "onClick",
           "expression": "{onInspectState}",
           "label": null,
@@ -32524,7 +32557,7 @@
         },
         {
           "component": "TdvCrisisTrackers",
-          "line": 187,
+          "line": 202,
           "event": "onChange",
           "expression": "{onChange}",
           "label": null,
@@ -32532,7 +32565,7 @@
         },
         {
           "component": "TdvConditions",
-          "line": 190,
+          "line": 205,
           "event": "onChange",
           "expression": "{onChange}",
           "label": null,
@@ -32544,27 +32577,27 @@
       "guards": [
         {
           "expression": "TdvResourceActions disabled={!canEdit}",
-          "line": 66
+          "line": 81
         },
         {
           "expression": "input disabled={!canEdit}",
-          "line": 112
+          "line": 127
         },
         {
           "expression": "Button disabled={!canEdit}",
-          "line": 132
+          "line": 147
         },
         {
           "expression": "Button disabled={!canEdit}",
-          "line": 156
+          "line": 171
         },
         {
           "expression": "TdvCrisisTrackers canEdit={canEdit && (!c.foundation || canAdjudicate)}",
-          "line": 188
+          "line": 203
         },
         {
           "expression": "TdvConditions canEdit={canEdit}",
-          "line": 190
+          "line": 205
         }
       ]
     },

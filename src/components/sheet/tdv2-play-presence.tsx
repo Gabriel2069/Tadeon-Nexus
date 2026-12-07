@@ -1,5 +1,5 @@
 import { TdvCrisisTrackers } from "./tdv2-crisis-trackers";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { TdvResourceActions } from "./tdv2-competencies";
@@ -39,6 +39,8 @@ export function TdvPlayPresence({
       toast.error((error as Error).message);
     }
   };
+  const [reservesOpen, setReservesOpen] = useState(false);
+  const cockpitId = useId();
   return (
     <section className="tdv-play-presence" aria-label={`Recursos de ${name}`}>
       {physical && (
@@ -46,7 +48,20 @@ export function TdvPlayPresence({
           Valores da ficha digital · alterações no tabuleiro físico precisam ser atualizadas aqui.
         </p>
       )}
-      <div className="tdv-cockpit">
+      {c.foundation?.revision === "TDV-2026-11-23" && (
+        <button type="button" className="tdv-pocket-reserves"
+          aria-expanded={reservesOpen} aria-controls={cockpitId}
+          onClick={() => setReservesOpen(open => !open)}>
+          {(["pv", "pi", "pe"] as const).map(key => (
+            <span key={key} data-reserve={key}>
+              <small>{key.toUpperCase()}</small>
+              <b>{c.resources[key]}</b><span>/{stats.maximums[key]}</span>
+            </span>
+          ))}
+          <span className="tdv-pocket-toggle">{reservesOpen ? "Recolher" : "Ajustar"}</span>
+        </button>
+      )}
+      <div id={cockpitId} className="tdv-cockpit">
         <div id="tdv-recursos" className="tdv-play-resources">
           {(["pv", "pi", "pe"] as const).map((key) => (
             <div className="tdv-resource" data-resource={key} key={key}>
