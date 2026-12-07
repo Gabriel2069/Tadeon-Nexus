@@ -2961,3 +2961,9 @@
  .tdv-tree-map header { flex-wrap:wrap; gap:.3rem .5rem; }
  .tdv-tree-map header small { margin-inline-start:0; font-size:.75rem; }
 }
+@container tdv-atlas (max-width:380px) {
+  .tadeon-tdv2-sheet .tadeon-sheet-section__heading:has(.tdv-folio-engraving) { grid-template-columns:minmax(0,1fr) 40px; min-height:3.35rem; }
+  .tadeon-sheet-section__heading:has(.tdv-folio-engraving) > .tadeon-sheet-section__toggle { grid-column:2; }
+  .tadeon-sheet-section__heading:has(.tdv-folio-engraving) h2 { overflow-wrap:normal; }
+  .tdv-folio-engraving { position:absolute; right:2.5rem; top:0; height:100%; width:4rem; opacity:.38; z-index:-1; }
+}
