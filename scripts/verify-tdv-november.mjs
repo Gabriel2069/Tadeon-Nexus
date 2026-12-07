@@ -64,6 +64,13 @@ export async function verifyNovember({ page, role, geometry, assert, writes, get
 
 export async function verifyNovemberPlay({ page, role, assert, saved, getRow, geometry }) {
   await page.getByRole("tab", { name: "Feição", exact: true }).click();
+  const pocket = page.locator(".tdv-pocket-reserves");
+  if (await pocket.isVisible()) {
+    assert(!(await page.locator(".tdv-cockpit").isVisible()), "Reservas compactas ao abrir a ficha");
+    await pocket.click();
+    await page.getByRole("button",{name:"Consultar Equilíbrio 0"}).waitFor({state:"visible"});
+    await pocket.click();
+  }
   for (const [label, value] of [["Elemento","O cais"], ["Significado","O lugar de retorno"], ["Alcance","O cais e seus moradores"]]) {
     await page.getByRole("button", { name: "Editar " + label, exact:true }).click();
     const field = page.getByRole("textbox", {name: label, exact:true});
@@ -76,15 +83,47 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
   await page.getByRole("dialog").getByLabel("Investigação", {exact:true}).check();
   await page.keyboard.press("Escape");
   await saved(() => getRow().tdv2_data.face.anchor.scope === "O cais e seus moradores" && getRow().tdv2_data.face.friction === 2 && getRow().tdv2_data.face.incidences.includes("Investigação"));
+  await page.locator("#tdv-feicao").scrollIntoViewIfNeeded();
   await geometry("feicao-caderno");
+  await page.getByRole("tab", {name:"Ação",exact:true}).click();
+  await page.getByRole("navigation",{name:"Ir para instrumento de Ação"}).getByRole("button",{name:"Proteção",exact:true}).click();
+  await page.locator("#tdv-protecao h2:focus").waitFor({state:"visible"});
+  await geometry("acao-caderno");
   await page.getByRole("tab", { name: "Expressão", exact: true }).click();
   await page.getByRole("heading", {name:"Composição de Nexo"}).waitFor();
+  await page.getByRole("button",{name:"Tração",exact:true}).click();
+  assert(await page.locator("#tdv-composicao output b").innerText()==="2","Tração ocupa dois espaços");
+  await page.getByRole("button",{name:"Linha de Cedência",exact:true}).click();
+  await page.getByRole("button",{name:"Seguir para Rastro da Falha",exact:true}).click();
+  await page.getByRole("heading",{name:"Rastro da Falha",exact:true}).waitFor();
   await page.getByRole("button",{name:"Compasso",exact:true}).click();
   await page.getByRole("button",{name:"Primeiro Sinal",exact:true}).click();
   await page.getByRole("heading",{name:"Primeiro Sinal",exact:true}).waitFor();
   await page.locator("#tdv-arvores").scrollIntoViewIfNeeded();
+  for (const tree of await page.locator(".tdv-tree-index button").all()) {
+    await tree.click();
+    const invalid = await page.locator(".tdv-tree-loom").evaluate(loom => {
+      const frame = loom.getBoundingClientRect();
+      const nodes = [...loom.querySelectorAll("button")];
+      const boxes = nodes.map(button => button.getBoundingClientRect());
+      return nodes.filter((_, i) => {
+        const r = boxes[i];
+        return r.left < frame.left - 1 || r.right > frame.right + 1 ||
+          r.top < frame.top - 1 || r.bottom > frame.bottom + 1 ||
+          boxes.some((b, j) => i !== j && r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top);
+      }).map(button => button.textContent);
+    });
+    assert(!invalid.length, "Nós sobrepostos ou fora da árvore: " + invalid.join(", "));
+  }
   await geometry("expressao-caderno");
   await page.getByRole("tab", { name: "Transformação", exact: true }).click();
+  await page.getByRole("button",{name:"Explorar os próximos Marcos"}).click();
+  const projection = page.getByRole("dialog",{name:"Explorar os próximos Marcos"});
+  await projection.getByRole("slider").focus();
+  await page.keyboard.press("End");
+  assert((await projection.innerText()).includes("100 PU"), "Projeção inclui o Marco final");
+  await geometry("transformacao-caderno");
+  await page.keyboard.press("Escape");
   assert((await page.locator(".tdv-development-instrument").innerText()).includes("10 PU na criação"), "Dated development");
   await page.getByRole("button", { name: "Modo de jogo", exact: true }).click();
   await page.getByRole("button", { name: "Híbrido", exact: true }).click();

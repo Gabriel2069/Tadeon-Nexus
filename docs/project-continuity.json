@@ -1592,9 +1592,10 @@
         "docs/v4/playbook-sheet-validation.json",
         "docs/v4/FICHA_INSTRUMENTOS_E_ESTADOS.md",
         "docs/v4/FICHA_DOIS_MODOS.md",
-        "docs/v4/ENGENHARIA_NOVEMBRO.md"
+        "docs/v4/ENGENHARIA_NOVEMBRO.md",
+        "scripts/verify-tdv-november.mjs"
       ],
-      "checkpoint": "DEC-033: instrumentos e estados; quatro guias, Cena incorporada em Ação, mesmos dados/motor no jogo. Gates e publicação próprios na PR; não certifica V4 integral. docs/v4/FICHA_INSTRUMENTOS_E_ESTADOS.md"
+      "checkpoint": "DEC-033: instrumentos e estados; quatro guias, Cena incorporada em Ação, mesmos dados/motor no jogo. Gates e publicação próprios na PR; não certifica V4 integral. docs/v4/FICHA_INSTRUMENTOS_E_ESTADOS.md Revisão do Caderno de novembro: Feição com quadros independentes, atalhos de Ação, prévia de espaços de Nexo, relações das nove árvores do Atlas e projeção de Marcos. Aquisição de Lavores segue pendente."
     },
     {
       "id": "NEX-047",

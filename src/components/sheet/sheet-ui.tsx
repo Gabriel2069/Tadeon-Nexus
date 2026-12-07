@@ -145,9 +145,9 @@ export function Section({
       } as Record<string, typeof UserRound>
     )[presentationKey] ?? Layers3;
   const sign = ({
-    "tdv-feicao":"fio", "tdv-ancora":"ancora", "tdv-vinculos":"malha", "tdv-constituicao":"malha",
+    "tdv-marca":"reverbero", "tdv-feicao":"fio", "tdv-ancora":"ancora", "tdv-vinculos":"malha", "tdv-constituicao":"malha",
     "tdv-protecao":"veu", "tdv-desenvolvimento":"dobra", "tdv-historia":"reverbero", "sec-armas":"ruptura",
-    "sec-inv":"folga", "tdv-lavores":"sutura", "tdv-arvores":"malha", "tramas-fragmentos":"dobra",
+    "sec-inv":"folga", "tdv-lavores":"sutura", "tdv-atrito":"ruptura", "tdv-composicao":"malha", "tdv-arvores":"malha", "tramas-fragmentos":"dobra",
     "tdv-recuperacao":"sutura", "tdv-cena":"reverbero",
   } as Record<string,string>)[presentationKey];
   const signStyle = {maskImage: `url(/icons/fio-mestre/${sign}.svg)`};

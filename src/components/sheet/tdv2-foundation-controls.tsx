@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { TdvAction, TdvField, TdvSelect } from "./tdv2-fields";
+import { TdvAction, TdvChoices, TdvField, TdvSelect } from "./tdv2-fields";
 import {
   adoptFoundation,
   grantPractice,
@@ -186,13 +186,19 @@ export function TdvConvictionUse({ character: c, onChange, canEdit }: Props) {
       title={c.scene.convictionInvoked ? "Convicção invocada nesta cena" : "Invocar Convicção"}
     >
       {c.foundation.revision === NOVEMBER_REVISION && <p>Antes do teste, invoque a Convicção para obter Proveito no Prumo. Se falhar na condição principal, registre a perda de {c.milestones.length < 8 ? 1 : c.milestones.length < 16 ? 2 : 3} PI.</p>}
-      <TdvSelect
+      {c.foundation.revision === NOVEMBER_REVISION ? <TdvChoices
         label="Fio favorecido"
         value={target}
-        options={c.foundation.revision === NOVEMBER_REVISION ? MATRICES : [...MATRICES, ...ALINHAVOS]}
+        options={MATRICES}
         onChange={setTarget}
         disabled={!canEdit}
-      />
+      /> : <TdvSelect
+        label="Fio favorecido"
+        value={target}
+        options={[...MATRICES, ...ALINHAVOS]}
+        onChange={setTarget}
+        disabled={!canEdit}
+      />}
       <TdvField
         label={c.foundation.revision === NOVEMBER_REVISION ? "Ação em defesa da Convicção" : "Decisão e custo significativo"}
         value={cost}

@@ -4,12 +4,13 @@ import { previewNovember } from "@/lib/tdv-constitution-november";
 import type { TdvCharacter } from "@/lib/tdv2";
 
 export function TdvDevelopmentPreview({ character }: { character: TdvCharacter }) {
+  const consolidated = character.foundation?.revision === "TDV-2026-11-23";
   const origin = character.milestones.length;
   const [selected, setSelected] = useState<number | null>(null);
   const marco = Math.max(origin, selected ?? origin);
   const { current, projection } = previewNovember(character, marco);
   return (
-    <TdvAction title="Comparar com o Caderno de novembro">
+    <TdvAction title={consolidated ? "Explorar os próximos Marcos" : "Comparar com o Caderno de novembro"}>
       <div className="tdv-projection">
         <p>
           Com os graus, reforços reconhecidos e modificadores desta ficha, explore como as reservas
@@ -50,8 +51,8 @@ export function TdvDevelopmentPreview({ character }: { character: TdvCharacter }
           </tbody>
         </table>
         <p>
-          <strong>{projection.credit} PU</strong> de orçamento acumulado na edição de 23/11/2026. A
-          comparação é de leitura. Compras e saldo desta ficha seguem a edição de origem.
+          <strong>{projection.credit} PU</strong> de orçamento acumulado até o Marco {marco}.
+          {consolidated ? " A projeção preserva o saldo atual." : " Compras e saldo desta ficha seguem a edição de origem."}
         </p>
       </div>
     </TdvAction>
