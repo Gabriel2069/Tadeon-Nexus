@@ -203,7 +203,7 @@ export function Tdv2Belongings({
 
 const cadernoCampos: Partial<Record<TdvRecord["kind"], Record<string, string[]>>> = {
   Lavor: {
-    "Aquisição": ["Vertente", "Tipo", "Requisitos", "Aptidão funcional", "Origem e acontecimento"],
+    "Aquisição": ["Árvore", "Profundidade", "Vertente", "Tipo", "Requisitos", "Aptidão funcional", "Origem e acontecimento"],
     "Ativação": ["Gatilho", "Gesto", "Custo", "Duração e alcance"],
     "Efeito e limites": ["Expressão", "Preço/limite"],
   },
@@ -363,7 +363,7 @@ export function TdvRecordCollection({
               .map((record) => (
                 <article
                   className={`tdv-repertoire-card tdv-repertoire-card--${record.kind.toLowerCase()}`}
-                  key={record.id}
+                  key={record.id} id={"record-" + record.id} tabIndex={-1}
                 >
                   <header className="tdv-record-heading">
                     <span>{record.kind}</span>
@@ -382,7 +382,7 @@ export function TdvRecordCollection({
                     label="Nome"
                     short
                     value={record.name}
-                    disabled={!canEdit}
+                    disabled={!canEdit || record.id.startsWith("atlas:")}
                     onChange={(name) => patch({ ...record, name })}
                   />
                   {Object.entries(gruposDeCampos(record.kind)).concat(
@@ -429,7 +429,8 @@ export function TdvRecordCollection({
                       <p>Remover este registro não devolve PU nem remove aquisições do percurso.</p>
                       <Button
                         variant="destructive"
-                        disabled={!canEdit}
+                        disabled={!canEdit || record.id.startsWith("atlas:")}
+                        title={record.id.startsWith("atlas:") ? "Reverta a aquisição em Transformação para devolver os PU." : undefined}
                         onClick={() =>
                           onChange({
                             ...c,
