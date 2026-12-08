@@ -84,6 +84,16 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
   await page.keyboard.press("Escape");
   await saved(() => getRow().tdv2_data.face.anchor.scope === "O cais e seus moradores" && getRow().tdv2_data.face.friction === 2 && getRow().tdv2_data.face.incidences.includes("Investigação"));
   await page.locator("#tdv-feicao").scrollIntoViewIfNeeded();
+  const bond = page.locator("#tdv-vinculos .tdv-link-folio").first();
+  await bond.locator("summary").first().click();
+  await bond.getByText("Mobilizar vínculo",{exact:true}).click();
+  await bond.getByRole("button",{name:"Cobrar",exact:true}).click();
+  await bond.getByRole("group",{name:"Face do dado de Vínculo"}).getByRole("button",{name:"1",exact:true}).click();
+  await bond.getByText("+1 ao teste · perda de um grau",{exact:true}).waitFor();
+  await bond.getByRole("button",{name:"Aplicar perda de um grau"}).click();
+  await saved(() => getRow().tdv2_data.face.links[0].grade === 0);
+  await bond.locator("summary").first().click();
+  await page.locator("#tdv-feicao").scrollIntoViewIfNeeded();
   await geometry("feicao-caderno");
   await page.getByRole("tab", {name:"Ação",exact:true}).click();
   await page.getByRole("navigation",{name:"Ir para instrumento de Ação"}).getByRole("button",{name:"Proteção",exact:true}).click();
@@ -107,6 +117,13 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
   await page.getByRole("tab",{name:"Transformação",exact:true}).click();
   await page.getByRole("button",{name:"Ver na ficha de Lavores",exact:false}).waitFor();
 
+  if (role === "mestre") {
+    for (let i=1;i<=4;i++) await page.getByRole("button",{name:/^Conceder Marco/}).click();
+    await page.getByRole("button",{name:"Rastro da Falha",exact:true}).click();
+    await page.getByRole("button",{name:"Comprar · 3 PU",exact:true}).click();
+    await saved(() => getRow().tdv2_data.investments.some(i => i.target === "Rastro da Falha"));
+    assert(await page.getByRole("button",{name:"Queda Mestra",exact:true}).count() === 0, "Culminância ainda recolhida no Marco 4");
+  }
   await page.getByRole("button",{name:"Compasso",exact:true}).click();
   await page.getByRole("button",{name:"Primeiro Sinal",exact:true}).click();
   await page.getByRole("heading",{name:"Primeiro Sinal",exact:true}).waitFor();

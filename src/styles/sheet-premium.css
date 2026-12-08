@@ -2822,7 +2822,7 @@
 .tdv-tree-index button { color:#c6c6bd; padding:.3rem .5rem; }
 .tdv-tree-index button[aria-pressed=true] { background:rgb(var(--tree-ink) / .14); color:rgb(var(--tree-ink)); box-shadow:inset 0 -2px currentColor; }
 .tdv-tree-map { border:1px solid rgb(var(--tree-ink) / .32); background:radial-gradient(ellipse at 10% 0%,rgb(var(--tree-ink) / .12),transparent 76%),#101619; border-radius:.85rem .15rem; min-width:0; }
-.tdv-tree-map header { display:flex; align-items:center; gap:.8rem; padding:.65rem .9rem; color:rgb(var(--tree-ink)); }
+.tdv-tree-map header { background:#172222; display:flex; align-items:center; gap:.8rem; padding:.65rem .9rem; color:rgb(var(--tree-ink)); }
 .tdv-tree-map header span { width:2.2rem; height:1.65rem; }
 .tdv-tree-map header h3,.tdv-tree-reading header h3 { font:500 clamp(1.5rem,3cqi,2.45rem)/1.08 var(--font-cinzel,serif); }
 .tdv-tree-map header small { margin-left:auto; }

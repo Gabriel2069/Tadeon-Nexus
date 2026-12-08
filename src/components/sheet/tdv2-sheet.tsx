@@ -1197,9 +1197,12 @@ export function Tdv2Sheet({
             setTab("expressao");
             setGameTab("expressao");
             requestAnimationFrame(() => {
-              const card = document.getElementById("record-" + lavorRecordId(node));
-              card?.focus({preventScroll: true});
-              card?.scrollIntoView({block: "center"});
+              document.querySelector<HTMLElement>("#tdv-lavores h2")?.focus({preventScroll: true});
+              requestAnimationFrame(() => {
+                const card = document.getElementById("record-" + lavorRecordId(node));
+                card?.focus({preventScroll: true});
+                card?.scrollIntoView({block: "center"});
+              });
             });
           }} />}
       </TabsContent>
