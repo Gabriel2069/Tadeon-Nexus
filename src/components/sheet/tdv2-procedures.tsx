@@ -157,22 +157,34 @@ export function TdvLinkUse({
   const [mode, setMode] = useState("Abrir"),
     [effect, setEffect] = useState(""),
     [contribution, setContribution] = useState("");
+  const [face, setFace] = useState<number | null>(null);
   if (c.foundation?.revision === "TDV-2026-11-23") {
     const link = c.face.links.find(item => item.id === linkId)!;
     const grade = link.grade ?? BOND_GRADES.findIndex(state => state === link.state);
-    return (
-    <TdvDisclosure initiallyOpen={false}><summary>Mobilizar vínculo</summary>
-      <p>Um Vínculo por teste, uma mobilização por rodada. Some o Dado de Vínculo ao teste.</p>
-      <dl><dt>Favorecer</dt><dd>Role o dado ao beneficiar diretamente o relacionado. Conserve o grau.</dd>
-      <dt>Cobrar</dt><dd>Role o dado em benefício próprio. Face ímpar reduz o grau em um.</dd>
-      <dt>Exigir</dt><dd>Use a face máxima e reduza o grau em um.</dd></dl>
-      <Button variant="outline" disabled={!canEdit || !c.ready || grade < 1}
-        onClick={() => onChange({...c, face: {...c.face, links: c.face.links.map(item => item.id === linkId
-          ? {...item, grade: grade - 1, state: BOND_GRADES[grade - 1]} : item)}})}>
-        Registrar perda de um grau
-      </Button>
-    </TdvDisclosure>
-    );
+    const die = grade > 0 ? 2 + grade * 2 : 0;
+    const approach = mode === "Abrir" ? "Favorecer" : mode;
+    const value = approach === "Exigir" ? die : face && face <= die ? face : null;
+    const lowers = approach === "Exigir" || (approach === "Cobrar" && value !== null && value % 2 === 1);
+    return <TdvDisclosure initiallyOpen={false}><summary>Mobilizar vínculo</summary>
+      <p>Use um Vínculo por teste. Cada relação pode ser mobilizada uma vez por rodada.</p>
+      <div className="tdv-bond-modes" role="group" aria-label="Modo de mobilização">
+        {["Favorecer","Cobrar","Exigir"].map(m => <button type="button" aria-pressed={m === approach}
+          key={m} onClick={() => { setMode(m); setFace(null); }}>{m}</button>)}
+      </div>
+      <p>{approach === "Favorecer" ? "Benefício direto ao relacionado. O grau se conserva." :
+        approach === "Cobrar" ? "Benefício próprio. Uma face ímpar reduz o grau." : "Use a face máxima. O grau cai em um."}</p>
+      {die > 0 && approach !== "Exigir" && <div className="tdv-bond-faces" role="group" aria-label="Face do dado de Vínculo">
+        {Array.from({length:die}, (_,i) => i+1).map(n => <button type="button" key={n} aria-pressed={face === n}
+          onClick={() => setFace(n)}>{n}</button>)}</div>}
+      <output aria-live="polite">{die === 0 ? "Sem Dado de Vínculo" : value === null ? "Escolha a face obtida no dado." :
+        `+${value} ao teste · ${lowers ? "perda de um grau" : "grau preservado"}`}</output>
+      {die > 0 && lowers && <Button variant="outline" disabled={!canEdit || !c.ready}
+        onClick={() => {
+          onChange({...c, face: {...c.face, links: c.face.links.map(item => item.id === linkId
+            ? {...item, grade: grade - 1, state: BOND_GRADES[grade - 1]} : item)}});
+          setFace(null); setMode("Abrir");
+        }}>Aplicar perda de um grau</Button>}
+    </TdvDisclosure>;
   }
   return (
     <TdvAction title="Mobilizar vínculo">

@@ -1,3 +1,4 @@
+import { accessLavor, lavorByName, lavorRecordId, type CatalogLavor } from "./tdv-lavor-catalog";
 import { z } from "zod";
 
 /** TdV II v2.0, Livro de Regras supplied 26/10/2026. See docs/rules/tdv-ii-v2.md. */
@@ -403,6 +404,7 @@ function foundationConstitution(c: TdvCharacter) {
   const reinforcements = { pv: 0, pi: 0, pe: 0 },
     slots = 1 + Math.floor(m / 4);
   const oldIds = new Set(foundation.legacy?.investmentIds ?? []);
+  const ownedLavores = new Set<string>();
   for (const entry of c.investments) {
     if (oldIds.has(entry.id)) continue; // migrated bases already include these historical purchases
     if (!entry.reason.trim() || !entry.target.trim())
@@ -439,8 +441,16 @@ function foundationConstitution(c: TdvCharacter) {
           "Todas as compras de Reforço deste recurso já foram utilizadas neste patamar.",
         );
     } else if (entry.kind === "Lavor") {
-      if (november) throw new Error("A incorporação de Lavores depende do catálogo aprovado para esta edição.");
-      if (
+      if (november) {
+        const node = lavorByName.get(entry.target);
+        if (!node || entry.cost !== node.cost || entry.transcendent)
+          throw new Error("Lavor ou custo fora do Atlas.");
+        const blocked = accessLavor(node, m, matrices, ownedLavores);
+        if (blocked) throw new Error(blocked);
+        if (c.records.filter(r => r.kind === "Lavor" && r.id === lavorRecordId(node)).length !== 1)
+          throw new Error("O investimento precisa da ficha de Lavor correspondente.");
+        ownedLavores.add(node.name);
+      } else if (
         ![4, 6].includes(entry.cost) &&
         !(entry.cost >= 8 && entry.transcendent && m >= 16 && c.progression?.allowExtraordinary)
       )
@@ -451,6 +461,8 @@ function foundationConstitution(c: TdvCharacter) {
       );
     spent += entry.cost;
   }
+  if (november && c.records.some(r => r.id.startsWith("atlas:") && (!ownedLavores.has(r.name) || r.kind !== "Lavor" || lavorRecordId(lavorByName.get(r.name)!) !== r.id)))
+    throw new Error("A ficha de Lavor exige sua aquisição no Atlas.");
   const practices = foundation.practices;
   for (let interval = 0; interval < 20; interval++)
     if (
@@ -918,6 +930,23 @@ export function invest(
     };
   return next;
 }
+/** One sheet update carries both the canonical entry and its PU debit. */
+export function acquireLavor(c: TdvCharacter, node: CatalogLavor): TdvCharacter {
+  if (c.foundation?.revision !== NOVEMBER_REVISION) throw new Error("Esta compra pertence ao Caderno.");
+  if (c.records.length >= 200 || c.investments.length >= 100) throw new Error("Limite de registros da ficha atingido.");
+  const fields = {
+    Vertente: node.vertente, Árvore: node.tree, Profundidade: node.depth,
+    Tipo: node.depth === "Culminância" ? "Culminante" : node.parents.length ? "Encadeado" : node.matrix ? "Confluente" : "Livre",
+    Requisitos: node.condition,
+    "Aptidão funcional": node.synthetic.replace(/^Sintético: /, ""),
+    Gesto: node.activation.replace(/^Ativação: /, ""), Expressão: node.effect.replace(/^Efeito: /, ""),
+    "Preço/limite": node.limit.replace(/^Limite\/contrajogo: /, ""),
+  };
+  const record: TdvRecord = { id: lavorRecordId(node), kind: "Lavor", name: node.name, fields };
+  return invest({ ...c, records: [...c.records, record] }, {
+    kind: "Lavor", target: node.name, cost: node.cost, transcendent: false, reason: node.tree + " · " + node.depth,
+  });
+}
 export function addMilestone(c: TdvCharacter, event: string, incorporation: string): TdvCharacter {
   if (
     !c.ready ||
@@ -1104,8 +1133,14 @@ export function reverseProgression(c: TdvCharacter, kind: "Marco" | "Investiment
   if (!record) throw new Error("Não há registro para reverter.");
   if (kind === "Investimento" && c.foundation?.legacy?.investmentIds.includes(record.id))
     return reverseHistoricalInvestment(c, c.investments.length - 1);
+  const node = kind === "Investimento" && "target" in record && record.kind === "Lavor" &&
+    c.foundation?.revision === NOVEMBER_REVISION ? lavorByName.get(record.target) : undefined;
+  const removedId = node && lavorRecordId(node);
+  if (removedId && c.activeExpressions?.some(e => e.recordIds.includes(removedId) && ["Em curso", "Sustentada"].includes(e.state)))
+    throw new Error("Encerre a expressão em curso antes de reverter o Lavor.");
   const next = {
     ...c,
+    ...(removedId ? { records: c.records.filter(r => r.id !== removedId) } : {}),
     ...(kind === "Marco"
       ? { milestones: c.milestones.slice(0, -1) }
       : { investments: c.investments.slice(0, -1) }),

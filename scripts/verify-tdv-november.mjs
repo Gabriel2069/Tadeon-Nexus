@@ -93,13 +93,20 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
   await page.getByRole("heading", {name:"Composição de Nexo"}).waitFor();
   await page.getByRole("button",{name:"Tração",exact:true}).click();
   assert(await page.locator("#tdv-composicao output b").innerText()==="2","Tração ocupa dois espaços");
+  await geometry("expressao-caderno");
+  assert(await page.locator("#tdv-arvores:visible").count() === 0, "Árvore fora de Expressão");
+  await page.getByRole("tab",{name:"Transformação",exact:true}).click();
+  await page.getByRole("button",{name:"Consultar Marco 12",exact:true}).click();
+  assert(await page.getByRole("button",{name:"Rastro da Falha",exact:true}).count() === 0, "A projeção não abre níveis futuros");
   await page.getByRole("button",{name:"Linha de Cedência",exact:true}).click();
-  await page.getByRole("button",{name:"Seguir para Rastro da Falha",exact:true}).click();
-  await page.getByRole("heading",{name:"Rastro da Falha",exact:true}).waitFor();
-  const trace = page.getByRole("button",{name:"Destacar percurso"});
-  await trace.click();
-  assert(await page.locator(".tdv-tree-column button[data-muted=true]").count() > 0, "Percurso distingue os outros ramos");
-  await trace.click();
+  await page.getByRole("button",{name:"Comprar · 2 PU",exact:true}).click();
+  await saved(() => getRow().tdv2_data.investments.some(i => i.target === "Linha de Cedência") && getRow().tdv2_data.records.some(r => r.id === "atlas:01.01"));
+  await page.getByRole("button",{name:"Ver na ficha de Lavores",exact:false}).click();
+  await page.getByRole("button",{name:"Usar Linha de Cedência",exact:true}).waitFor();
+  await page.reload();
+  await page.getByRole("tab",{name:"Transformação",exact:true}).click();
+  await page.getByRole("button",{name:"Ver na ficha de Lavores",exact:false}).waitFor();
+
   await page.getByRole("button",{name:"Compasso",exact:true}).click();
   await page.getByRole("button",{name:"Primeiro Sinal",exact:true}).click();
   await page.getByRole("heading",{name:"Primeiro Sinal",exact:true}).waitFor();
@@ -119,7 +126,7 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
     });
     assert(!invalid.length, "Nós sobrepostos ou fora da árvore: " + invalid.join(", "));
   }
-  await geometry("expressao-caderno");
+  await geometry("arvores-transformacao");
   await page.getByRole("tab", { name: "Transformação", exact: true }).click();
   await page.getByRole("button",{name:"Explorar os próximos Marcos"}).click();
   const projection = page.getByRole("dialog",{name:"Explorar os próximos Marcos"});

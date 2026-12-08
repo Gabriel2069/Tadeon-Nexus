@@ -1,9 +1,10 @@
 import { useState, type CSSProperties } from "react";
-import nodes from "@/lib/tdv-lavores.json";
+import { accessLavor, lavores as nodes, profundidades } from "@/lib/tdv-lavor-catalog";
+import { constitution, type TdvCharacter } from "@/lib/tdv2";
 import { Section } from "./sheet-ui";
 
 type Node = (typeof nodes)[number];
-const depths = ["Fundação", "Desdobramento", "Culminância"];
+
 const territories = ["INTERVIR", "COMPREENDER", "SUSTENTAR"];
 const trees = nodes.filter((node, i) => !i || node.tree !== nodes[i - 1].tree);
 const pigment: Record<string, string> = {
@@ -16,27 +17,32 @@ const sign: Record<string, string> = {
   COMPREENDER: "veu",
   SUSTENTAR: "sutura",
 };
-const stages = ["Marco 0 · 2 PU", "Marco 4 · 3 PU", "Marco 12 · 4 PU"];
-
-function layout(branch: Node[]) {
+function layout(branch: Node[], depths: string[]) {
   return depths.flatMap((depth, column) => {
-    const group = branch.filter((node) => node.depth === depth);
+    const group = branch.filter(node => node.depth === depth);
     return group.map((node, index) => ({
-      node,
-      x: ((column + 0.5) * 100) / 3,
-      y: ((index + 0.5) * 100) / group.length,
+      node, x: ((column + 0.5) * 100) / depths.length, y: ((index + 0.5) * 100) / group.length,
     }));
   });
 }
 
-export function TdvLavorTree() {
-  const [selected, select] = useState(nodes[0]);
+export function TdvLavorTree({ character, canEdit, onBuy, onOpen }: {
+  character: TdvCharacter; canEdit: boolean; onBuy: (node: Node) => void; onOpen: (node: Node) => void;
+}) {
+  const [choice, select] = useState(nodes[0]);
   const [isolate, setIsolate] = useState(false);
-  const branch = nodes.filter((node) => node.tree === selected.tree);
-  const knots = layout(branch);
+  const marco = character.milestones.length;
+  const branch = nodes.filter(node => node.tree === choice.tree && node.marco <= marco);
+  const selected = branch.includes(choice) ? choice : branch[0];
+  const depths = profundidades.filter(depth => depth.marco <= marco).map(depth => depth.name);
+  const owned = new Set(character.investments.filter(entry => entry.kind === "Lavor").map(entry => entry.target));
+  const stats = constitution(character);
+  const blocked = accessLavor(selected, marco, stats.matrices, owned) ||
+    (!character.ready ? "Conclua a criação para usar os PU" : stats.pu < selected.cost ? "Saldo de PU insuficiente" : "");
+  const knots = layout(branch, depths);
   const threads = knots.flatMap((to) =>
     knots
-      .filter((from) => from !== to && to.node.requirement.includes(from.node.name))
+      .filter((from) => from !== to && to.node.parents.includes(from.node.name))
       .map((from) => ({ from, to })),
   );
   const parents = threads.filter((edge) => edge.to.node === selected).map((edge) => edge.from.node);
@@ -60,7 +66,7 @@ export function TdvLavorTree() {
     trace(selected, true, new Set());
     trace(selected, false, new Set());
   }
-  const style = { "--tree-ink": pigment[selected.territory] } as CSSProperties;
+  const style = { "--tree-ink": pigment[selected.territory], "--open-depths": depths.length } as CSSProperties;
   return (
     <Section variant="folio" id="tdv-arvores" title="Árvores de Lavores">
       <div className="tdv-tree-atlas" style={style}>
@@ -96,14 +102,14 @@ export function TdvLavorTree() {
             <small>{isolate ? connected.size + " de " : ""}{branch.length} Lavores</small>
           </header>
           <div className="tdv-tree-stages">
-            {depths.map((depth, i) => (
-              <div key={depth}>
-                <strong>{depth}</strong>
-                <small>{stages[i]}</small>
+            {profundidades.map(depth => (
+              <div key={depth.name} data-locked={marco < depth.marco}>
+                <strong>{depth.name}</strong>
+                <small>{marco < depth.marco ? "Abre no Marco " + depth.marco : depth.cost + " PU por Nó"}</small>
               </div>
             ))}
           </div>
-          <div className="tdv-tree-loom">
+          <div className="tdv-tree-loom" data-foundation={depths.length === 1}>
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               {threads.map(({ from, to }) => {
                 const bend = from.x === to.x ? from.x + 16 : (from.x + to.x) / 2;
@@ -124,12 +130,14 @@ export function TdvLavorTree() {
                   <button
                     key={node.id}
                     type="button"
+                    aria-label={node.name}
                     aria-pressed={selected === node}
+                    data-owned={owned.has(node.name)}
                     data-connected={active(node)}
                     data-muted={isolate && !connected.has(node)}
                     onClick={() => select(node)}
                   >
-                    {node.name}
+                    <span>{node.name}</span><small aria-hidden="true">{node.layer}</small>
                   </button>
                 ))}
               </div>
@@ -144,6 +152,15 @@ export function TdvLavorTree() {
             <h3>{selected.name}</h3>
             <p>{selected.requirement.split("|").slice(1).join(" · ").trim()}</p>
           </header>
+          <div className="tdv-acquisition">
+            <span>Saldo <strong>{stats.pu} PU</strong></span>
+            {owned.has(selected.name) ?
+              <button type="button" onClick={() => onOpen(selected)}>Ver na ficha de Lavores ↗</button> :
+              <button type="button" disabled={!canEdit || Boolean(blocked)} onClick={() => onBuy(selected)}>
+                Comprar · {selected.cost} PU
+              </button>}
+            {blocked && <small>{blocked}</small>}
+          </div>
           <p className="tdv-tree-effect">{selected.effect.replace(/^Efeito:\s*/, "")}</p>
           <dl>
             {[selected.activation, selected.limit, selected.synthetic].map((line) => (
