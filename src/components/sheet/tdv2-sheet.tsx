@@ -1321,6 +1321,12 @@ export function Tdv2Sheet({
             canEdit={canEdit && !initialDraft}
             canAdjudicate={isMaster}
             physical={presentation === "game" && gameProfile === "fisico"}
+            onInspectAnchor={() => {
+              if (presentation === "game") {
+                setGameTab("pessoa");
+                setGameToolsOpen(true);
+              } else setTab("pessoa");
+            }}
             onInspectState={() => {
               if (presentation === "game") {
                 setGameTab("constituicao");

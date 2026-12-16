@@ -1,14 +1,5 @@
 import { FioIcon } from "./fio-icon";
 import { TdvSurfaceContext } from "./tdv2-surface-context";
-import {
-  Anchor,
-  Link2,
-  Sparkles,
-  HeartPulse,
-  Shield,
-  Sprout,
-  SlidersHorizontal,
-} from "lucide-react";
 import { useContext, useId, useState, type ReactNode } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -103,19 +94,19 @@ export function TdvAction({
 }) {
   const folio = useContext(TdvSurfaceContext),
     key = title.toLocaleLowerCase("pt-BR");
-  const Icon = key.includes("vínculo")
-    ? Link2
-    : key.includes("âncora") || key.includes("ancorar")
-      ? Anchor
+  const sign = key.includes("vínculo")
+    ? "malha"
+    : key.includes("âncora") || key.includes("ancorar") || key.includes("reassentar")
+      ? "ancora"
       : key.includes("proteção")
-        ? Shield
+        ? "veu"
         : key.includes("recupera")
-          ? HeartPulse
+          ? "sutura"
           : key.includes("correç") || key.includes("marco")
-            ? Sprout
+            ? "dobra"
             : key.includes("express") || key.includes("marca")
-              ? Sparkles
-              : SlidersHorizontal;
+              ? "reverbero"
+              : "fio";
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -126,7 +117,7 @@ export function TdvAction({
       <DialogContent className={`tdv-operation-dialog ${className}`} data-folio={folio}>
         <DialogHeader>
           <DialogTitle>
-            <Icon aria-hidden="true" />
+            <span className="tdv-official-sign tdv-operation-sign" style={{maskImage:`url(/icons/fio-mestre/${sign}.svg)`}} aria-hidden="true" />
             {title}
           </DialogTitle>
           <DialogDescription className="sr-only">{title} nesta personagem.</DialogDescription>

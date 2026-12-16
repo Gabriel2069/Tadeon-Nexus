@@ -73,11 +73,7 @@ export function TdvResourceActions({
                     className="tdv-resource-arc__fill"
                   />
                 </svg>
-                <strong
-                  style={{
-                    fontSize: value >= 1000 ? "26cqi" : value >= 100 ? "32cqi" : undefined,
-                  }}
-                >
+                <strong data-magnitude={value >= 1000 ? "large" : value >= 100 ? "medium" : undefined}>
                   {value}
                 </strong>
               </span>

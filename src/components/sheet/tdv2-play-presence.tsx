@@ -24,6 +24,7 @@ export function TdvPlayPresence({
   canAdjudicate = false,
   physical = false,
   onInspectState,
+  onInspectAnchor,
 }: {
   name: string;
   character: TdvCharacter;
@@ -32,6 +33,7 @@ export function TdvPlayPresence({
   canAdjudicate?: boolean;
   physical?: boolean;
   onInspectState?: () => void;
+  onInspectAnchor?: () => void;
 }) {
   const stats = constitution(c),
     id = useId();
@@ -205,7 +207,13 @@ export function TdvPlayPresence({
         onChange={onChange}
         canEdit={canEdit && (!c.foundation || canAdjudicate)}
       />
-      <TdvConditions character={c} onChange={onChange} canEdit={canEdit} />
+      <div className="tdv-presence-state">
+        <TdvConditions character={c} onChange={onChange} canEdit={canEdit} />
+        {onInspectAnchor && <button type="button" className="tdv-anchor-shortcut" aria-label="Consultar Âncora" onClick={onInspectAnchor}>
+          <span className="tdv-official-sign" style={{maskImage:"url(/icons/fio-mestre/ancora.svg)"}} aria-hidden="true" />
+          <span>Âncora</span><strong>{c.foundation?.revision === "TDV-2026-11-23" ? c.face.anchor.element || "Por definir" : c.face.anchor.shaken ? "Abalada" : "Assentada"}</strong>
+        </button>}
+      </div>
       {!c.ready && (
         <p className="tdv-note">
           Personagem em criação · distribua as capacidades e confira os oito passos.
