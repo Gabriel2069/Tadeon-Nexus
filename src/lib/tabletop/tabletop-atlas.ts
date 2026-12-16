@@ -64,15 +64,6 @@ export async function atlasToPng(atlas: Atlas): Promise<File> {
     ctx.fillStyle = ATLAS_PALETTE[c.terrain];
     ctx.fillRect(c.x * size, c.y * size, size, size);
   }
-  ctx.strokeStyle = "#d4c29b";
-  ctx.lineWidth = 2;
-  ctx.setLineDash([5, 6]);
-  for (let i = 1; i < atlas.settlements.length; i++) {
-    const a = atlas.settlements[i - 1], b = atlas.settlements[i];
-    ctx.beginPath(); ctx.moveTo((a.x + .5) * size, (a.y + .5) * size);
-    ctx.lineTo((b.x + .5) * size, (b.y + .5) * size); ctx.stroke();
-  }
-  ctx.setLineDash([]);
   ctx.font = "17px Georgia";
   ctx.textAlign = "center";
   for (const s of atlas.settlements) {
