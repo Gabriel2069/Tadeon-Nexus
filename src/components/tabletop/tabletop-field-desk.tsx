@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 type Note = { id: string; title: string; text: string; entityId?: string; links?: string[]; position?: BoardPoint };
 const LIMIT = 80;
-const MAX_FILE = 1024 * 1024;
+const MAX_FILE = 2 * 1024 * 1024;
 
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value)
@@ -38,13 +38,16 @@ export function readFieldNotes(raw: unknown): Omit<Note, "id">[] {
   });
 }
 
-export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap, onFindEntity, entities }: {
+export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap, onFindEntity, entities, illumination, canAdjustLight, onIllumination }: {
   canEdit: boolean;
   onLibrary: () => void;
   onSpace: () => void;
   onMaster: () => void;
   onMap: (file: File) => Promise<void>;
   onFindEntity: (id: string) => void;
+  illumination: number;
+  canAdjustLight: boolean;
+  onIllumination: (value: number) => void;
   entities: { id: string; label: string }[];
 }) {
   const [open, setOpen] = useState(false);
@@ -108,7 +111,7 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
   const importFile = async (file: File) => {
     const request = ++generation.current;
     try {
-      if (file.size > MAX_FILE) throw new Error("O arquivo deve ter até 1 MB.");
+      if (file.size > MAX_FILE) throw new Error("O arquivo deve ter até 2 MB.");
       const raw: unknown = JSON.parse(await file.text());
       const incoming = readFieldNotes(raw);
       if (request !== generation.current) return;
@@ -189,6 +192,7 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
             <div className="overflow-hidden rounded-xl border border-primary/30 bg-card">
               <svg viewBox={`0 0 ${ATLAS_WIDTH * 10} ${ATLAS_HEIGHT * 10}`} className="block w-full" role="img" aria-label="Prévia do território gerado">
                 {Object.entries(ATLAS_PALETTE).map(([terrain, color]) => <path key={terrain} fill={color} d={atlas.cells.filter((cell) => cell.terrain === terrain).map((cell) => `M${cell.x * 10} ${cell.y * 10}h10v10h-10z`).join(" ")} />)}
+                {atlas.contours.map((contour, index) => <path key={index} d={contour.points.map(([x, y], i) => (i === 0 ? "M" : "L") + (x * 10) + " " + (y * 10)).join(" ") + (contour.closed ? "Z" : "")} stroke="#e5d3a3" strokeOpacity={0.26} strokeWidth={0.5} fill="none" />)}
                 {atlas.settlements.map((s) => <g key={s.name}><circle cx={s.x * 10 + 5} cy={s.y * 10 + 5} r={3} fill="#efe4c9" /><text x={s.x * 10 + 5} y={s.y * 10 - 1} textAnchor="middle" fill="#efe4c9" stroke="#1b2526" strokeWidth={2} paintOrder="stroke" fontSize={8}>{s.name}</text></g>)}
               </svg>
             </div>
@@ -210,6 +214,14 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
             <div className="grid gap-2 sm:grid-cols-2">
               <Button type="button" variant="outline" onClick={() => go(onSpace)}>Espaço, luz e névoa</Button>
               <Button type="button" variant="outline" onClick={() => go(onMaster)}>Bastidores e elenco</Button>
+            </div>
+            <div className="rounded-xl border border-primary/25 bg-primary/5 p-3 space-y-3">
+              <div className="flex items-center justify-between gap-2"><h4 className="font-cinzel">Atmosfera da cena</h4><span className="text-xs tabular-nums">{Math.round(illumination * 100)}% de luz ambiente</span></div>
+              <div className="grid grid-cols-3 gap-2">
+                {([{ name: "Dia", value: 1 }, { name: "Ocaso", value: .45 }, { name: "Noite", value: .12 }] as const).map((preset) => <Button key={preset.name} type="button" disabled={!canAdjustLight} variant={Math.abs(illumination - preset.value) < .01 ? "default" : "outline"} onClick={() => onIllumination(preset.value)}>{preset.name}</Button>)}
+              </div>
+              <label className="block text-xs">Intensidade ambiente<input aria-label="Intensidade ambiente" className="block w-full accent-primary" disabled={!canAdjustLight} type="range" min={0} max={1} step={0.01} value={illumination} onChange={(event) => onIllumination(Number(event.target.value))} /></label>
+              <p className="text-xs text-muted-foreground">Usa a iluminação nativa da Mesa. Preserva fontes individuais, paredes, névoa e audiência. Salve a cena para confirmar.</p>
             </div>
             <div className="rounded-xl border border-primary/20 bg-card p-3">
               <h4 className="font-semibold">Entidades da cena · {entities.length}</h4>
