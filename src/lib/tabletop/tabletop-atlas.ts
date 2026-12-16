@@ -1,4 +1,5 @@
-/** Cartografia original da Mesa. Não usa imagens ou serviços externos. */
+/** Cartografia da Mesa. Elevação e biomas originais; curvas adaptadas do Azgaar. */
+import { atlasContourChains } from "./tabletop-atlas-contours";
 export type Terrain = "ocean" | "coast" | "plain" | "forest" | "mountain";
 export type AtlasCell = { x: number; y: number; terrain: Terrain };
 export type AtlasSettlement = { x: number; y: number; name: string };
@@ -31,6 +32,7 @@ export function createAtlas(seedText: string, land: number) {
   const seed = hash(seedText.trim().slice(0, 80) || "Tadeon");
   const threshold = 0.50 - Math.max(0, Math.min(1, Number.isFinite(land) ? land : 0.5)) * 0.22;
   const cells: AtlasCell[] = [];
+  const heights = new Float64Array(ATLAS_WIDTH * ATLAS_HEIGHT);
   for (let y = 0; y < ATLAS_HEIGHT; y++) for (let x = 0; x < ATLAS_WIDTH; x++) {
     const edge = Math.max(Math.abs((x / (ATLAS_WIDTH - 1)) * 2 - 1), Math.abs((y / (ATLAS_HEIGHT - 1)) * 2 - 1));
     const h = 0.62 * field(seed, x, y, 18) + 0.28 * field(seed ^ 91, x, y, 7)
@@ -39,6 +41,7 @@ export function createAtlas(seedText: string, land: number) {
     const terrain: Terrain = h < threshold ? "ocean" : h < threshold + 0.045 ? "coast"
       : h > threshold + 0.29 ? "mountain" : humidity > 0.52 ? "forest" : "plain";
     cells.push({ x, y, terrain });
+    heights[y * ATLAS_WIDTH + x] = h;
   }
   const settlements: AtlasSettlement[] = [];
   const names = ["Porto da Bruma", "Vale do Fio", "Arco de Cinza", "Vigília", "Pedra Velada", "Nó de Âmbar", "Última Margem", "Alto Véu"];
@@ -49,7 +52,8 @@ export function createAtlas(seedText: string, land: number) {
     if (settlements.every((s) => Math.hypot(s.x - c.x, s.y - c.y) >= 9))
       settlements.push({ x: c.x, y: c.y, name: names[settlements.length] });
   }
-  return { cells, settlements };
+  const contours = atlasContourChains(ATLAS_WIDTH, ATLAS_HEIGHT, heights, [threshold + .08, threshold + .17, threshold + .26, threshold + .35]);
+  return { cells, settlements, contours };
 }
 export type Atlas = ReturnType<typeof createAtlas>;
 
@@ -63,6 +67,14 @@ export async function atlasToPng(atlas: Atlas): Promise<File> {
   for (const c of atlas.cells) {
     ctx.fillStyle = ATLAS_PALETTE[c.terrain];
     ctx.fillRect(c.x * size, c.y * size, size, size);
+  }
+  ctx.strokeStyle = "#e5d3a344";
+  ctx.lineWidth = 1;
+  for (const contour of atlas.contours) {
+    ctx.beginPath();
+    contour.points.forEach(([x, y], index) => index === 0 ? ctx.moveTo(x * size, y * size) : ctx.lineTo(x * size, y * size));
+    if (contour.closed) ctx.closePath();
+    ctx.stroke();
   }
   ctx.font = "17px Georgia";
   ctx.textAlign = "center";
