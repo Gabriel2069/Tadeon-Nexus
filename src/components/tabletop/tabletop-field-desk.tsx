@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type PointerEvent } from "react";
+import { alignBoardPoints, clampBoardPoint, defaultBoardPoint, BOARD_WIDTH, BOARD_HEIGHT, CARD_WIDTH, CARD_HEIGHT, type BoardPoint } from "@/lib/tabletop/tabletop-board-layout";
 import { atlasToPng, createAtlas, ATLAS_WIDTH, ATLAS_HEIGHT, ATLAS_PALETTE } from "@/lib/tabletop/tabletop-atlas";
 import { BookOpen, ChevronDown, ChevronUp, Download, ExternalLink, Map, Plus, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,7 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
-type Note = { id: string; title: string; text: string; entityId?: string; links?: string[] };
+type Note = { id: string; title: string; text: string; entityId?: string; links?: string[]; position?: BoardPoint };
 const LIMIT = 80;
 const MAX_FILE = 1024 * 1024;
 
@@ -51,6 +52,8 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
   const [message, setMessage] = useState("");
   const [relationSource, setRelationSource] = useState("");
   const [relationTarget, setRelationTarget] = useState("");
+  const drag = useRef<{ id: string; origin: BoardPoint; pointer: BoardPoint } | null>(null);
+  const boardRef = useRef<SVGSVGElement>(null);
   const generation = useRef(0);
   const [seed, setSeed] = useState("Véu e Trama");
   const [land, setLand] = useState(0.6);
@@ -73,6 +76,27 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
     [...current, { id: crypto.randomUUID(), title: "Nova pista", text: "" }]);
   const edit = (id: string, patch: Partial<Omit<Note, "id">>) =>
     setNotes((current) => current.map((note) => note.id === id ? { ...note, ...patch } : note));
+  const graph = notes.map((note, i) => ({ ...note, position: note.position ?? defaultBoardPoint(i) }));
+  const graphHeight = Math.min(BOARD_HEIGHT, Math.max(220, ...graph.map((note) => note.position.y + CARD_HEIGHT + 20)));
+  const graphPointer = (event: PointerEvent<SVGGElement>): BoardPoint => {
+    const svg = boardRef.current;
+    const matrix = svg?.getScreenCTM();
+    if (!svg || !matrix) return { x: 0, y: 0 };
+    const point = svg.createSVGPoint();
+    point.x = event.clientX;
+    point.y = event.clientY;
+    const transformed = point.matrixTransform(matrix.inverse());
+    return { x: transformed.x, y: transformed.y };
+  };
+  const alignSelected = (axis: "x" | "y") => {
+    const selected = graph.filter((n) => n.id === relationSource || n.id === relationTarget);
+    if (selected.length !== 2) return;
+    const positions = alignBoardPoints(selected.map((n) => n.position), axis, "start");
+    setNotes((current) => current.map((n) => {
+      const index = selected.findIndex((item) => item.id === n.id);
+      return index < 0 ? n : { ...n, position: positions[index] };
+    }));
+  };
   const move = (id: string, offset: number) => setNotes((current) => {
     const index = current.findIndex((note) => note.id === id);
     const target = index + offset;
@@ -108,6 +132,8 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
         if (!note) return;
         if (typeof e.entityId === "string" && entities.some((entity) => entity.id === e.entityId))
           note.entityId = e.entityId;
+        const position = record(e.position);
+        if (typeof position.x === "number" && typeof position.y === "number") note.position = clampBoardPoint({ x: position.x, y: position.y });
         if (Array.isArray(e.links)) note.links = [...new Set(e.links.flatMap((id) =>
           typeof id === "string" && ids.has(id) && ids.get(id) !== note.id ? [ids.get(id)!] : []))];
       });
@@ -162,7 +188,7 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
             <div className="flex items-center gap-2"><Map className="h-5 w-5 text-primary" /><div><h3 className="font-cinzel text-lg">Atlas da cena</h3><p className="text-xs text-muted-foreground">Território procedural · prévia local</p></div></div>
             <div className="overflow-hidden rounded-xl border border-primary/30 bg-card">
               <svg viewBox={`0 0 ${ATLAS_WIDTH * 10} ${ATLAS_HEIGHT * 10}`} className="block w-full" role="img" aria-label="Prévia do território gerado">
-                {atlas.cells.map((cell) => <rect key={cell.x + ":" + cell.y} x={cell.x * 10} y={cell.y * 10} width={10} height={10} fill={ATLAS_PALETTE[cell.terrain]} />)}
+                {Object.entries(ATLAS_PALETTE).map(([terrain, color]) => <path key={terrain} fill={color} d={atlas.cells.filter((cell) => cell.terrain === terrain).map((cell) => `M${cell.x * 10} ${cell.y * 10}h10v10h-10z`).join(" ")} />)}
                 {atlas.settlements.map((s) => <g key={s.name}><circle cx={s.x * 10 + 5} cy={s.y * 10 + 5} r={3} fill="#efe4c9" /><text x={s.x * 10 + 5} y={s.y * 10 - 1} textAnchor="middle" fill="#efe4c9" stroke="#1b2526" strokeWidth={2} paintOrder="stroke" fontSize={8}>{s.name}</text></g>)}
               </svg>
             </div>
@@ -210,6 +236,32 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
             {!notes.length && <p className="rounded-lg border border-dashed border-border p-5 text-center text-sm text-muted-foreground">Reúna pistas, suspeitas e perguntas da sessão.</p>}
             {notes.length > 1 && <div className="rounded-xl border border-primary/25 bg-card/60 p-3 space-y-3">
               <h4 className="font-cinzel">Fios de investigação</h4>
+              <div className="max-h-80 overflow-auto rounded-lg border border-primary/20 bg-background">
+                <svg ref={boardRef} viewBox={`0 0 ${BOARD_WIDTH} ${graphHeight}`} className="block min-w-[520px] w-full" aria-label="Grafo das pistas">
+                  {graph.flatMap((note) => (note.links ?? []).flatMap((id) => {
+                    const target = graph.find((n) => n.id === id);
+                    if (!target) return [];
+                    const a = note.position, b = target.position;
+                    return [<path key={note.id + ":" + id} d={`M ${a.x + CARD_WIDTH / 2} ${a.y + CARD_HEIGHT / 2} Q ${(a.x + b.x) / 2 + CARD_WIDTH / 2} ${a.y - 20} ${b.x + CARD_WIDTH / 2} ${b.y + CARD_HEIGHT / 2}`} fill="none" stroke="currentColor" className="text-primary" strokeOpacity={0.65} strokeWidth={1.5} />];
+                  }))}
+                  {graph.map((note) => <g key={note.id} transform={`translate(${note.position.x} ${note.position.y})`} role="button" tabIndex={0} aria-label={"Selecionar e mover " + note.title} className="cursor-grab touch-none outline-none"
+                    onPointerDown={(event) => { if (event.button !== 0) return; event.currentTarget.setPointerCapture(event.pointerId); drag.current = { id: note.id, origin: note.position, pointer: graphPointer(event) }; setRelationSource(note.id); }}
+                    onPointerMove={(event) => { const start = drag.current; if (!start || start.id !== note.id) return; const p = graphPointer(event); edit(note.id, { position: clampBoardPoint({ x: start.origin.x + p.x - start.pointer.x, y: start.origin.y + p.y - start.pointer.y }) }); }}
+                    onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}
+                    onKeyDown={(event) => { const deltas: Record<string, [number, number]> = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }; const delta = deltas[event.key]; if (delta) { event.preventDefault(); edit(note.id, { position: clampBoardPoint({ x: note.position.x + delta[0], y: note.position.y + delta[1] }) }); } else if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setRelationSource(note.id); } }}>
+                    <rect width={CARD_WIDTH} height={CARD_HEIGHT} rx={7} className="fill-card stroke-primary" strokeWidth={relationSource === note.id ? 2 : 0.7} />
+                    <circle cx={10} cy={12} r={2.5} className="fill-primary" />
+                    <text x={18} y={16} fontSize={10} className="fill-foreground">{(note.title || "Sem título").slice(0, 20)}</text>
+                    <text x={10} y={32} fontSize={8} className="fill-muted-foreground">{note.entityId ? "Vínculo de cena" : "Pista"} · {(note.links ?? []).length} fios</text>
+                  </g>)}
+                </svg>
+              </div>
+              <p className="text-xs text-muted-foreground">Arraste os cartões ou use as setas do teclado para organizar os fios. As relações permanecem ligadas durante o movimento.</p>
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" size="sm" variant="outline" disabled={!relationSource || !relationTarget || relationSource === relationTarget} onClick={() => alignSelected("x")}>Alinhar verticalmente</Button>
+                <Button type="button" size="sm" variant="outline" disabled={!relationSource || !relationTarget || relationSource === relationTarget} onClick={() => alignSelected("y")}>Alinhar horizontalmente</Button>
+                <Button type="button" size="sm" variant="ghost" onClick={() => setNotes((current) => current.map((n, i) => ({ ...n, position: defaultBoardPoint(i) })))}>Organizar em grade</Button>
+              </div>
               <div className="grid gap-2 sm:grid-cols-2">
                 <label className="text-xs">Origem<select className="block w-full rounded-md border border-border bg-background p-2" value={relationSource} onChange={(e) => setRelationSource(e.target.value)}><option value="">Escolher pista</option>{notes.map((n) => <option key={n.id} value={n.id}>{n.title || "Sem título"}</option>)}</select></label>
                 <label className="text-xs">Destino<select className="block w-full rounded-md border border-border bg-background p-2" value={relationTarget} onChange={(e) => setRelationTarget(e.target.value)}><option value="">Escolher pista</option>{notes.map((n) => <option key={n.id} value={n.id}>{n.title || "Sem título"}</option>)}</select></label>
