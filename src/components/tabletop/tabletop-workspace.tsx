@@ -1891,6 +1891,12 @@ export function TabletopWorkspace({
                 key={JSON.stringify([user.id, campaignId, persistedScene.id])}
                 canEdit={editable && !saving && !conflict && !assetUploading}
                 entities={snapshot.scene.entities.map(({ id, label }) => ({ id, label }))}
+                illumination={visibility.globalIllumination}
+                canAdjustLight={editable && !saving && !conflict && lightingEnabled && visibilityAvailable}
+                onIllumination={(value) => {
+                  if (!editable || saving || conflict || !lightingEnabled || !visibilityAvailable) return;
+                  previewVisibility({ ...visibilityRef.current, globalIllumination: Math.max(0, Math.min(1, value)) });
+                }}
                 onFindEntity={(id) => {
                   engineRef.current?.selectEntityById(id);
                   setPanelTab("inspector");
