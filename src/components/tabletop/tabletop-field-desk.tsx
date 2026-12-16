@@ -84,7 +84,9 @@ const DIRECTION_LABELS: Record<DirectionModule, string> = {
   cast: "Elenco da cena",
 };
 
-export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap, onFindEntity, entities, illumination, canAdjustLight, onIllumination, archiveScope, direction, onLevel, onActivateTool }: {
+export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap, onFindEntity, entities, illumination, canAdjustLight, onIllumination, archiveScope, direction, onLevel, onActivateTool, open, onOpenChange }: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   canEdit: boolean;
   archiveScope: { workspaceId: string; campaignId: string; sceneId: string; sceneName: string } | null;
   onLibrary: () => void;
@@ -100,7 +102,7 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
   onLevel: (id: string) => void;
   onActivateTool: (tool: DirectionTool, shape: FogShape) => void;
 }) {
-  const [open, setOpen] = useState(false);
+
   const [moduleOrder, setModuleOrder] = useState<DirectionModule[]>(["atmosphere", "space", "cast"]);
   const [collapsedModules, setCollapsedModules] = useState<DirectionModule[]>([]);
   const [castQuery, setCastQuery] = useState("");
@@ -216,7 +218,7 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
     try {
       const file = await atlasToPng(atlas);
       await onMap(file);
-      setOpen(false);
+      onOpenChange(false);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Não foi possível aplicar o atlas.");
     } finally {
@@ -319,13 +321,10 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  const go = (action: () => void) => { setOpen(false); action(); };
+  const go = (action: () => void) => { onOpenChange(false); action(); };
   return (
     <>
-      <Button type="button" size="sm" variant="outline" className="gap-2" onClick={() => setOpen(true)}>
-        <MasterSigil className="h-4 w-4" aria-hidden="true" /> Prancheta
-      </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-3xl">
           <DialogHeader><div className="flex items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-primary/30 bg-primary/10 text-primary"><MasterSigil className="h-6 w-6" aria-hidden="true" /></span><div className="min-w-0"><p className="tadeon-eyebrow truncate">{archiveScope?.sceneName ?? "Mesa Nexus"}</p><DialogTitle className="font-cinzel text-xl">Prancheta do mestre</DialogTitle></div></div></DialogHeader>
           <div className="grid grid-cols-3 gap-1 rounded-xl border border-primary/20 bg-background/50 p-1" role="group" aria-label="Instrumentos da prancheta">
