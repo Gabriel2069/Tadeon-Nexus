@@ -3,6 +3,7 @@ import { SelectionGroup } from "@/components/selection-plate";
 import { TabletopCompositionPanel } from "@/components/tabletop/tabletop-composition-panel";
 import { TabletopViewBar } from "@/components/tabletop/tabletop-view-bar";
 import { WorkspaceActions } from "@/components/workspace-actions";
+import { TabletopFieldDesk } from "@/components/tabletop/tabletop-field-desk";
 import { PageHeader } from "@/components/page-header";
 import { useAuth } from "@/lib/auth";
 import { tabletopSceneFingerprint as sceneFingerprint } from "@/lib/tabletop/tabletop-scene-fingerprint-guard";
@@ -1864,6 +1865,19 @@ export function TabletopWorkspace({
         title="Mesa Nexus"
         actions={
           <>
+            {user?.id && persistedScene && !loading && (
+              <TabletopFieldDesk
+                key={JSON.stringify([user.id, campaignId, persistedScene.id])}
+                canEdit={editable && !saving && !conflict}
+                onLibrary={() => openWorkPanel("library")}
+                onSpace={() => {
+                  setPanelTab("space");
+                  setPanelCollapsed(false);
+                  setMobilePanelOpen(true);
+                }}
+                onMaster={() => openWorkPanel("master")}
+              />
+            )}
             <WorkspaceActions workspace="/tabletop" compact />
           </>
         }
