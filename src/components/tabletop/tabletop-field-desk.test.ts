@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFieldNotes } from "./tabletop-field-desk";
+import { readFieldNotes, restoreFieldBoard } from "./tabletop-field-desk";
 
 describe("importação de pistas da prancheta", () => {
   it("converte textos ativos do Excalidraw sem importar imagens ou links", () => {
@@ -20,5 +20,21 @@ describe("importação de pistas da prancheta", () => {
   it("rejeita formatos e notas inválidos", () => {
     expect(() => readFieldNotes({ type: "tadeon-field-notes", version: 2, notes: [] })).toThrow();
     expect(() => readFieldNotes({ type: "tadeon-field-notes", version: 1, notes: [null] })).toThrow();
+  });
+});
+
+describe("memória da prancheta", () => {
+  it("restaura identidades, posições e relações sem referências externas", () => {
+    const notes = restoreFieldBoard({ type: "tadeon-field-notes", version: 1, notes: [
+      { id: "a", title: "Pista", text: "Texto", entityId: "entity", position: { x: 10, y: 20 }, links: ["b", "a", "missing", "b"] },
+      { id: "b", title: "Destino", text: "", position: { x: -10, y: -50 } },
+    ] });
+    expect(notes[0]).toEqual({ id: "a", title: "Pista", text: "Texto", entityId: "entity", position: { x: 10, y: 20 }, links: ["b"] });
+    expect(notes[1].position).toEqual({ x: 0, y: 0 });
+  });
+  it("rejeita identidades duplicadas e versões desconhecidas", () => {
+    const card = { id: "a", title: "Pista", text: "" };
+    expect(() => restoreFieldBoard({ type: "tadeon-field-notes", version: 1, notes: [card, card] })).toThrow();
+    expect(() => restoreFieldBoard({ type: "tadeon-field-notes", version: 2, notes: [] })).toThrow();
   });
 });
