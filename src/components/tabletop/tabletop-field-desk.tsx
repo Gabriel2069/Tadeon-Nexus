@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { atlasToPng, createAtlas, ATLAS_WIDTH, ATLAS_HEIGHT, ATLAS_PALETTE } from "@/lib/tabletop/tabletop-atlas";
 import { BookOpen, ChevronDown, ChevronUp, Download, ExternalLink, Map, Plus, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -36,16 +37,36 @@ export function readFieldNotes(raw: unknown): Omit<Note, "id">[] {
   });
 }
 
-export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster }: {
+export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap, onFindEntity, entities }: {
   canEdit: boolean;
   onLibrary: () => void;
   onSpace: () => void;
   onMaster: () => void;
+  onMap: (file: File) => Promise<void>;
+  onFindEntity: (id: string) => void;
+  entities: { id: string; label: string }[];
 }) {
   const [open, setOpen] = useState(false);
   const [notes, setNotes] = useState<Note[]>([]);
   const [message, setMessage] = useState("");
   const generation = useRef(0);
+  const [seed, setSeed] = useState("Véu e Trama");
+  const [land, setLand] = useState(0.6);
+  const [mapBusy, setMapBusy] = useState(false);
+  const [active, setActive] = useState<"atlas" | "investigation" | "direction">("atlas");
+  const atlas = useMemo(() => createAtlas(seed, land), [seed, land]);
+  const saveMap = async () => {
+    setMapBusy(true);
+    try {
+      const file = await atlasToPng(atlas);
+      await onMap(file);
+      setOpen(false);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Não foi possível aplicar o atlas.");
+    } finally {
+      setMapBusy(false);
+    }
+  };
   const append = () => setNotes((current) => current.length >= LIMIT ? current :
     [...current, { id: crypto.randomUUID(), title: "Nova pista", text: "" }]);
   const edit = (id: string, patch: Partial<Pick<Note, "title" | "text">>) =>
@@ -92,23 +113,49 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster }: {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-3xl">
           <DialogHeader><DialogTitle>Prancheta do mestre</DialogTitle></DialogHeader>
-          <section className="grid gap-3 sm:grid-cols-2">
-            <article className="rounded-xl border border-primary/25 bg-primary/5 p-4 space-y-3">
-              <div className="flex items-center gap-2"><Map className="h-4 w-4 text-primary" /><h3 className="font-semibold">Cartografia</h3></div>
-              <p className="text-sm text-muted-foreground">Crie um mundo no Azgaar, exporte o mapa em PNG e aplique-o como ambiente pela biblioteca da cena.</p>
-              <a className="inline-flex min-h-10 items-center gap-2 text-sm text-primary underline" href="https://azgaar.github.io/Fantasy-Map-Generator/" target="_blank" rel="noopener noreferrer">Abrir gerador de mundos <ExternalLink className="h-3 w-3" /></a>
-              <Button type="button" variant="outline" className="w-full" disabled={!canEdit} onClick={() => go(onLibrary)}>Importar mapa na biblioteca</Button>
-            </article>
-            <article className="rounded-xl border border-border bg-card/60 p-4 space-y-3">
-              <h3 className="font-semibold">Direção da cena</h3>
-              <p className="text-sm text-muted-foreground">Organize luz, arquitetura, névoa e elementos reservados pelos instrumentos nativos da Mesa.</p>
-              <div className="grid gap-2">
-                <Button type="button" variant="outline" onClick={() => go(onSpace)}>Espaço e visibilidade</Button>
-                <Button type="button" variant="outline" onClick={() => go(onMaster)}>Bastidores e elenco</Button>
+          <div className="flex flex-wrap gap-2 border-b border-border pb-3" role="group" aria-label="Instrumentos da prancheta">
+            {(["atlas", "investigation", "direction"] as const).map((tab) => (
+              <Button key={tab} type="button" variant={active === tab ? "default" : "outline"} aria-pressed={active === tab} onClick={() => setActive(tab)}>
+                {tab === "atlas" ? "Cartografia" : tab === "investigation" ? "Investigação" : "Direção"}
+              </Button>
+            ))}
+          </div>
+          {active === "atlas" && <section className="space-y-4">
+            <div className="flex items-center gap-2"><Map className="h-5 w-5 text-primary" /><div><h3 className="font-cinzel text-lg">Atlas da cena</h3><p className="text-xs text-muted-foreground">Território procedural · prévia local</p></div></div>
+            <div className="overflow-hidden rounded-xl border border-primary/30 bg-card">
+              <svg viewBox={`0 0 ${ATLAS_WIDTH * 10} ${ATLAS_HEIGHT * 10}`} className="block w-full" role="img" aria-label="Prévia do território gerado">
+                {atlas.cells.map((cell) => <rect key={cell.x + ":" + cell.y} x={cell.x * 10} y={cell.y * 10} width={10} height={10} fill={ATLAS_PALETTE[cell.terrain]} />)}
+                {atlas.settlements.map((s) => <g key={s.name}><circle cx={s.x * 10 + 5} cy={s.y * 10 + 5} r={3} fill="#efe4c9" /><text x={s.x * 10 + 5} y={s.y * 10 - 1} textAnchor="middle" fill="#efe4c9" stroke="#1b2526" strokeWidth={2} paintOrder="stroke" fontSize={8}>{s.name}</text></g>)}
+              </svg>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="space-y-1 text-sm">Semente do território<Input value={seed} maxLength={80} onChange={(event) => setSeed(event.target.value)} /></label>
+              <label className="space-y-1 text-sm">Terras emersas · {Math.round(land * 100)}%<input className="block w-full accent-primary" type="range" min={0} max={1} step={0.05} value={land} onChange={(event) => setLand(Number(event.target.value))} /></label>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" onClick={() => setSeed(crypto.randomUUID().slice(0, 12))}>Novo território</Button>
+              <Button type="button" disabled={!canEdit || mapBusy} onClick={() => void saveMap()}>{mapBusy ? "Preparando mapa…" : "Aplicar como ambiente"}</Button>
+              <Button type="button" variant="outline" disabled={!canEdit} onClick={() => go(onLibrary)}>Biblioteca de mapas</Button>
+            </div>
+            <p className="text-xs text-muted-foreground">A aplicação troca o fundo no rascunho da cena. Salve a cena para confirmar a alteração. Sem substituir tokens ou arquitetura.</p>
+            <a className="inline-flex items-center gap-2 text-xs text-primary underline" href="https://azgaar.github.io/Fantasy-Map-Generator/" target="_blank" rel="noopener noreferrer">Cartografia avançada no Azgaar <ExternalLink className="h-3 w-3" /></a>
+            {message && <p role="status" className="text-sm">{message}</p>}
+          </section>}
+          {active === "direction" && <section className="space-y-3">
+            <h3 className="font-cinzel text-lg">Instrumentos de direção</h3>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Button type="button" variant="outline" onClick={() => go(onSpace)}>Espaço, luz e névoa</Button>
+              <Button type="button" variant="outline" onClick={() => go(onMaster)}>Bastidores e elenco</Button>
+            </div>
+            <div className="rounded-xl border border-primary/20 bg-card p-3">
+              <h4 className="font-semibold">Entidades da cena · {entities.length}</h4>
+              <div className="mt-2 grid max-h-64 gap-1 overflow-auto sm:grid-cols-2">
+                {entities.map((entity) => <Button key={entity.id} type="button" variant="ghost" className="justify-start truncate" onClick={() => go(() => onFindEntity(entity.id))}>{entity.label}</Button>)}
               </div>
-            </article>
-          </section>
-          <section className="space-y-3 border-t border-border pt-4">
+              {!entities.length && <p className="text-xs text-muted-foreground">Nenhuma entidade nesta cena.</p>}
+            </div>
+          </section>}
+          {active === "investigation" && <section className="space-y-3 pt-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div><h3 className="font-semibold">Quadro de investigação</h3><p className="text-xs text-muted-foreground">Rascunho privado e temporário. Exporte antes de sair ou trocar de cena.</p></div>
               <Button type="button" size="sm" variant="outline" disabled={notes.length >= LIMIT} onClick={append}><Plus className="h-4 w-4" /> Pista</Button>
@@ -134,7 +181,7 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster }: {
                 </div>
               </article>)}
             </div>
-          </section>
+          </section>}
         </DialogContent>
       </Dialog>
     </>
