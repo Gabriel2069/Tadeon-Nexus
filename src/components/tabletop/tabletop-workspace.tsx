@@ -1899,7 +1899,25 @@ export function TabletopWorkspace({
                     sceneName: persistedScene.name,
                   } : null;
                 })()}
-                entities={snapshot.scene.entities.map(({ id, label }) => ({ id, label }))}
+                entities={snapshot.scene.entities.map(({ id, label, type, hidden, levelId }) => ({ id, label, type, hidden, levelId }))}
+                direction={{
+                  levels: (snapshot.scene.levels ?? []).map(({ id, name, visible }) => ({ id, name, visible })),
+                  levelId: activeLevel?.id ?? null,
+                  walls: visibility.walls.length,
+                  lights: visibility.lights.length,
+                  fogEnabled: visibility.fogEnabled,
+                  fogStrokes: visibility.fogStrokes.length,
+                  pending: unsaved,
+                }}
+                onLevel={(id) => {
+                  if (snapshot.scene.levels?.some((level) => level.id === id && level.visible)) setActiveLevelId(id);
+                }}
+                onActivateTool={(tool, shape) => {
+                  if (!editable || saving || conflict || !lightingEnabled || !visibilityAvailable) return;
+                  setFogToolShape(shape);
+                  setToolMode(tool);
+                  if (window.innerWidth < 768) setMobilePanelOpen(false);
+                }}
                 illumination={visibility.globalIllumination}
                 canAdjustLight={editable && !saving && !conflict && lightingEnabled && visibilityAvailable}
                 onIllumination={(value) => {
