@@ -404,6 +404,7 @@ export function TabletopWorkspace({
   const [selectedFogId, setSelectedFogId] = useState<string | null>(null);
   const [activeLevelId, setActiveLevelId] = useState<string | null>(null);
   const [assetUploading, setAssetUploading] = useState(false);
+  const [fieldDeskSceneKey, setFieldDeskSceneKey] = useState<string | null>(null);
   const uploadPendingRef = useRef(false);
   const uploadActorRef = useRef(user?.id);
   uploadActorRef.current = user?.id;
@@ -1886,65 +1887,6 @@ export function TabletopWorkspace({
         title="Mesa Nexus"
         actions={
           <>
-            {user?.id && persistedScene && !loading && (
-              <TabletopFieldDesk
-                key={JSON.stringify([user.id, campaignId, persistedScene.id])}
-                canEdit={editable && !saving && !conflict && !assetUploading}
-                archiveScope={(() => {
-                  const campaign = campaigns.find((item) => item.id === campaignId);
-                  return campaign ? {
-                    workspaceId: campaign.workspaceId,
-                    campaignId: campaign.id,
-                    sceneId: persistedScene.id,
-                    sceneName: persistedScene.name,
-                  } : null;
-                })()}
-                entities={snapshot.scene.entities.map(({ id, label, type, hidden, levelId }) => ({ id, label, type, hidden, levelId }))}
-                direction={{
-                  levels: (snapshot.scene.levels ?? []).map(({ id, name, visible }) => ({ id, name, visible })),
-                  levelId: activeLevel?.id ?? null,
-                  walls: visibility.walls.length,
-                  lights: visibility.lights.length,
-                  fogEnabled: visibility.fogEnabled,
-                  fogStrokes: visibility.fogStrokes.length,
-                  pending: unsaved,
-                }}
-                onLevel={(id) => {
-                  if (snapshot.scene.levels?.some((level) => level.id === id && level.visible)) setActiveLevelId(id);
-                }}
-                onActivateTool={(tool, shape) => {
-                  if (!editable || saving || conflict || !lightingEnabled || !visibilityAvailable) return;
-                  setFogToolShape(shape);
-                  setToolMode(tool);
-                  if (window.innerWidth < 768) setMobilePanelOpen(false);
-                }}
-                illumination={visibility.globalIllumination}
-                canAdjustLight={editable && !saving && !conflict && lightingEnabled && visibilityAvailable}
-                onIllumination={(value) => {
-                  if (!editable || saving || conflict || !lightingEnabled || !visibilityAvailable) return;
-                  previewVisibility({ ...visibilityRef.current, globalIllumination: Math.max(0, Math.min(1, value)) });
-                }}
-                onFindEntity={(id) => {
-                  engineRef.current?.selectEntityById(id);
-                  engineRef.current?.focusSelection();
-                  setPanelTab("inspector");
-                  setPanelCollapsed(false);
-                  setMobilePanelOpen(true);
-                }}
-                onMap={async (file) => {
-                  if (!(await uploadTabletopImage(file, "background"))) {
-                    throw new Error("Não foi possível aplicar o mapa à cena atual.");
-                  }
-                }}
-                onLibrary={() => openWorkPanel("library")}
-                onSpace={() => {
-                  setPanelTab("space");
-                  setPanelCollapsed(false);
-                  setMobilePanelOpen(true);
-                }}
-                onMaster={() => openWorkPanel("master")}
-              />
-            )}
             <WorkspaceActions workspace="/tabletop" compact />
           </>
         }
@@ -3615,6 +3557,11 @@ export function TabletopWorkspace({
                     </p>
                   </div>
                 </div>
+                <Button type="button" size="sm" variant="outline" className="mt-3 w-full gap-2"
+                  disabled={!user?.id || !persistedScene || loading}
+                  onClick={() => { if (user?.id && persistedScene) setFieldDeskSceneKey(JSON.stringify([user.id, campaignId, persistedScene.id])); }}>
+                  <BookOpen className="h-4 w-4" aria-hidden="true" /> Prancheta do mestre
+                </Button>
                 {masterLayer && selected.length > 0 && (
                   <Button
                     type="button"
@@ -4806,6 +4753,67 @@ export function TabletopWorkspace({
         lightingAvailable={lightingEnabled && visibilityAvailable}
         onOpenPanel={openWorkPanel}
       />
+      {user?.id && persistedScene && !loading && (
+        <TabletopFieldDesk
+          key={JSON.stringify([user.id, campaignId, persistedScene.id])}
+          open={fieldDeskSceneKey === JSON.stringify([user.id, campaignId, persistedScene.id])}
+          onOpenChange={(open) => setFieldDeskSceneKey(open ? JSON.stringify([user.id, campaignId, persistedScene.id]) : null)}
+          canEdit={editable && !saving && !conflict && !assetUploading}
+          archiveScope={(() => {
+            const campaign = campaigns.find((item) => item.id === campaignId);
+            return campaign ? {
+              workspaceId: campaign.workspaceId,
+              campaignId: campaign.id,
+              sceneId: persistedScene.id,
+              sceneName: persistedScene.name,
+            } : null;
+          })()}
+          entities={snapshot.scene.entities.map(({ id, label, type, hidden, levelId }) => ({ id, label, type, hidden, levelId }))}
+          direction={{
+            levels: (snapshot.scene.levels ?? []).map(({ id, name, visible }) => ({ id, name, visible })),
+            levelId: activeLevel?.id ?? null,
+            walls: visibility.walls.length,
+            lights: visibility.lights.length,
+            fogEnabled: visibility.fogEnabled,
+            fogStrokes: visibility.fogStrokes.length,
+            pending: unsaved,
+          }}
+          onLevel={(id) => {
+            if (snapshot.scene.levels?.some((level) => level.id === id && level.visible)) setActiveLevelId(id);
+          }}
+          onActivateTool={(tool, shape) => {
+            if (!editable || saving || conflict || !lightingEnabled || !visibilityAvailable) return;
+            setFogToolShape(shape);
+            setToolMode(tool);
+            if (window.innerWidth < 768) setMobilePanelOpen(false);
+          }}
+          illumination={visibility.globalIllumination}
+          canAdjustLight={editable && !saving && !conflict && lightingEnabled && visibilityAvailable}
+          onIllumination={(value) => {
+            if (!editable || saving || conflict || !lightingEnabled || !visibilityAvailable) return;
+            previewVisibility({ ...visibilityRef.current, globalIllumination: Math.max(0, Math.min(1, value)) });
+          }}
+          onFindEntity={(id) => {
+            engineRef.current?.selectEntityById(id);
+            engineRef.current?.focusSelection();
+            setPanelTab("inspector");
+            setPanelCollapsed(false);
+            setMobilePanelOpen(true);
+          }}
+          onMap={async (file) => {
+            if (!(await uploadTabletopImage(file, "background"))) {
+              throw new Error("Não foi possível aplicar o mapa à cena atual.");
+            }
+          }}
+          onLibrary={() => openWorkPanel("library")}
+          onSpace={() => {
+            setPanelTab("space");
+            setPanelCollapsed(false);
+            setMobilePanelOpen(true);
+          }}
+          onMaster={() => openWorkPanel("master")}
+        />
+      )}
       <TabletopHandoutViewer
         handout={selectedHandout}
         open={selectedHandout !== null}
