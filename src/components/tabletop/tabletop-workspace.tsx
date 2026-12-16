@@ -1890,6 +1890,15 @@ export function TabletopWorkspace({
               <TabletopFieldDesk
                 key={JSON.stringify([user.id, campaignId, persistedScene.id])}
                 canEdit={editable && !saving && !conflict && !assetUploading}
+                archiveScope={(() => {
+                  const campaign = campaigns.find((item) => item.id === campaignId);
+                  return campaign ? {
+                    workspaceId: campaign.workspaceId,
+                    campaignId: campaign.id,
+                    sceneId: persistedScene.id,
+                    sceneName: persistedScene.name,
+                  } : null;
+                })()}
                 entities={snapshot.scene.entities.map(({ id, label }) => ({ id, label }))}
                 illumination={visibility.globalIllumination}
                 canAdjustLight={editable && !saving && !conflict && lightingEnabled && visibilityAvailable}
@@ -1899,6 +1908,7 @@ export function TabletopWorkspace({
                 }}
                 onFindEntity={(id) => {
                   engineRef.current?.selectEntityById(id);
+                  engineRef.current?.focusSelection();
                   setPanelTab("inspector");
                   setPanelCollapsed(false);
                   setMobilePanelOpen(true);
