@@ -66,8 +66,25 @@ export function restoreFieldBoard(raw: unknown): Note[] {
   });
 }
 type BoardArchive = { id: string; title: string; updatedAt: string };
+type DirectionModule = "atmosphere" | "space" | "cast";
+type DirectionTool = "structure" | "light" | "fog_reveal" | "fog_hide";
+type FogShape = "brush" | "rectangle" | "ellipse" | "polygon";
+type DirectionState = {
+  levels: { id: string; name: string; visible: boolean }[];
+  levelId: string | null;
+  walls: number;
+  lights: number;
+  fogEnabled: boolean;
+  fogStrokes: number;
+  pending: boolean;
+};
+const DIRECTION_LABELS: Record<DirectionModule, string> = {
+  atmosphere: "Atmosfera",
+  space: "Arquitetura e visibilidade",
+  cast: "Elenco da cena",
+};
 
-export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap, onFindEntity, entities, illumination, canAdjustLight, onIllumination, archiveScope }: {
+export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap, onFindEntity, entities, illumination, canAdjustLight, onIllumination, archiveScope, direction, onLevel, onActivateTool }: {
   canEdit: boolean;
   archiveScope: { workspaceId: string; campaignId: string; sceneId: string; sceneName: string } | null;
   onLibrary: () => void;
@@ -78,9 +95,26 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
   illumination: number;
   canAdjustLight: boolean;
   onIllumination: (value: number) => void;
-  entities: { id: string; label: string }[];
+  entities: { id: string; label: string; type: string; hidden: boolean; levelId?: string | null }[];
+  direction: DirectionState;
+  onLevel: (id: string) => void;
+  onActivateTool: (tool: DirectionTool, shape: FogShape) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [moduleOrder, setModuleOrder] = useState<DirectionModule[]>(["atmosphere", "space", "cast"]);
+  const [collapsedModules, setCollapsedModules] = useState<DirectionModule[]>([]);
+  const [castQuery, setCastQuery] = useState("");
+  const [castFloorOnly, setCastFloorOnly] = useState(false);
+  const [fogShape, setFogShape] = useState<FogShape>("brush");
+  const filteredCast = entities.filter((entity) => (!castFloorOnly || !direction.levelId || !entity.levelId || entity.levelId === direction.levelId)
+    && entity.label.toLocaleLowerCase("pt-BR").includes(castQuery.trim().toLocaleLowerCase("pt-BR")));
+  const shiftModule = (module: DirectionModule, offset: number) => setModuleOrder((current) => {
+    const index = current.indexOf(module), target = index + offset;
+    if (target < 0 || target >= current.length) return current;
+    const next = [...current];
+    [next[index], next[target]] = [next[target], next[index]];
+    return next;
+  });
   const [notes, setNotes] = useState<Note[]>([]);
   const notesRef = useRef(notes);
   notesRef.current = notes;
@@ -325,26 +359,62 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
             {message && <p role="status" className="text-sm">{message}</p>}
           </section>}
           {active === "direction" && <section className="space-y-3">
-            <h3 className="font-cinzel text-lg">Instrumentos de direção</h3>
-            <div className="grid gap-2 sm:grid-cols-2">
-              <Button type="button" variant="outline" onClick={() => go(onSpace)}>Espaço, luz e névoa</Button>
-              <Button type="button" variant="outline" onClick={() => go(onMaster)}>Bastidores e elenco</Button>
+            <div className="flex items-center justify-between gap-2">
+              <div><h3 className="font-cinzel text-lg">Instrumentos de direção</h3><p className="text-xs text-muted-foreground">Organize e recolha os instrumentos conforme a sessão.</p></div>
+              <span role="status" className="text-xs text-muted-foreground">{direction.pending ? "Alterações na cena" : "Cena sem alterações"}</span>
             </div>
-            <div className="rounded-xl border border-primary/25 bg-primary/5 p-3 space-y-3">
-              <div className="flex items-center justify-between gap-2"><h4 className="font-cinzel">Atmosfera da cena</h4><span className="text-xs tabular-nums">{Math.round(illumination * 100)}% de luz ambiente</span></div>
-              <div className="grid grid-cols-3 gap-2">
-                {([{ name: "Dia", value: 1 }, { name: "Ocaso", value: .45 }, { name: "Noite", value: .12 }] as const).map((preset) => <Button key={preset.name} type="button" disabled={!canAdjustLight} variant={Math.abs(illumination - preset.value) < .01 ? "default" : "outline"} onClick={() => onIllumination(preset.value)}>{preset.name}</Button>)}
+            <div className="grid grid-cols-3 gap-2 rounded-xl border border-primary/25 bg-card/60 p-3 text-center">
+              {[{ label: "Estruturas", value: direction.walls }, { label: "Fontes de luz", value: direction.lights }, { label: "Entidades", value: entities.length }].map((item) => <div key={item.label} className="min-w-0"><strong className="block font-cinzel text-xl tabular-nums text-primary">{item.value}</strong><span className="text-xs text-muted-foreground">{item.label}</span></div>)}
+            </div>
+            {moduleOrder.map((module, index) => <article key={module} className="rounded-xl border border-primary/20 bg-card/60 p-3 space-y-3">
+              <div className="flex items-center gap-1">
+                <Button type="button" variant="ghost" className="min-w-0 flex-1 justify-start gap-2 px-1 text-left" aria-expanded={!collapsedModules.includes(module)} onClick={() => setCollapsedModules((current) => current.includes(module) ? current.filter((item) => item !== module) : [...current, module])}>
+                  <MasterSigil className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" /><span className="font-cinzel truncate">{DIRECTION_LABELS[module]}</span><ChevronDown className={"ml-auto h-4 w-4 shrink-0 " + (collapsedModules.includes(module) ? "-rotate-90" : "")} />
+                </Button>
+                <Button type="button" variant="ghost" size="icon" aria-label={"Subir módulo " + DIRECTION_LABELS[module]} disabled={index === 0} onClick={() => shiftModule(module, -1)}><ChevronUp className="h-4 w-4" /></Button>
+                <Button type="button" variant="ghost" size="icon" aria-label={"Descer módulo " + DIRECTION_LABELS[module]} disabled={index === moduleOrder.length - 1} onClick={() => shiftModule(module, 1)}><ChevronDown className="h-4 w-4" /></Button>
               </div>
-              <label className="block text-xs">Intensidade ambiente<input aria-label="Intensidade ambiente" className="block w-full accent-primary" disabled={!canAdjustLight} type="range" min={0} max={1} step={0.01} value={illumination} onChange={(event) => onIllumination(Number(event.target.value))} /></label>
-              <p className="text-xs text-muted-foreground">Usa a iluminação nativa da Mesa. Preserva fontes individuais, paredes, névoa e audiência. Salve a cena para confirmar.</p>
-            </div>
-            <div className="rounded-xl border border-primary/20 bg-card p-3">
-              <h4 className="font-semibold">Entidades da cena · {entities.length}</h4>
-              <div className="mt-2 grid max-h-64 gap-1 overflow-auto sm:grid-cols-2">
-                {entities.map((entity) => <Button key={entity.id} type="button" variant="ghost" className="justify-start truncate" onClick={() => go(() => onFindEntity(entity.id))}>{entity.label}</Button>)}
-              </div>
-              {!entities.length && <p className="text-xs text-muted-foreground">Nenhuma entidade nesta cena.</p>}
-            </div>
+              {!collapsedModules.includes(module) && <>
+                {module === "atmosphere" && <div className="space-y-3 border-t border-border/60 pt-3">
+                  <div className="flex items-center justify-between text-xs"><span>Intensidade ambiente</span><strong className="tabular-nums text-primary">{Math.round(illumination * 100)}%</strong></div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {([{ name: "Dia", value: 1 }, { name: "Ocaso", value: .45 }, { name: "Noite", value: .12 }] as const).map((preset) => <Button key={preset.name} type="button" disabled={!canAdjustLight} variant={Math.abs(illumination - preset.value) < .01 ? "default" : "outline"} onClick={() => onIllumination(preset.value)}>{preset.name}</Button>)}
+                  </div>
+                  <input aria-label="Intensidade ambiente" className="block w-full accent-primary" disabled={!canAdjustLight} type="range" min={0} max={1} step={0.01} value={illumination} onChange={(event) => onIllumination(Number(event.target.value))} />
+                  <p className="text-xs text-muted-foreground">Preserva fontes individuais, paredes e névoa. Salve a cena para confirmar.</p>
+                </div>}
+                {module === "space" && <div className="space-y-3 border-t border-border/60 pt-3">
+                  <label className="block text-xs">Andar ativo<select className="mt-1 block w-full rounded-md border border-border bg-background p-2 text-sm" value={direction.levelId ?? ""} onChange={(event) => onLevel(event.target.value)} disabled={!direction.levels.some((level) => level.visible)}>
+                    <option value="" disabled>Selecione um andar</option>
+                    {direction.levels.map((level) => <option key={level.id} value={level.id} disabled={!level.visible}>{level.name}</option>)}
+                  </select></label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button type="button" variant="outline" disabled={!canAdjustLight} onClick={() => go(() => onActivateTool("structure", fogShape))}>Construir estrutura</Button>
+                    <Button type="button" variant="outline" disabled={!canAdjustLight} onClick={() => go(() => onActivateTool("light", fogShape))}>Posicionar luz</Button>
+                  </div>
+                  <p className="text-xs text-muted-foreground">Névoa {direction.fogEnabled ? "ativa" : "inativa"} · {direction.fogStrokes} intervenções registradas</p>
+                  <label className="block text-xs">Forma da intervenção<select className="mt-1 block w-full rounded-md border border-border bg-background p-2 text-sm" value={fogShape} onChange={(event) => setFogShape(event.target.value as FogShape)} disabled={!canAdjustLight}>
+                    <option value="brush">Pincel</option><option value="rectangle">Retângulo</option><option value="ellipse">Elipse</option><option value="polygon">Polígono</option>
+                  </select></label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button type="button" variant="outline" disabled={!canAdjustLight} onClick={() => go(() => onActivateTool("fog_reveal", fogShape))}>Revelar área</Button>
+                    <Button type="button" variant="outline" disabled={!canAdjustLight} onClick={() => go(() => onActivateTool("fog_hide", fogShape))}>Cobrir área</Button>
+                  </div>
+                  <Button type="button" variant="ghost" className="w-full" onClick={() => go(onSpace)}>Abrir editor espacial completo</Button>
+                </div>}
+                {module === "cast" && <div className="space-y-3 border-t border-border/60 pt-3">
+                  <Input aria-label="Buscar entidade" placeholder="Buscar no elenco…" value={castQuery} onChange={(event) => setCastQuery(event.target.value)} />
+                  <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={castFloorOnly} onChange={(event) => setCastFloorOnly(event.target.checked)} /> Apenas andar atual</label>
+                  <div className="grid max-h-64 gap-1 overflow-auto sm:grid-cols-2">
+                    {filteredCast.map((entity) => <Button key={entity.id} type="button" variant="ghost" className="h-auto min-h-12 justify-start gap-2 px-2 py-1 text-left" onClick={() => go(() => onFindEntity(entity.id))}>
+                      <span className="min-w-0 flex-1"><span className="block truncate">{entity.label}</span><span className="block truncate text-xs text-muted-foreground">{entity.hidden ? "Oculta · " : ""}{direction.levels.find((level) => level.id === entity.levelId)?.name ?? "Cena"}</span></span>
+                    </Button>)}
+                  </div>
+                  {!filteredCast.length && <p className="text-xs text-muted-foreground">Nenhuma entidade corresponde à busca.</p>}
+                  <Button type="button" variant="ghost" className="w-full" onClick={() => go(onMaster)}>Abrir bastidores completos</Button>
+                </div>}
+              </>}
+            </article>)}
           </section>}
           {active === "investigation" && <section className="space-y-3 pt-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
