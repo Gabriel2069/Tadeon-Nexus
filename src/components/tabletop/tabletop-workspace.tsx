@@ -404,6 +404,9 @@ export function TabletopWorkspace({
   const [selectedFogId, setSelectedFogId] = useState<string | null>(null);
   const [activeLevelId, setActiveLevelId] = useState<string | null>(null);
   const [assetUploading, setAssetUploading] = useState(false);
+  const uploadPendingRef = useRef(false);
+  const uploadActorRef = useRef(user?.id);
+  uploadActorRef.current = user?.id;
   const [assetUploadProgress, setAssetUploadProgress] = useState(0);
   const [drawColor, setDrawColor] = useState("#d9d7a4");
   const [drawWidth, setDrawWidth] = useState(5);
@@ -1655,8 +1658,15 @@ export function TabletopWorkspace({
 
   const uploadTabletopImage = async (file: File, target: "entity" | "background") => {
     const campaign = campaigns.find((item) => item.id === campaignId);
+    const sceneId = persistedScene?.id;
+    const actorId = user?.id;
+    const engine = engineRef.current;
+    const selectedIds = engine?.snapshot.selectedIds.join(":");
+    const current = () => aliveRef.current && Boolean(actorId) && uploadActorRef.current === actorId &&
+      campaignRef.current === campaignId && persistedSceneRef.current?.id === sceneId &&
+      persistedSceneRef.current?.status !== "archived" && engineRef.current === engine;
     if (
-      !campaign ||
+      !campaign || !sceneId || !engine || !current() || uploadPendingRef.current ||
       !editable ||
       (target === "background"
         ? !isTabletopBackgroundMime(file.type)
@@ -1667,8 +1677,9 @@ export function TabletopWorkspace({
           ? "Escolha PNG, JPEG, WebP ou AVIF para o ambiente."
           : "Escolha uma imagem, GIF animado, WebM ou MP4 para a entidade.",
       );
-      return;
+      return false;
     }
+    uploadPendingRef.current = true;
     setAssetUploading(true);
     setAssetUploadProgress(0);
     try {
@@ -1683,9 +1694,10 @@ export function TabletopWorkspace({
           source: "tabletop",
           role: target === "background" ? "scene_background" : "entity_image",
         },
-        onProgress: ({ percent }) => setAssetUploadProgress(percent),
+        onProgress: ({ percent }) => { if (current()) setAssetUploadProgress(percent); },
       }).promise;
       const previewUrl = await assetService.createTemporaryAccess(asset, 300);
+      if (!current()) return false;
       const size = fitTabletopAssetSize(asset.width, asset.height);
       const targetAsset: TabletopAssetTarget = {
         id: asset.id,
@@ -1698,6 +1710,10 @@ export function TabletopWorkspace({
         targetAsset,
         ...current.filter((item) => item.id !== targetAsset.id),
       ]);
+      if (target === "entity" && engine.snapshot.selectedIds.join(":") !== selectedIds) {
+        toast.error("Seleção alterada. A mídia permanece disponível na biblioteca.");
+        return false;
+      }
       if (target === "background") {
         engineRef.current?.setBackgroundAsset(asset.id, previewUrl);
       } else {
@@ -1733,15 +1749,20 @@ export function TabletopWorkspace({
           ? "Imagem aplicada ao ambiente."
           : "Imagem aplicada ao token ou objeto.",
       );
+      return true;
     } catch (error) {
-      toast.error(
+      if (current()) toast.error(
         error instanceof AssetServiceError
           ? error.message
           : "Não foi possível enviar esta mídia ao Biblioteca de mídias.",
       );
+      return false;
     } finally {
-      setAssetUploading(false);
-      setAssetUploadProgress(0);
+      uploadPendingRef.current = false;
+      if (aliveRef.current) {
+        setAssetUploading(false);
+        setAssetUploadProgress(0);
+      }
     }
   };
 
@@ -1868,7 +1889,19 @@ export function TabletopWorkspace({
             {user?.id && persistedScene && !loading && (
               <TabletopFieldDesk
                 key={JSON.stringify([user.id, campaignId, persistedScene.id])}
-                canEdit={editable && !saving && !conflict}
+                canEdit={editable && !saving && !conflict && !assetUploading}
+                entities={snapshot.scene.entities.map(({ id, label }) => ({ id, label }))}
+                onFindEntity={(id) => {
+                  engineRef.current?.selectEntityById(id);
+                  setPanelTab("inspector");
+                  setPanelCollapsed(false);
+                  setMobilePanelOpen(true);
+                }}
+                onMap={async (file) => {
+                  if (!(await uploadTabletopImage(file, "background"))) {
+                    throw new Error("Não foi possível aplicar o mapa à cena atual.");
+                  }
+                }}
                 onLibrary={() => openWorkPanel("library")}
                 onSpace={() => {
                   setPanelTab("space");
