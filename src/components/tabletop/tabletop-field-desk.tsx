@@ -1,10 +1,12 @@
 import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { alignBoardPoints, clampBoardPoint, defaultBoardPoint, BOARD_WIDTH, BOARD_HEIGHT, CARD_WIDTH, CARD_HEIGHT, type BoardPoint } from "@/lib/tabletop/tabletop-board-layout";
 import { atlasToPng, createAtlas, ATLAS_WIDTH, ATLAS_HEIGHT, ATLAS_PALETTE } from "@/lib/tabletop/tabletop-atlas";
-import { BookOpen, ChevronDown, ChevronUp, Download, ExternalLink, Map, Plus, Upload } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronUp, Download, ExternalLink, Map as MapIcon, Plus, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { knowledgeService } from "@/lib/knowledge/knowledge-service";
+import type { Json } from "@/integrations/supabase/types";
 import { Textarea } from "@/components/ui/textarea";
 
 type Note = { id: string; title: string; text: string; entityId?: string; links?: string[]; position?: BoardPoint };
@@ -38,8 +40,35 @@ export function readFieldNotes(raw: unknown): Omit<Note, "id">[] {
   });
 }
 
-export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap, onFindEntity, entities, illumination, canAdjustLight, onIllumination }: {
+/** Versioned board data; preserve only validated primitives and internal references. */
+export function restoreFieldBoard(raw: unknown): Note[] {
+  const source = record(raw);
+  const incoming = readFieldNotes(raw);
+  if (source.type !== "tadeon-field-notes" || !Array.isArray(source.notes)) throw new Error("Registro de prancheta inválido.");
+  const entries = source.notes.slice(0, LIMIT);
+  const ids = new Set<string>();
+  const result: Note[] = incoming.map((note, index) => {
+    const original = record(entries[index]);
+    const id = original.id;
+    if (typeof id !== "string" || !id || id.length > 100 || ids.has(id)) throw new Error("Identidade de pista inválida.");
+    ids.add(id);
+    const p = record(original.position);
+    return { ...note, id,
+      position: typeof p.x === "number" && typeof p.y === "number" ? clampBoardPoint({ x: p.x, y: p.y }) : defaultBoardPoint(index),
+      ...(typeof original.entityId === "string" && original.entityId.length <= 100 ? { entityId: original.entityId } : {}),
+    };
+  });
+  return result.map((note, index) => {
+    const links = record(entries[index]).links;
+    return { ...note, links: Array.isArray(links) ? [...new Set(links.filter((id): id is string =>
+      typeof id === "string" && id !== note.id && ids.has(id)))].slice(0, LIMIT) : [] };
+  });
+}
+type BoardArchive = { id: string; title: string; updatedAt: string };
+
+export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap, onFindEntity, entities, illumination, canAdjustLight, onIllumination, archiveScope }: {
   canEdit: boolean;
+  archiveScope: { workspaceId: string; campaignId: string; sceneId: string; sceneName: string } | null;
   onLibrary: () => void;
   onSpace: () => void;
   onMaster: () => void;
@@ -53,6 +82,85 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
   const [open, setOpen] = useState(false);
   const [notes, setNotes] = useState<Note[]>([]);
   const [message, setMessage] = useState("");
+  const [archives, setArchives] = useState<BoardArchive[]>([]);
+  const [archiveId, setArchiveId] = useState("");
+  const [archiveBusy, setArchiveBusy] = useState(false);
+  const archiveLock = useRef(false);
+  const [archiveMessage, setArchiveMessage] = useState("");
+  const [savedSnapshot, setSavedSnapshot] = useState("");
+  const [restoreConfirm, setRestoreConfirm] = useState(false);
+  const archiveScopeKey = JSON.stringify(archiveScope);
+  const currentScope = useRef(archiveScopeKey);
+  currentScope.current = archiveScopeKey;
+  const archiveTask = async (action: () => Promise<void>) => {
+    if (archiveLock.current || !archiveScope) return;
+    archiveLock.current = true;
+    setArchiveBusy(true);
+    setArchiveMessage("");
+    try { await action(); }
+    catch (error) {
+      if (currentScope.current === archiveScopeKey) setArchiveMessage(error instanceof Error ? error.message : "Não foi possível acessar o Nexus.");
+    } finally {
+      archiveLock.current = false;
+      setArchiveBusy(false);
+    }
+  };
+  const readArchives = async () => {
+    if (!archiveScope) return;
+    const scope = archiveScope;
+    const matches: BoardArchive[] = [];
+    for (let page = 0; page < 10; page++) {
+      const result = await knowledgeService.list({ workspaceId: scope.workspaceId, campaignId: scope.campaignId, nodeType: "free_note", page, pageSize: 100 });
+      for (const node of result.nodes) {
+        const props = record(node.properties);
+        if (node.visibility === "masters" && node.status === "draft" && props.tabletop_board_version === 1 && props.tabletop_scene_id === scope.sceneId)
+          matches.push({ id: node.id, title: node.title, updatedAt: node.updated_at });
+      }
+      if (!result.hasMore) break;
+      if (page === 9) setArchiveMessage("Foram examinados os mil registros mais recentes da campanha.");
+    }
+    if (currentScope.current !== archiveScopeKey) return;
+    setArchives(matches);
+    setArchiveId((current) => matches.some((item) => item.id === current) ? current : matches[0]?.id ?? "");
+    if (!matches.length) setArchiveMessage("Nenhuma versão reservada encontrada nesta cena.");
+  };
+  const saveArchive = () => void archiveTask(async () => {
+    if (!archiveScope || !canEdit || !notes.length) return;
+    const scope = archiveScope;
+    const snapshot = JSON.stringify({ type: "tadeon-field-notes", version: 1, notes });
+    if (snapshot === savedSnapshot) { setArchiveMessage("Esta versão já foi registrada."); return; }
+    const board = JSON.parse(snapshot) as Json;
+    const result = await knowledgeService.create({
+      workspaceId: scope.workspaceId, campaignId: scope.campaignId, nodeType: "free_note",
+      title: ("Prancheta · " + scope.sceneName).slice(0, 180),
+      summary: "Registro reservado de investigação da cena, com pistas, fios e posições.",
+      contentMarkdown: "Registro da prancheta de investigação. Abra a cena correspondente na Mesa Nexus para consultar e restaurar os cartões.",
+      status: "draft", visibility: "masters",
+      properties: { tabletop_board_version: 1, tabletop_scene_id: scope.sceneId, tabletop_board: board },
+    });
+    if (currentScope.current !== archiveScopeKey) return;
+    setSavedSnapshot(snapshot);
+    setArchives((items) => [{ id: result.node.id, title: result.node.title, updatedAt: result.node.updated_at }, ...items.filter((item) => item.id !== result.node.id)]);
+    setArchiveId(result.node.id);
+    setArchiveMessage("Versão reservada registrada no Nexus. Os registros anteriores foram preservados.");
+  });
+  const restoreArchive = () => void archiveTask(async () => {
+    if (!archiveScope || !archiveId || !archives.some((item) => item.id === archiveId)) return;
+    const scope = archiveScope;
+    const node = await knowledgeService.get(archiveId);
+    const props = record(node.properties);
+    if (node.workspace_id !== scope.workspaceId || node.campaign_id !== scope.campaignId || node.visibility !== "masters" || node.status !== "draft" || props.tabletop_board_version !== 1 || props.tabletop_scene_id !== scope.sceneId)
+      throw new Error("Registro incompatível com a cena ou sem a reserva exigida.");
+    const restored = restoreFieldBoard(props.tabletop_board);
+    if (currentScope.current !== archiveScopeKey) return;
+    generation.current++;
+    setNotes(restored);
+    setSavedSnapshot(JSON.stringify({ type: "tadeon-field-notes", version: 1, notes: restored }));
+    setRelationSource("");
+    setRelationTarget("");
+    setRestoreConfirm(false);
+    setArchiveMessage("Versão restaurada. O registro original continua no Nexus.");
+  });
   const [relationSource, setRelationSource] = useState("");
   const [relationTarget, setRelationTarget] = useState("");
   const drag = useRef<{ id: string; origin: BoardPoint; pointer: BoardPoint } | null>(null);
@@ -80,7 +188,7 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
   const edit = (id: string, patch: Partial<Omit<Note, "id">>) =>
     setNotes((current) => current.map((note) => note.id === id ? { ...note, ...patch } : note));
   const graph = notes.map((note, i) => ({ ...note, position: note.position ?? defaultBoardPoint(i) }));
-  const graphHeight = Math.min(BOARD_HEIGHT, Math.max(220, ...graph.map((note) => note.position.y + CARD_HEIGHT + 20)));
+  const graphHeight = BOARD_HEIGHT;
   const graphPointer = (event: PointerEvent<SVGGElement>): BoardPoint => {
     const svg = boardRef.current;
     const matrix = svg?.getScreenCTM();
@@ -188,7 +296,7 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
             ))}
           </div>
           {active === "atlas" && <section className="space-y-4">
-            <div className="flex items-center gap-2"><Map className="h-5 w-5 text-primary" /><div><h3 className="font-cinzel text-lg">Atlas da cena</h3><p className="text-xs text-muted-foreground">Território procedural · prévia local</p></div></div>
+            <div className="flex items-center gap-2"><MapIcon className="h-5 w-5 text-primary" /><div><h3 className="font-cinzel text-lg">Atlas da cena</h3><p className="text-xs text-muted-foreground">Território procedural · prévia local</p></div></div>
             <div className="overflow-hidden rounded-xl border border-primary/30 bg-card">
               <svg viewBox={`0 0 ${ATLAS_WIDTH * 10} ${ATLAS_HEIGHT * 10}`} className="block w-full" role="img" aria-label="Prévia do território gerado">
                 {Object.entries(ATLAS_PALETTE).map(([terrain, color]) => <path key={terrain} fill={color} d={atlas.cells.filter((cell) => cell.terrain === terrain).map((cell) => `M${cell.x * 10} ${cell.y * 10}h10v10h-10z`).join(" ")} />)}
@@ -233,7 +341,7 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
           </section>}
           {active === "investigation" && <section className="space-y-3 pt-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div><h3 className="font-semibold">Quadro de investigação</h3><p className="text-xs text-muted-foreground">Rascunho privado e temporário. Exporte antes de sair ou trocar de cena.</p></div>
+              <div><h3 className="font-semibold">Quadro de investigação</h3><p className="text-xs text-muted-foreground">Rascunho reservado. Registre versões no Nexus ou exporte antes de trocar de cena.</p></div>
               <Button type="button" size="sm" variant="outline" disabled={notes.length >= LIMIT} onClick={append}><Plus className="h-4 w-4" /> Pista</Button>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -244,6 +352,25 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
               <Button type="button" size="sm" variant="outline" disabled={!notes.length} onClick={exportNotes}><Download className="h-4 w-4" /> Exportar</Button>
               <a className="inline-flex min-h-10 items-center gap-2 text-sm text-primary underline" href="https://excalidraw.com/" target="_blank" rel="noopener noreferrer">Desenhar no Excalidraw <ExternalLink className="h-3 w-3" /></a>
             </div>
+            {archiveScope && <section className="rounded-xl border border-primary/25 bg-card/60 p-3 space-y-3" aria-label="Memória reservada da cena">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div><h4 className="font-cinzel text-lg">Memória da cena</h4><p className="text-xs text-muted-foreground">Versões reservadas aos mestres no acervo Nexus.</p></div>
+                <Button type="button" size="sm" disabled={!canEdit || archiveBusy || !notes.length} onClick={saveArchive}>Registrar versão</Button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" variant="outline" size="sm" disabled={archiveBusy} onClick={() => void archiveTask(readArchives)}>Consultar versões</Button>
+                <select aria-label="Versão da prancheta" className="min-w-0 flex-1 rounded-md border border-border bg-background px-2 py-1 text-sm" value={archiveId} disabled={archiveBusy} onChange={(event) => { setArchiveId(event.target.value); setRestoreConfirm(false); }}>
+                  <option value="">Escolha um registro</option>
+                  {archives.map((item) => <option key={item.id} value={item.id}>{item.title} · {new Date(item.updatedAt).toLocaleString("pt-BR")}</option>)}
+                </select>
+                <Button type="button" variant="outline" size="sm" disabled={!archiveId || archiveBusy} onClick={() => notes.length ? setRestoreConfirm(true) : restoreArchive()}>Restaurar</Button>
+              </div>
+              {restoreConfirm && <div className="space-y-2 rounded-md border border-primary/25 p-2 text-sm">
+                <p>A restauração substitui o rascunho aberto. Registre ou exporte suas alterações antes de continuar.</p>
+                <div className="flex gap-2"><Button type="button" size="sm" disabled={archiveBusy} onClick={restoreArchive}>Substituir rascunho</Button><Button type="button" size="sm" variant="ghost" onClick={() => setRestoreConfirm(false)}>Cancelar</Button></div>
+              </div>}
+              <p role="status" className="text-xs text-muted-foreground">{archiveBusy ? "Consultando o Nexus…" : archiveMessage}</p>
+            </section>}
             <p role="status" className="text-xs text-muted-foreground">{message || "Arquivos .excalidraw: converte textos e setas vinculadas. Formas livres e imagens não são importadas."}</p>
             {!notes.length && <p className="rounded-lg border border-dashed border-border p-5 text-center text-sm text-muted-foreground">Reúna pistas, suspeitas e perguntas da sessão.</p>}
             {notes.length > 1 && <div className="rounded-xl border border-primary/25 bg-card/60 p-3 space-y-3">
