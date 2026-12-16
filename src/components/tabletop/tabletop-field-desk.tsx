@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
-type Note = { id: string; title: string; text: string };
+type Note = { id: string; title: string; text: string; entityId?: string; links?: string[] };
 const LIMIT = 80;
 const MAX_FILE = 1024 * 1024;
 
@@ -49,6 +49,8 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
   const [open, setOpen] = useState(false);
   const [notes, setNotes] = useState<Note[]>([]);
   const [message, setMessage] = useState("");
+  const [relationSource, setRelationSource] = useState("");
+  const [relationTarget, setRelationTarget] = useState("");
   const generation = useRef(0);
   const [seed, setSeed] = useState("Véu e Trama");
   const [land, setLand] = useState(0.6);
@@ -69,7 +71,7 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
   };
   const append = () => setNotes((current) => current.length >= LIMIT ? current :
     [...current, { id: crypto.randomUUID(), title: "Nova pista", text: "" }]);
-  const edit = (id: string, patch: Partial<Pick<Note, "title" | "text">>) =>
+  const edit = (id: string, patch: Partial<Omit<Note, "id">>) =>
     setNotes((current) => current.map((note) => note.id === id ? { ...note, ...patch } : note));
   const move = (id: string, offset: number) => setNotes((current) => {
     const index = current.findIndex((note) => note.id === id);
@@ -83,12 +85,48 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
     const request = ++generation.current;
     try {
       if (file.size > MAX_FILE) throw new Error("O arquivo deve ter até 1 MB.");
-      const incoming = readFieldNotes(JSON.parse(await file.text()));
+      const raw: unknown = JSON.parse(await file.text());
+      const incoming = readFieldNotes(raw);
       if (request !== generation.current) return;
       if (!incoming.length) { setMessage("Nenhum cartão de texto encontrado."); return; }
-      const prepared = incoming.map((note) => ({ ...note, id: crypto.randomUUID() }));
-      setNotes((current) => [...current, ...prepared].slice(0, LIMIT));
-      setMessage("Importação concluída. O quadro comporta até 80 cartões; somente textos são convertidos.");
+      const source = record(raw);
+      const originals = source.type === "excalidraw" && Array.isArray(source.elements)
+        ? source.elements.filter((item) => {
+          const e = record(item);
+          return e.type === "text" && !e.isDeleted && typeof e.text === "string" && e.text.trim();
+        }).slice(0, LIMIT)
+        : Array.isArray(source.notes) ? source.notes.slice(0, LIMIT) : [];
+      const prepared: Note[] = incoming.map((note) => ({ ...note, id: crypto.randomUUID() }));
+      const ids = new Map<string, string>();
+      originals.forEach((item, i) => {
+        const e = record(item);
+        if (typeof e.id === "string" && prepared[i]) ids.set(e.id, prepared[i].id);
+        if (typeof e.containerId === "string" && prepared[i]) ids.set(e.containerId, prepared[i].id);
+      });
+      originals.forEach((item, i) => {
+        const e = record(item), note = prepared[i];
+        if (!note) return;
+        if (typeof e.entityId === "string" && entities.some((entity) => entity.id === e.entityId))
+          note.entityId = e.entityId;
+        if (Array.isArray(e.links)) note.links = [...new Set(e.links.flatMap((id) =>
+          typeof id === "string" && ids.has(id) && ids.get(id) !== note.id ? [ids.get(id)!] : []))];
+      });
+      if (source.type === "excalidraw" && Array.isArray(source.elements)) {
+        for (const item of source.elements) {
+          const e = record(item);
+          if (e.type !== "arrow" || e.isDeleted) continue;
+          const a = record(e.startBinding).elementId, b = record(e.endBinding).elementId;
+          if (typeof a !== "string" || typeof b !== "string") continue;
+          const from = prepared.find((note) => note.id === ids.get(a)), to = ids.get(b);
+          if (from && to && from.id !== to) from.links = [...new Set([...(from.links ?? []), to])];
+        }
+      }
+      setNotes((current) => {
+        const next = [...current, ...prepared].slice(0, LIMIT);
+        const retained = new Set(next.map((n) => n.id));
+        return next.map((n) => ({ ...n, links: n.links?.filter((id) => retained.has(id)) }));
+      });
+      setMessage("Importação concluída. O quadro comporta até 80 cartões; textos e setas vinculadas são convertidos.");
     } catch (error) {
       if (request === generation.current)
         setMessage(error instanceof Error ? error.message : "Não foi possível importar.");
@@ -168,16 +206,37 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
               <Button type="button" size="sm" variant="outline" disabled={!notes.length} onClick={exportNotes}><Download className="h-4 w-4" /> Exportar</Button>
               <a className="inline-flex min-h-10 items-center gap-2 text-sm text-primary underline" href="https://excalidraw.com/" target="_blank" rel="noopener noreferrer">Desenhar no Excalidraw <ExternalLink className="h-3 w-3" /></a>
             </div>
-            <p role="status" className="text-xs text-muted-foreground">{message || "Arquivos .excalidraw: converte apenas textos em cartões. Formas, vínculos e imagens não são importados."}</p>
+            <p role="status" className="text-xs text-muted-foreground">{message || "Arquivos .excalidraw: converte textos e setas vinculadas. Formas livres e imagens não são importadas."}</p>
             {!notes.length && <p className="rounded-lg border border-dashed border-border p-5 text-center text-sm text-muted-foreground">Reúna pistas, suspeitas e perguntas da sessão.</p>}
+            {notes.length > 1 && <div className="rounded-xl border border-primary/25 bg-card/60 p-3 space-y-3">
+              <h4 className="font-cinzel">Fios de investigação</h4>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <label className="text-xs">Origem<select className="block w-full rounded-md border border-border bg-background p-2" value={relationSource} onChange={(e) => setRelationSource(e.target.value)}><option value="">Escolher pista</option>{notes.map((n) => <option key={n.id} value={n.id}>{n.title || "Sem título"}</option>)}</select></label>
+                <label className="text-xs">Destino<select className="block w-full rounded-md border border-border bg-background p-2" value={relationTarget} onChange={(e) => setRelationTarget(e.target.value)}><option value="">Escolher pista</option>{notes.map((n) => <option key={n.id} value={n.id}>{n.title || "Sem título"}</option>)}</select></label>
+              </div>
+              <Button type="button" variant="outline" disabled={!notes.some((n) => n.id === relationSource) || !notes.some((n) => n.id === relationTarget) || relationSource === relationTarget} onClick={() => setNotes((current) => current.map((n) => n.id === relationSource ? { ...n, links: [...new Set([...(n.links ?? []), relationTarget])] } : n))}>Entrelaçar pistas</Button>
+              <div className="max-h-48 overflow-auto space-y-1">
+                {notes.flatMap((n) => (n.links ?? []).flatMap((id) => {
+                  const to = notes.find((item) => item.id === id);
+                  return to ? [<div key={n.id + ":" + id} className="flex items-center gap-2 border-b border-border/50 py-1 text-sm"><span className="min-w-0 flex-1 break-words">{n.title} · {to.title}</span><Button type="button" size="sm" variant="ghost" onClick={() => edit(n.id, { links: n.links?.filter((link) => link !== id) })}>Desatar</Button></div>] : [];
+                }))}
+              </div>
+            </div>}
             <div className="grid gap-3 sm:grid-cols-2">
               {notes.map((note, index) => <article key={note.id} className="space-y-2 rounded-xl border border-primary/20 bg-card p-3">
                 <Input aria-label={"Título da pista " + (index + 1)} value={note.title} maxLength={120} onChange={(event) => edit(note.id, { title: event.target.value })} />
                 <Textarea aria-label={"Texto da pista " + (index + 1)} value={note.text} maxLength={4000} onChange={(event) => edit(note.id, { text: event.target.value })} rows={4} />
+                <label className="block text-xs text-muted-foreground">Vínculo com a cena
+                  <select className="mt-1 block w-full rounded-md border border-border bg-background p-2 text-sm" value={note.entityId ?? ""} onChange={(event) => edit(note.id, { entityId: event.target.value || undefined })}>
+                    <option value="">Sem vínculo</option>
+                    {entities.map((entity) => <option key={entity.id} value={entity.id}>{entity.label}</option>)}
+                  </select>
+                </label>
+                {note.entityId && entities.some((entity) => entity.id === note.entityId) && <Button type="button" size="sm" variant="outline" onClick={() => go(() => onFindEntity(note.entityId!))}>Inspecionar na Mesa</Button>}
                 <div className="flex items-center gap-1">
                   <Button type="button" variant="ghost" size="icon" aria-label="Mover pista para cima" disabled={index === 0} onClick={() => move(note.id, -1)}><ChevronUp className="h-4 w-4" /></Button>
                   <Button type="button" variant="ghost" size="icon" aria-label="Mover pista para baixo" disabled={index === notes.length - 1} onClick={() => move(note.id, 1)}><ChevronDown className="h-4 w-4" /></Button>
-                  <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={() => setNotes((current) => current.filter((item) => item.id !== note.id))}>Remover</Button>
+                  <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={() => setNotes((current) => current.filter((item) => item.id !== note.id).map((item) => ({ ...item, links: item.links?.filter((id) => id !== note.id) })))}>Remover</Button>
                 </div>
               </article>)}
             </div>
