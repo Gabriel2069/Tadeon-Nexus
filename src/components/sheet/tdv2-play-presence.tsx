@@ -58,7 +58,7 @@ export function TdvPlayPresence({
           {(["pv", "pi", "pe"] as const).map(key => (
             <span key={key} data-reserve={key}>
               <small><FioIcon name={reserveNames[key]} />{key.toUpperCase()}</small>
-              <b>{c.resources[key]}</b><span>/{stats.maximums[key]}</span>
+              <b>{c.resources[key]}</b><span>/{stats.maximums[key]}</span><i className="tdv-pocket-meter" aria-hidden="true"><i style={{width:`${Math.max(0,Math.min(100,c.resources[key]/Math.max(1,stats.maximums[key])*100))}%`}} /></i>
             </span>
           ))}
           <span className="tdv-pocket-toggle">{reservesOpen ? "Recolher" : "Ajustar"}</span>

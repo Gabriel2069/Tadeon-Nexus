@@ -278,6 +278,7 @@ export function Tdv2Sheet({
       </TabsList>
       <TabsContent value="pessoa" data-sheet-content>
         <div className="tdv-persona-layout" data-caderno={consolidated || undefined}>
+          <div className="tdv-persona-column tdv-persona-column--identity">
             <Section variant="folio" id="tdv-feicao" title={consolidated ? "Identidade" : "Pessoa"}>
               <div className="tdv-feicao-spread">
                 {([
@@ -303,7 +304,7 @@ export function Tdv2Sheet({
                                 />
                               </TdvAction>;
                         })()}
-                        <FaceField label={label} short={key === "origin" || key === "occupation"} value={c.face[key]}
+                        <FaceField label={label} sign={key === "origin" ? "fio" : key === "occupation" ? "dobra" : key === "conviction" ? "malha" : "ruptura"} short={key === "origin" || key === "occupation"} value={c.face[key]}
                           onChange={v => face(key,v)} disabled={disabled} />
                       </div>)}
                     </div>
@@ -388,14 +389,19 @@ export function Tdv2Sheet({
                   </Button>
                 )}
             </Section>
+          </div>
+          <div className="tdv-persona-column tdv-persona-column--relations">
           <Section variant="folio" id="tdv-ancora" title="Âncora">
             {consolidated ? <>
+              <div className="tdv-anchor-reading">
+                <div className="tdv-anchor-identity" aria-hidden="true"><span className="tdv-official-sign" style={{maskImage:"url(/icons/fio-mestre/ancora.svg)"}} /></div>
               <div className="tdv-grid">
                 {([["element", "Elemento"], ["detail", "Significado"], ["scope", "Alcance"]] as const).map(([key, label]) => (
                   <FaceField key={key} label={label} value={c.face.anchor[key] ?? ""}
                     onChange={value => upd("face", { ...c.face, anchor: { ...c.face.anchor, [key]: value } })}
                     disabled={disabled} />
                 ))}
+              </div>
               </div>
               <TdvDisclosure initiallyOpen={false}><summary>Aplicar a Âncora</summary>
                 <p>Uma vez por rodada, reduza à metade o dano elegível à Inteireza, arredondando para cima. Role d4. Com 1, aplique o dano reduzido a PI. Com 2, aplique a PE ou escolha PI. Com 3, aplique a PV. Com 4, anule o dano. O excedente de PE ou PV retorna a PI. Gastos voluntários de PI ficam fora desse procedimento.</p>
@@ -491,9 +497,8 @@ export function Tdv2Sheet({
             </div></>}
           </Section>
           {consolidated ? null : personaExtra}
-        </div>
         <Section variant="folio" id="tdv-vinculos" title="Vínculos">
-          <div className="tdv-folios tdv-link-list">
+          <div className="tdv-folios tdv-link-list" data-weave={consolidated || undefined}>
             {c.face.links.map((link, index) => (
               <TdvDisclosure
                 key={link.id}
@@ -620,8 +625,10 @@ export function Tdv2Sheet({
               </TdvDisclosure>
             ))}
           </div>
+          {!c.face.links.length && <p className="tdv-empty-reading">Nenhum vínculo registrado.</p>}
           <Button
             variant="outline"
+            className="tdv-new-bond"
             disabled={disabled || c.face.links.length >= 50}
             onClick={() => {
               const id = uid();
@@ -647,6 +654,8 @@ export function Tdv2Sheet({
             Novo vínculo
           </Button>
         </Section>
+          </div>
+        </div>
         {consolidated && narrative ? <TdvDisclosure initiallyOpen={false}>
           <summary>História e anotações da personagem</summary>{narrative}
         </TdvDisclosure> : narrative}

@@ -29,8 +29,10 @@ export function TdvInscription({
   onChange,
   disabled = false,
   short = false,
+  sign,
 }: {
   label: string;
+  sign?: string;
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
@@ -40,8 +42,9 @@ export function TdvInscription({
   const [draft, setDraft] = useState(value);
   const id = useId();
   return (
-    <div className="tdv-inscription" data-empty={!value} data-writing={editing || undefined}>
+    <div className="tdv-inscription" data-empty={!value} data-writing={editing || undefined} data-sign={sign || undefined}>
       <label className="tdv-inscription__label" htmlFor={id}>
+        {sign && <span className="tdv-official-sign tdv-inscription-sign" style={{maskImage:`url(/icons/fio-mestre/${sign}.svg)`}} aria-hidden="true" />}
         {label}
       </label>
       {disabled ? (
