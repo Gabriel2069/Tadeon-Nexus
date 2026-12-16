@@ -1308,6 +1308,45 @@ try {
       });
       await verifyFullscreen(bar);
       await capture("composition-complete");
+
+      // Native entry, bounded dialog and local graph interaction on all normative widths.
+      const masterTab = page.locator("#tabletop-tab-master");
+      const editorChooser = page.getByRole("combobox", { name: "Área do editor", exact: true });
+      if (width < 1200) {
+        if (!(await editorChooser.isVisible()))
+          await bar.getByRole("button", { name: "Editar seleção", exact: true }).click();
+        await editorChooser.selectOption("master");
+      } else {
+        if (!(await masterTab.isVisible()))
+          await bar.getByRole("button", { name: "Editar seleção", exact: true }).click();
+        await masterTab.click();
+      }
+      await page.getByRole("button", { name: "Prancheta do mestre", exact: true }).click();
+      const desk = page.getByRole("dialog", { name: "Prancheta do mestre", exact: true });
+      await desk.waitFor();
+      const bounds = await desk.boundingBox();
+      assert(bounds && bounds.x >= -1 && bounds.x + bounds.width <= width + 1, "Field desk fits viewport");
+      await desk.getByRole("img", { name: "Prévia do território gerado" }).waitFor();
+      await capture("field-desk-atlas");
+      await desk.getByRole("button", { name: "Investigação", exact: true }).click();
+      await desk.getByRole("button", { name: "Pista", exact: true }).click();
+      await desk.getByRole("textbox", { name: "Título da pista 1" }).fill("Fio de prova");
+      await desk.getByRole("button", { name: "Pista", exact: true }).click();
+      await desk.getByRole("textbox", { name: "Título da pista 2" }).fill("Segundo fio");
+      await desk.getByLabel("Origem", { exact: true }).selectOption({ label: "Fio de prova" });
+      await desk.getByLabel("Destino", { exact: true }).selectOption({ label: "Segundo fio" });
+      await desk.getByRole("button", { name: "Entrelaçar pistas", exact: true }).click();
+      assert(await desk.getByRole("button", { name: "Desatar", exact: true }).count() === 1, "Investigation creates a real relation");
+      await capture("field-desk-investigation");
+      await desk.getByRole("button", { name: "Direção", exact: true }).click();
+      await desk.getByRole("button", { name: "Atmosfera", exact: true }).click();
+      assert(await desk.getByRole("button", { name: "Atmosfera", exact: true }).getAttribute("aria-expanded") === "false", "Direction module collapses");
+      await capture("field-desk-direction");
+      await desk.getByRole("button", { name: "Investigação", exact: true }).click();
+      assert(await desk.getByRole("textbox", { name: "Título da pista 1" }).inputValue() === "Fio de prova", "Board draft survives switching instruments");
+      await page.keyboard.press("Escape");
+      await desk.waitFor({ state: "hidden" });
+      operations.push({ kind: "field-desk", width, graphRelation: true, modularDirection: true });
       await context.close();
       continue;
     }
