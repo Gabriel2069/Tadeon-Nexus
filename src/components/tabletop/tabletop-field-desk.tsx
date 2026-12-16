@@ -3,6 +3,7 @@ import { alignBoardPoints, clampBoardPoint, defaultBoardPoint, BOARD_WIDTH, BOAR
 import { atlasToPng, createAtlas, ATLAS_WIDTH, ATLAS_HEIGHT, ATLAS_PALETTE } from "@/lib/tabletop/tabletop-atlas";
 import { BookOpen, ChevronDown, ChevronUp, Download, ExternalLink, Map as MapIcon, Plus, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { MasterSigil, TabletopSigil } from "@/components/section-symbols";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { knowledgeService } from "@/lib/knowledge/knowledge-service";
@@ -81,6 +82,8 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
 }) {
   const [open, setOpen] = useState(false);
   const [notes, setNotes] = useState<Note[]>([]);
+  const notesRef = useRef(notes);
+  notesRef.current = notes;
   const [message, setMessage] = useState("");
   const [archives, setArchives] = useState<BoardArchive[]>([]);
   const [archiveId, setArchiveId] = useState("");
@@ -133,6 +136,7 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
     const result = await knowledgeService.create({
       workspaceId: scope.workspaceId, campaignId: scope.campaignId, nodeType: "free_note",
       title: ("Prancheta · " + scope.sceneName).slice(0, 180),
+      slug: "prancheta-" + scope.sceneId + "-" + crypto.randomUUID(),
       summary: "Registro reservado de investigação da cena, com pistas, fios e posições.",
       contentMarkdown: "Registro da prancheta de investigação. Abra a cena correspondente na Mesa Nexus para consultar e restaurar os cartões.",
       status: "draft", visibility: "masters",
@@ -147,12 +151,14 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
   const restoreArchive = () => void archiveTask(async () => {
     if (!archiveScope || !archiveId || !archives.some((item) => item.id === archiveId)) return;
     const scope = archiveScope;
+    const before = notesRef.current;
     const node = await knowledgeService.get(archiveId);
     const props = record(node.properties);
     if (node.workspace_id !== scope.workspaceId || node.campaign_id !== scope.campaignId || node.visibility !== "masters" || node.status !== "draft" || props.tabletop_board_version !== 1 || props.tabletop_scene_id !== scope.sceneId)
       throw new Error("Registro incompatível com a cena ou sem a reserva exigida.");
     const restored = restoreFieldBoard(props.tabletop_board);
     if (currentScope.current !== archiveScopeKey) return;
+    if (notesRef.current !== before) throw new Error("O rascunho mudou durante a consulta. Confirme novamente para restaurar.");
     generation.current++;
     setNotes(restored);
     setSavedSnapshot(JSON.stringify({ type: "tadeon-field-notes", version: 1, notes: restored }));
@@ -283,14 +289,15 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
   return (
     <>
       <Button type="button" size="sm" variant="outline" className="gap-2" onClick={() => setOpen(true)}>
-        <BookOpen className="h-4 w-4" /> Prancheta
+        <MasterSigil className="h-4 w-4" aria-hidden="true" /> Prancheta
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-3xl">
-          <DialogHeader><DialogTitle>Prancheta do mestre</DialogTitle></DialogHeader>
-          <div className="flex flex-wrap gap-2 border-b border-border pb-3" role="group" aria-label="Instrumentos da prancheta">
+          <DialogHeader><div className="flex items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-primary/30 bg-primary/10 text-primary"><MasterSigil className="h-6 w-6" aria-hidden="true" /></span><div className="min-w-0"><p className="tadeon-eyebrow truncate">{archiveScope?.sceneName ?? "Mesa Nexus"}</p><DialogTitle className="font-cinzel text-xl">Prancheta do mestre</DialogTitle></div></div></DialogHeader>
+          <div className="grid grid-cols-3 gap-1 rounded-xl border border-primary/20 bg-background/50 p-1" role="group" aria-label="Instrumentos da prancheta">
             {(["atlas", "investigation", "direction"] as const).map((tab) => (
-              <Button key={tab} type="button" variant={active === tab ? "default" : "outline"} aria-pressed={active === tab} onClick={() => setActive(tab)}>
+              <Button key={tab} type="button" variant={active === tab ? "default" : "outline"} aria-pressed={active === tab} className="min-w-0 gap-1 px-1.5 text-xs sm:gap-2 sm:text-sm" onClick={() => setActive(tab)}>
+                {tab === "atlas" ? <TabletopSigil className="h-4 w-4 shrink-0" aria-hidden="true" /> : tab === "investigation" ? <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" /> : <MasterSigil className="h-4 w-4 shrink-0" aria-hidden="true" />}
                 {tab === "atlas" ? "Cartografia" : tab === "investigation" ? "Investigação" : "Direção"}
               </Button>
             ))}
@@ -383,7 +390,7 @@ export function TabletopFieldDesk({ canEdit, onLibrary, onSpace, onMaster, onMap
                     const a = note.position, b = target.position;
                     return [<path key={note.id + ":" + id} d={`M ${a.x + CARD_WIDTH / 2} ${a.y + CARD_HEIGHT / 2} Q ${(a.x + b.x) / 2 + CARD_WIDTH / 2} ${a.y - 20} ${b.x + CARD_WIDTH / 2} ${b.y + CARD_HEIGHT / 2}`} fill="none" stroke="currentColor" className="text-primary" strokeOpacity={0.65} strokeWidth={1.5} />];
                   }))}
-                  {graph.map((note) => <g key={note.id} transform={`translate(${note.position.x} ${note.position.y})`} role="button" tabIndex={0} aria-label={"Selecionar e mover " + note.title} className="cursor-grab touch-none outline-none"
+                  {graph.map((note) => <g key={note.id} transform={`translate(${note.position.x} ${note.position.y})`} role="button" tabIndex={0} aria-label={"Selecionar e mover " + note.title} className="cursor-grab touch-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
                     onPointerDown={(event) => { if (event.button !== 0) return; event.currentTarget.setPointerCapture(event.pointerId); drag.current = { id: note.id, origin: note.position, pointer: graphPointer(event) }; setRelationSource(note.id); }}
                     onPointerMove={(event) => { const start = drag.current; if (!start || start.id !== note.id) return; const p = graphPointer(event); edit(note.id, { position: clampBoardPoint({ x: start.origin.x + p.x - start.pointer.x, y: start.origin.y + p.y - start.pointer.y }) }); }}
                     onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}
