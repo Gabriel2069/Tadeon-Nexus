@@ -405,6 +405,9 @@ export function TabletopWorkspace({
   const [activeLevelId, setActiveLevelId] = useState<string | null>(null);
   const [assetUploading, setAssetUploading] = useState(false);
   const [fieldDeskSceneKey, setFieldDeskSceneKey] = useState<string | null>(null);
+  useEffect(() => {
+    setFieldDeskSceneKey(null);
+  }, [user?.id, campaignId, persistedScene?.id]);
   const uploadPendingRef = useRef(false);
   const uploadActorRef = useRef(user?.id);
   uploadActorRef.current = user?.id;
@@ -4757,7 +4760,10 @@ export function TabletopWorkspace({
         <TabletopFieldDesk
           key={JSON.stringify([user.id, campaignId, persistedScene.id])}
           open={fieldDeskSceneKey === JSON.stringify([user.id, campaignId, persistedScene.id])}
-          onOpenChange={(open) => setFieldDeskSceneKey(open ? JSON.stringify([user.id, campaignId, persistedScene.id]) : null)}
+          onOpenChange={(open) => {
+                  const key = JSON.stringify([user.id, campaignId, persistedScene.id]);
+                  setFieldDeskSceneKey((current) => open ? key : current === key ? null : current);
+                }}
           canEdit={editable && !saving && !conflict && !assetUploading}
           archiveScope={(() => {
             const campaign = campaigns.find((item) => item.id === campaignId);
