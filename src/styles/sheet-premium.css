@@ -2684,7 +2684,8 @@
  .tdv-creation-steps { grid-template-columns: repeat(4,minmax(0,1fr)); }
 }
 @container tdv-atlas (min-width: 820px) { .tdv-sheet-tabs .tdv-alinhavos { grid-template-columns: repeat(5,minmax(0,1fr)); } }
-@container tdv-atlas (min-width: 1080px) { .tdv-sheet-tabs .tdv-alinhavos { grid-template-columns: repeat(7,minmax(0,1fr)); } }
+@container tdv-atlas (min-width: 1000px) { .tdv-sheet-tabs .tdv-alinhavos { grid-template-columns: repeat(6,minmax(0,1fr)); } }
+@container tdv-atlas (min-width: 1120px) { .tdv-sheet-tabs .tdv-alinhavos { grid-template-columns: repeat(7,minmax(0,1fr)); } }
 @container tdv-atlas (max-width: 699px) {
  .tdv-resource { padding-top: .5rem; }
  .tdv-resource-operation { margin-top: .5rem; }
@@ -3104,7 +3105,13 @@
 
 /* Fólios Ação e Expressão: referências aprovadas em 17/12/2026.
    O escopo é a ficha integral; nenhuma geometria do shell ou da árvore é alterada. */
-.tdv-sheet-tabs #tdv-constituicao .tdv-radar-view .tadeon-attribute-radar { max-width:17rem; }
+.tdv-sheet-tabs #tdv-constituicao .tdv-radar-view .tadeon-attribute-radar { max-width:15rem; }
+.tdv-sheet-tabs #tdv-constituicao .tdv-radar-view { background:radial-gradient(ellipse at center,#a397bf0e,transparent 72%); }
+.tdv-sheet-tabs #tdv-constituicao .tdv-matrix { min-height:76px; position:relative; isolation:isolate; }
+.tdv-sheet-tabs #tdv-constituicao .tdv-matrix::before { content:""; position:absolute; inset:0; border-radius:inherit; z-index:-1; pointer-events:none; background:rgb(var(--capability-rgb) / 14%); mask:url('/icons/fio-mestre/oficio/feixe-em-tensao.svg') left center/7rem auto no-repeat; }
+.tdv-sheet-tabs #tdv-constituicao .tdv-matrix .tdv-competency__scale { margin-top:.15rem; }
+.tdv-sheet-tabs #tdv-constituicao .tdv-alinhavos-heading h3 { display:flex; align-items:center; gap:.5rem; }
+.tdv-sheet-tabs #tdv-constituicao .tdv-alinhavos-heading h3::before { content:""; width:1.25rem; height:1.25rem; flex:none; background:currentColor; mask:url('/icons/fio-mestre/malha.svg') center/contain no-repeat; }
 .tdv-sheet-tabs #tdv-constituicao .tdv-matrix h3 { font-size:clamp(1rem,2cqi,1.45rem); }
 .tdv-sheet-tabs #tdv-constituicao .tdv-matrix .tdv-competency__die { color:rgb(var(--capability-rgb)); }
 .tdv-sheet-tabs #tdv-constituicao .tdv-alinhavos .tdv-competency { background:linear-gradient(145deg,#241f26,#13171c); border-color:#c4a77930; }
@@ -3118,15 +3125,86 @@
   .tdv-sheet-tabs #tdv-constituicao .tdv-alinhavos .tdv-competency { padding:.35rem .4rem; gap:.1rem .25rem; }
   .tdv-sheet-tabs #tdv-constituicao .tdv-alinhavos .tdv-competency h3 { font-size:.93rem; }
 }
-.tdv-sheet-tabs #tdv-protecao .tdv-defense > div { border:1px solid rgb(var(--defense-rgb) / 31%); border-radius:.65rem .25rem; }
+.tdv-sheet-tabs #tdv-protecao .tdv-defense > div { border:1px solid rgb(var(--defense-rgb) / 31%); border-radius:.65rem .25rem; background:linear-gradient(145deg,rgb(var(--defense-rgb) / 10%),#13171c); }
+.tdv-sheet-tabs #tdv-protecao .tdv-protection-instrument:not([data-broken=true]) .tdv-guard-sigil { color:#d9bd8b; }
+.tdv-sheet-tabs #tdv-protecao .tdv-guard-sigil strong { color:#eee3cf; }
+.tdv-sheet-tabs #tdv-protecao .tdv-guard-sigil > svg { fill:rgb(217 189 139 / 5%); }
+@container tdv-atlas (min-width:900px) {
+  .tdv-sheet-tabs #tdv-protecao .tdv-protection-instrument { grid-template-columns:6rem minmax(0,.68fr) minmax(0,1.65fr); }
+  .tdv-sheet-tabs #tdv-protecao .tdv-defense { grid-template-columns:repeat(auto-fit,minmax(8rem,1fr)); }
+  .tdv-sheet-tabs #tdv-protecao .tdv-defense > div { padding:.55rem .4rem; }
+}
 .tdv-compose output { display:block; min-width:0; padding:.45rem .7rem; border-inline-start:1px solid rgb(var(--section-rgb) / 27%); color:#e6d8f2; }
 .tdv-compose output b { font:600 1.6rem/1 var(--font-cinzel); }
 .tdv-compose output small { display:block; color:var(--muted-foreground); font:.85rem/1.3 var(--font-inter); }
-.tdv-record-heading .tdv-record-kind { display:inline-flex; gap:.5rem; align-items:center; }
-.tdv-record-kind .tdv-official-sign { flex:none; width:1.65rem; height:1.65rem; color:rgb(var(--record-rgb)); }
+.tdv-repertoire-card { --record-sign:url('/icons/fio-mestre/fio.svg'); }
+.tdv-repertoire-card--lavor { --record-sign:url('/icons/fio-mestre/sutura.svg'); }
+.tdv-repertoire-card--trama { --record-sign:url('/icons/fio-mestre/malha.svg'); }
+.tdv-repertoire-card--fragmento { --record-sign:url('/icons/fio-mestre/dobra.svg'); }
+.tdv-repertoire-card--selo { --record-sign:url('/icons/fio-mestre/ancora.svg'); }
+.tdv-repertoire-card--reputação { --record-sign:url('/icons/fio-mestre/reverbero.svg'); }
+.tdv-repertoire-card--preparo { --record-sign:url('/icons/fio-mestre/fio.svg'); }
+.tdv-repertoire-card--costura { --record-sign:url('/icons/fio-mestre/sutura.svg'); }
+.tdv-repertoire-card--resto { --record-sign:url('/icons/fio-mestre/folga.svg'); }
+.tdv-repertoire-card .tdv-record-heading > span { display:inline-flex; gap:.5rem; align-items:center; }
+.tdv-repertoire-card .tdv-record-heading > span::before { content:""; flex:none; display:block; width:1.65rem; height:1.65rem; background:currentColor; mask:var(--record-sign) center/contain no-repeat; }
 .tdv-repertoire-card > .tdv-inscription strong { color:#eee4d7; }
-.tdv-repertoire-card .tdv-record-facts { grid-template-columns:minmax(0,1fr); }
+.tdv-repertoire-card .tdv-record-facts { grid-template-columns:minmax(0,1fr); gap:.25rem; }
 .tdv-repertoire-card .tdv-record-facts > .tdv-inscription { padding-block:.3rem; }
+.tdv-repertoire-card .tdv-record-chapter h4 { font-size:1rem; color:rgb(var(--record-rgb)); margin:.45rem 0 .2rem; }
+.tdv-repertoire-card > .tdv-inscription { padding-block:.35rem; }
+.tdv-repertoire-card > .tdv-inscription strong { font-size:clamp(1.2rem,2.4cqi,1.65rem); }
+.tdv-repertoire-card .tdv-record-actions { padding-top:.5rem; border-top:1px solid rgb(var(--record-rgb) / 20%); gap:.35rem; }
+.tdv-repertoire-card .tdv-record-actions button { white-space:normal; min-height:44px; max-width:100%; overflow-wrap:anywhere; }
+.tdv-repertoire-card .tdv-record-heading > button { margin-inline-start:auto; max-width:100%; }
+.tdv-repertoire-card .tdv-inscription__label { color:rgb(var(--record-rgb)); }
+.tdv-repertoire-card .tdv-record-facts .tdv-inscription strong { color:#e3dbd0; line-height:1.35; }
+.tdv-repertoire-card .tdv-record-facts .tdv-inscription:not([data-writing=true]) { border-bottom:1px solid rgb(var(--record-rgb) / 10%); }
+@container tdv-atlas (min-width:920px) {
+  .tdv-repertoire-card .tdv-record-facts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .tdv-repertoire-card .tdv-record-facts > .tdv-inscription:has(textarea),.tdv-repertoire-card .tdv-record-facts > .tdv-inscription:last-child:nth-child(odd) { grid-column:1/-1; }
+}
+.tdv-sheet-tabs #tdv-permanencias { --section-rgb:191 177 150; }
+.tdv-sheet-tabs #tdv-permanencias .tdv-card-symbol svg,.tdv-sheet-tabs #tdv-permanencias > svg.tdv-card-watermark { display:none; }
+.tdv-sheet-tabs #tdv-permanencias .tdv-card-symbol::before { content:""; display:block; width:100%; height:100%; background:currentColor; mask:url('/icons/fio-mestre/reverbero.svg') center/contain no-repeat; }
+.tdv-sheet-tabs .tdv-phenomenon-switch { isolation:isolate; border:1px solid rgb(var(--section-rgb) / 23%); border-radius:.65rem .25rem; padding:.2rem; background:#0e1118a0; }
+.tdv-sheet-tabs .tdv-phenomenon-switch button { flex:1 1 auto; min-width:0; white-space:normal; }
+.tdv-sheet-tabs .tdv-phenomenon-switch button::before { content:""; display:block; flex:none; width:1.15rem; height:1.15rem; background:currentColor; mask:url('/icons/fio-mestre/malha.svg') center/contain no-repeat; }
+.tdv-sheet-tabs .tdv-phenomenon-switch button:nth-of-type(2)::before { mask-image:url('/icons/fio-mestre/dobra.svg'); }
+.tdv-sheet-tabs .tdv-phenomenon-switch button:nth-of-type(3)::before { mask-image:url('/icons/fio-mestre/ancora.svg'); }
+.tdv-sheet-tabs .tdv-phenomenon-switch .tadeon-selection-plate { border-radius:.55rem .2rem; background:linear-gradient(145deg,rgb(var(--section-rgb) / 26%),rgb(var(--section-rgb) / 8%)); box-shadow:inset 0 1px rgb(var(--section-rgb) / 30%); }
+.tdv-sheet-tabs .tdv-compose > div button::before { content:""; display:block; width:1.45rem; height:1.45rem; margin:0 auto .15rem; background:currentColor; mask:url('/icons/fio-mestre/fio.svg') center/contain no-repeat; }
+.tdv-sheet-tabs .tdv-compose > div button:nth-of-type(2)::before { mask-image:url('/icons/fio-mestre/malha.svg'); }
+.tdv-sheet-tabs .tdv-compose > div button:nth-of-type(3)::before { mask-image:url('/icons/fio-mestre/ruptura.svg'); }
+.tdv-sheet-tabs .tdv-compose output i { transform:none; border:0; border-radius:0; background:rgb(var(--section-rgb) / 26%); mask:url('/icons/fio-mestre/malha.svg') center/contain no-repeat; }
+.tdv-sheet-tabs .tdv-compose output i[data-used=true] { background:rgb(var(--section-rgb)); }
+.tdv-sheet-tabs .tdv-active-expressions { border:1px solid #b6a3d145; border-radius:.85rem .3rem; background:radial-gradient(ellipse at 0 0,#b6a3d117,transparent 75%),#14151c; }
+.tdv-sheet-tabs .tdv-active-expressions > h3 { color:#d4c0e9; }
+.tdv-sheet-tabs .tdv-equipment-entry { padding:.6rem .65rem; border:1px solid rgb(var(--section-rgb) / 25%); border-radius:.65rem .25rem; background:linear-gradient(145deg,rgb(var(--section-rgb) / 7%),transparent 85%); }
+.tdv-sheet-tabs .tdv-cargo-reading { border-bottom:1px solid rgb(var(--section-rgb) / 20%); }
+.tdv-sheet-tabs .tdv-scene-actions { display:grid; grid-template-columns:minmax(0,1fr); margin-top:0; }
+.tdv-sheet-tabs .tdv-scene-actions > button { justify-content:flex-start; width:100%; min-height:44px; border:1px solid rgb(var(--folio-rgb) / 25%); border-radius:.7rem .25rem; background:linear-gradient(110deg,rgb(var(--folio-rgb) / 10%),#14171b); color:rgb(var(--folio-rgb)); font:600 1.15rem var(--font-cinzel); }
+.tadeon-tdv2-sheet[data-presentation="edit"]:is([data-folio="constituicao"],[data-folio="expressao"]) .tdv-sheet-tabs .tadeon-sheet-section--folio { --sheet-section-border:rgb(var(--section-rgb) / 30%); --sheet-section-surface:radial-gradient(ellipse at 98% 0,rgb(var(--section-rgb) / 12%),transparent 54%),linear-gradient(145deg,#211f24,#13171b 67%,#101318); padding:clamp(.55rem,1cqi,.85rem); }
+.tadeon-tdv2-sheet[data-presentation="edit"]:is([data-folio="constituicao"],[data-folio="expressao"]) .tdv-sheet-tabs .tadeon-sheet-section__heading { min-height:44px; margin-bottom:.55rem; padding:.1rem .25rem .35rem; }
+.tadeon-tdv2-sheet[data-presentation="edit"]:is([data-folio="constituicao"],[data-folio="expressao"]) .tdv-sheet-tabs .tadeon-sheet-section__title-group h2 { font-size:clamp(1.3rem,2.3cqi,1.65rem); }
+.tadeon-tdv2-sheet[data-presentation="edit"]:is([data-folio="constituicao"],[data-folio="expressao"]) .tdv-sheet-tabs .tdv-folio-engraving { width:clamp(3.5rem,10cqi,7rem); height:2.5rem; }
+.tadeon-tdv2-sheet[data-presentation="edit"]:is([data-folio="constituicao"],[data-folio="expressao"]) .tdv-sheet-tabs [data-collapsed=true] .tadeon-sheet-section__heading { margin-bottom:0; padding-bottom:0; }
+@container tdv-atlas (min-width:950px) {
+  .tadeon-tdv2-sheet[data-presentation="edit"]:is([data-folio="constituicao"],[data-folio="expressao"]) .tdv-resource-operation { grid-template-columns:44px minmax(0,1fr) 44px; margin-top:.1rem; }
+  .tadeon-tdv2-sheet[data-presentation="edit"]:is([data-folio="constituicao"],[data-folio="expressao"]) .tdv-resource-operation .tdv-resource-step { grid-row:1; min-width:44px; }
+  .tadeon-tdv2-sheet[data-presentation="edit"]:is([data-folio="constituicao"],[data-folio="expressao"]) .tdv-resource-operation .tdv-resource-value { grid-column:2; grid-row:1; padding:0; }
+  .tadeon-tdv2-sheet[data-presentation="edit"]:is([data-folio="constituicao"],[data-folio="expressao"]) .tdv-resource-dial { max-width:5rem; }
+  .tadeon-tdv2-sheet[data-presentation="edit"]:is([data-folio="constituicao"],[data-folio="expressao"]) .tdv-domain-instrument { gap:0; }
+  .tadeon-tdv2-sheet[data-presentation="edit"]:is([data-folio="constituicao"],[data-folio="expressao"]) .tdv-domain-tension { margin-top:.15rem; }
+}
+@container tdv-atlas (max-width:380px) {
+  .tdv-sheet-tabs #tdv-constituicao .tdv-matrices { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.35rem; }
+  .tdv-sheet-tabs #tdv-constituicao .tdv-matrix { padding:.4rem; min-height:0; }
+  .tdv-sheet-tabs #tdv-constituicao .tdv-alinhavos { gap:.35rem; }
+  .tdv-sheet-tabs .tdv-compose > div { gap:.1rem; }
+  .tdv-sheet-tabs .tdv-compose output { border-inline-start:0; border-top:1px solid rgb(var(--section-rgb) / 27%); }
+  .tdv-sheet-tabs .tdv-phenomenon-switch button { padding-inline:.3rem; font-size:.85rem; }
+}
 .tdv-sheet-tabs :is(.tdv-record-collections,.tdv-belongings-grid) .tdv-empty-reading { display:grid; justify-items:center; gap:.45rem; text-align:center; padding:.65rem .25rem; }
 .tdv-sheet-tabs :is(.tdv-record-collections,.tdv-belongings-grid) .tdv-empty-reading::before { content:""; display:block; width:1.8rem; height:1.8rem; background:rgb(var(--section-rgb) / 78%); mask:url('/icons/fio-mestre/malha.svg') center/contain no-repeat; }
 .tdv-sheet-tabs #tdv-lavores .tdv-empty-reading::before { mask-image:url('/icons/fio-mestre/sutura.svg'); }
@@ -3136,6 +3214,8 @@
 @media(hover:hover) and (pointer:fine) {
   .tdv-action-index button:hover,.tdv-compose button:not([aria-pressed=true]):hover { background:rgb(var(--folio-rgb) / 10%); }
   .tdv-repertoire-card:hover { border-color:rgb(var(--record-rgb) / 59%); box-shadow:inset 0 1px #ffffff0e,0 6px 20px -15px #000; }
+  .tdv-sheet-tabs .tdv-expression-quick:not(:disabled):hover { border-color:rgb(var(--record-rgb) / 80%); background:rgb(var(--record-rgb) / 20%); }
+  .tdv-sheet-tabs .tdv-scene-actions > button:hover { border-color:rgb(var(--folio-rgb) / 65%); }
 }
 @media(prefers-reduced-motion:reduce) {
   .tdv-repertoire-card,.tdv-compose button { transition:none; }
