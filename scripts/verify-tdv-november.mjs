@@ -107,7 +107,10 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
   assert(await page.locator("#tdv-arvores:visible").count() === 0, "Árvore fora de Expressão");
   await page.getByRole("tab",{name:"Transformação",exact:true}).click();
   await page.getByRole("button",{name:"Consultar Marco 12",exact:true}).click();
-  assert(await page.getByRole("button",{name:"Rastro da Falha",exact:true}).count() === 0, "A projeção não abre níveis futuros");
+  await page.getByRole("button",{name:"Rastro da Falha",exact:true}).click();
+  assert(await page.getByRole("button",{name:"Comprar · 3 PU",exact:true}).isDisabled(), "A projeção permite consultar, mas não comprar níveis futuros");
+  assert(await page.locator(".tdv-acquisition").innerText().then(text => text.includes("Disponível no Marco 4")), "O bloqueio do Marco real permanece explícito");
+  assert(await page.locator(".tdv-tree-column").count() === 3, "Três profundidades visíveis na árvore original");
   await page.getByRole("button",{name:"Linha de Cedência",exact:true}).click();
   await page.getByRole("button",{name:"Comprar · 2 PU",exact:true}).click();
   await saved(() => getRow().tdv2_data.investments.some(i => i.target === "Linha de Cedência") && getRow().tdv2_data.records.some(r => r.id === "atlas:01.01"));
@@ -122,7 +125,9 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
     await page.getByRole("button",{name:"Rastro da Falha",exact:true}).click();
     await page.getByRole("button",{name:"Comprar · 3 PU",exact:true}).click();
     await saved(() => getRow().tdv2_data.investments.some(i => i.target === "Rastro da Falha"));
-    assert(await page.getByRole("button",{name:"Queda Mestra",exact:true}).count() === 0, "Culminância ainda recolhida no Marco 4");
+    await page.getByRole("button",{name:"Queda Mestra",exact:true}).click();
+    assert(await page.getByRole("button",{name:"Comprar · 4 PU",exact:true}).isDisabled(), "Culminância consultável, mas bloqueada no Marco 4");
+    assert(await page.locator(".tdv-acquisition").innerText().then(text => text.includes("Disponível no Marco 12")), "Culminância exige Marco 12");
   }
   await page.getByRole("button",{name:"Compasso",exact:true}).click();
   await page.getByRole("button",{name:"Primeiro Sinal",exact:true}).click();

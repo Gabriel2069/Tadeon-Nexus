@@ -32,9 +32,10 @@ export function TdvLavorTree({ character, canEdit, onBuy, onOpen }: {
   const [choice, select] = useState(nodes[0]);
   const [isolate, setIsolate] = useState(false);
   const marco = character.milestones.length;
-  const branch = nodes.filter(node => node.tree === choice.tree && node.marco <= marco);
-  const selected = branch.includes(choice) ? choice : branch[0];
-  const depths = profundidades.filter(depth => depth.marco <= marco).map(depth => depth.name);
+  // A árvore inteira é consultável; somente a aquisição depende do Marco real.
+  const branch = nodes.filter(node => node.tree === choice.tree);
+  const selected = choice;
+  const depths = profundidades.map(depth => depth.name);
   const owned = new Set(character.investments.filter(entry => entry.kind === "Lavor").map(entry => entry.target));
   const stats = constitution(character);
   const blocked = accessLavor(selected, marco, stats.matrices, owned) ||
@@ -66,7 +67,7 @@ export function TdvLavorTree({ character, canEdit, onBuy, onOpen }: {
     trace(selected, true, new Set());
     trace(selected, false, new Set());
   }
-  const style = { "--tree-ink": pigment[selected.territory], "--open-depths": depths.length } as CSSProperties;
+  const style = { "--tree-ink": pigment[selected.territory] } as CSSProperties;
   return (
     <Section variant="folio" id="tdv-arvores" title="Árvores de Lavores">
       <div className="tdv-tree-atlas" style={style}>
@@ -109,7 +110,7 @@ export function TdvLavorTree({ character, canEdit, onBuy, onOpen }: {
               </div>
             ))}
           </div>
-          <div className="tdv-tree-loom" data-foundation={depths.length === 1}>
+          <div className="tdv-tree-loom">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               {threads.map(({ from, to }) => {
                 const bend = from.x === to.x ? from.x + 16 : (from.x + to.x) / 2;
@@ -133,11 +134,12 @@ export function TdvLavorTree({ character, canEdit, onBuy, onOpen }: {
                     aria-label={node.name}
                     aria-pressed={selected === node}
                     data-owned={owned.has(node.name)}
+                    data-locked={marco < node.marco}
                     data-connected={active(node)}
                     data-muted={isolate && !connected.has(node)}
                     onClick={() => select(node)}
                   >
-                    <span>{node.name}</span><small aria-hidden="true">{node.layer}</small>
+                    {node.name}
                   </button>
                 ))}
               </div>

@@ -28994,7 +28994,7 @@
       ]
     },
     "src/components/sheet/tdv-lavor-tree.tsx": {
-      "sha256": "2d9b130a3c150754fb25fde30e400686d3e556f407eae9bffe7a0440e4458c63",
+      "sha256": "8a49b35b5660afe898d1814ec095df5aa5ed041ee2cf46b7ba6c3edff7d7e7b1",
       "imports": [
         {
           "specifier": "react",
@@ -29038,177 +29038,169 @@
       "renders": [
         {
           "component": "Section",
-          "line": 71
-        },
-        {
-          "component": "div",
           "line": 72
         },
         {
-          "component": "nav",
+          "component": "div",
           "line": 73
         },
         {
-          "component": "div",
-          "line": 75
+          "component": "nav",
+          "line": 74
         },
         {
-          "component": "h3",
+          "component": "div",
           "line": 76
         },
         {
+          "component": "h3",
+          "line": 77
+        },
+        {
           "component": "button",
-          "line": 80
+          "line": 81
         },
         {
           "component": "section",
-          "line": 92
-        },
-        {
-          "component": "header",
           "line": 93
         },
         {
-          "component": "span",
+          "component": "header",
           "line": 94
         },
         {
-          "component": "h3",
-          "line": 99
+          "component": "span",
+          "line": 95
         },
         {
-          "component": "button",
+          "component": "h3",
           "line": 100
         },
         {
+          "component": "button",
+          "line": 101
+        },
+        {
           "component": "small",
-          "line": 102
+          "line": 103
         },
         {
           "component": "div",
-          "line": 104
+          "line": 105
         },
         {
           "component": "div",
-          "line": 106
-        },
-        {
-          "component": "strong",
           "line": 107
         },
         {
-          "component": "small",
+          "component": "strong",
           "line": 108
         },
         {
-          "component": "div",
-          "line": 112
+          "component": "small",
+          "line": 109
         },
         {
-          "component": "svg",
+          "component": "div",
           "line": 113
         },
         {
+          "component": "svg",
+          "line": 114
+        },
+        {
           "component": "path",
-          "line": 117
+          "line": 118
         },
         {
           "component": "div",
-          "line": 128
+          "line": 129
         },
         {
           "component": "button",
-          "line": 130
-        },
-        {
-          "component": "span",
-          "line": 140
-        },
-        {
-          "component": "small",
-          "line": 140
+          "line": 131
         },
         {
           "component": "article",
-          "line": 147
-        },
-        {
-          "component": "header",
-          "line": 148
-        },
-        {
-          "component": "small",
           "line": 149
         },
         {
+          "component": "header",
+          "line": 150
+        },
+        {
+          "component": "small",
+          "line": 151
+        },
+        {
           "component": "h3",
-          "line": 152
+          "line": 154
         },
         {
           "component": "p",
-          "line": 153
-        },
-        {
-          "component": "div",
           "line": 155
         },
         {
+          "component": "div",
+          "line": 157
+        },
+        {
           "component": "span",
-          "line": 156
+          "line": 158
         },
         {
           "component": "strong",
-          "line": 156
-        },
-        {
-          "component": "button",
           "line": 158
         },
         {
           "component": "button",
-          "line": 159
-        },
-        {
-          "component": "small",
-          "line": 162
-        },
-        {
-          "component": "p",
-          "line": 164
-        },
-        {
-          "component": "dl",
-          "line": 165
-        },
-        {
-          "component": "div",
-          "line": 167
-        },
-        {
-          "component": "dt",
-          "line": 168
-        },
-        {
-          "component": "dd",
-          "line": 169
-        },
-        {
-          "component": "div",
-          "line": 181
-        },
-        {
-          "component": "strong",
-          "line": 182
+          "line": 160
         },
         {
           "component": "button",
+          "line": 161
+        },
+        {
+          "component": "small",
+          "line": 164
+        },
+        {
+          "component": "p",
+          "line": 166
+        },
+        {
+          "component": "dl",
+          "line": 167
+        },
+        {
+          "component": "div",
+          "line": 169
+        },
+        {
+          "component": "dt",
+          "line": 170
+        },
+        {
+          "component": "dd",
+          "line": 171
+        },
+        {
+          "component": "div",
+          "line": 183
+        },
+        {
+          "component": "strong",
           "line": 184
+        },
+        {
+          "component": "button",
+          "line": 186
         }
       ],
       "actions": [
         {
           "component": "button",
-          "line": 84,
+          "line": 85,
           "event": "onClick",
           "expression": "{() => select(tree)}",
           "label": null,
@@ -29216,7 +29208,7 @@
         },
         {
           "component": "button",
-          "line": 101,
+          "line": 102,
           "event": "onClick",
           "expression": "{() => setIsolate(value => !value)}",
           "label": null,
@@ -29224,7 +29216,7 @@
         },
         {
           "component": "button",
-          "line": 138,
+          "line": 140,
           "event": "onClick",
           "expression": "{() => select(node)}",
           "label": "{node.name}",
@@ -29232,7 +29224,7 @@
         },
         {
           "component": "button",
-          "line": 158,
+          "line": 160,
           "event": "onClick",
           "expression": "{() => onOpen(selected)}",
           "label": null,
@@ -29240,7 +29232,7 @@
         },
         {
           "component": "button",
-          "line": 159,
+          "line": 161,
           "event": "onClick",
           "expression": "{() => onBuy(selected)}",
           "label": null,
@@ -29248,7 +29240,7 @@
         },
         {
           "component": "button",
-          "line": 187,
+          "line": 189,
           "event": "onClick",
           "expression": "{() => select(node)}",
           "label": "{`Seguir para ${node.name}`}",
@@ -29260,7 +29252,7 @@
       "guards": [
         {
           "expression": "button disabled={!canEdit || Boolean(blocked)}",
-          "line": 159
+          "line": 161
         }
       ]
     },
