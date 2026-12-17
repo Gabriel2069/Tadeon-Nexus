@@ -3835,8 +3835,22 @@
 @media(prefers-reduced-motion:reduce) { .tdv-atrito-thread i { transition:none; } }
 
 /* Último crivo de contraste e interação: os portais de Ação conservam seu próprio pigmento. */
-.tdv-operation-dialog.tdv-consequence-dialog { --dialog-ink:200 122 151 !important; --folio-rgb:200 122 151 !important; }
-.tdv-operation-dialog.tdv-recovery-dialog { --dialog-ink:149 189 164 !important; --folio-rgb:149 189 164 !important; }
+.tdv-operation-dialog:is(.tdv-consequence-dialog,.tdv-recovery-dialog) {
+  --material-edge:rgb(var(--popup-ink) / 38%);
+  --material-crest:rgb(var(--popup-ink) / 24%);
+  border-color:rgb(var(--popup-ink) / 48%);
+  border-top-color:rgb(var(--popup-ink) / 76%);
+  background:radial-gradient(ellipse at 100% 0,rgb(var(--popup-ink) / 16%),transparent 58%),linear-gradient(145deg,#251f27,#14171d 68%,#101419);
+}
+.tdv-operation-dialog:is(.tdv-consequence-dialog,.tdv-recovery-dialog) [data-slot="dialog-header"] {
+  border-bottom-color:rgb(var(--popup-ink) / 30%);
+  background:linear-gradient(105deg,rgb(var(--popup-ink) / 11%),transparent 90%);
+}
+.tdv-operation-dialog:is(.tdv-consequence-dialog,.tdv-recovery-dialog) :is([data-slot="dialog-title"],.tdv-operation-sign) { color:rgb(var(--popup-ink)); }
+.tdv-operation-dialog:is(.tdv-consequence-dialog,.tdv-recovery-dialog) [data-slot="dialog-close"] {
+  color:rgb(var(--popup-ink)); border-color:rgb(var(--popup-ink) / 32%); background:rgb(var(--popup-ink) / 6%);
+}
+.tdv-operation-dialog:is(.tdv-consequence-dialog,.tdv-recovery-dialog) .tdv-operation-body .tdv-check input { accent-color:rgb(var(--popup-ink)); }
 .tdv-atrito-thread input:disabled { cursor:default; }
 .tdv-atrito-thread:focus-within { border-radius:.55rem .2rem; }
 .tadeon-tdv2-sheet .tdv-sheet-tabs [data-sheet-content] .tdv-marco-command .tdv-grant-marco {
