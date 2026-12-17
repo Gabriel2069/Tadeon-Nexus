@@ -14,6 +14,7 @@ import { TdvGamePanel } from "./tdv2-game-panel";
 import { TdvProtection } from "./tdv2-protection";
 import { TdvRecordCollection } from "./tdv2-retained-tools";
 import { TdvAnchorSeal } from "./tdv2-visual-instruments";
+import { FioIcon } from "./fio-icon";
 
 import { TdvCreationLoom, TdvFamiliarities } from "./tdv2-creation-loom";
 import { TdvPlayPresence } from "./tdv2-play-presence";
@@ -163,6 +164,7 @@ export function Tdv2Sheet({
     [cost, setCost] = useState(4),
     [transcendent, setTranscendent] = useState(false);
   const [markEditing, setMarkEditing] = useState(false);
+  const [milestoneCelebration, setMilestoneCelebration] = useState<{ number: number; gained: number } | null>(null);
   const [developmentOpen, setDevelopmentOpen] = useState(false),
     [expressionUse, setExpressionUse] = useState<string | null>(null),
     [skillSearch, setSkillSearch] = useState(""),
@@ -304,8 +306,9 @@ export function Tdv2Sheet({
       <TabsContent value="pessoa" data-sheet-content>
         <FolioIndex label="Feição" destinations={[
           ["tdv-feicao", consolidated ? "Identidade" : "Pessoa"],
+          ["tdv-ancora", "Âncora"], ["tdv-marca", "Marca"],
           ...(consolidated ? [["tdv-atrito", "Atrito"]] as const : []),
-          ["tdv-marca", "Marca"], ["tdv-ancora", "Âncora"], ["tdv-vinculos", "Vínculos"], ["tdv-historia", "História"],
+          ["tdv-vinculos", "Vínculos"], ["tdv-historia", "História"],
         ]} />
         <div className="tdv-persona-layout" data-caderno={consolidated || undefined}>
           <div className="tdv-persona-column tdv-persona-column--identity">
@@ -351,76 +354,6 @@ export function Tdv2Sheet({
               )}
               <TdvConvictionUse character={c} onChange={onChange} canEdit={!disabled} />
             </Section>
-              {consolidated && <Section variant="folio" id="tdv-atrito" title="Atrito">
-
-                <div className="tdv-friction-instrument">
-                  <div className="tdv-atrito"><button type="button" aria-label="Gastar um ponto de Atrito" disabled={disabled || !c.face.friction} onClick={()=>face("friction",(c.face.friction ?? 0)-1)}>−</button>
-                    <div className="tdv-atrito-thread"><div aria-hidden="true">{[0,1,2,3].map(n=><i key={n} data-filled={n <= (c.face.friction ?? 0)}>{n}</i>)}</div><input aria-label="Pontos de Atrito" type="range" min={0} max={3} step={1} value={c.face.friction ?? 0} disabled={disabled} onChange={event=>face("friction",Number(event.target.value))}/></div>
-                    <button type="button" aria-label="Ganhar um ponto de Atrito" disabled={disabled || c.face.friction===3} onClick={()=>face("friction",(c.face.friction ?? 0)+1)}>+</button></div>
-                  <div><h4>Incidências do Limite</h4>
-                    <ul className="tdv-incidence-slots" aria-label="Quatro Incidências do Limite">
-                      {Array.from({length:4}, (_, i) => <li key={i} data-chosen={Boolean(c.face.incidences?.[i])}>
-                        {c.face.incidences?.[i] ?? <span aria-label="Incidência disponível">◇</span>}
-                      </li>)}
-                    </ul>
-                    <TdvAction title="Escolher Incidências" disabled={disabled}>
-                      <div className="tdv-grid">{ALINHAVOS.map(name => {
-                        const chosen = c.face.incidences ?? [];
-                        return <TdvCheck key={name} label={name} value={chosen.includes(name)}
-                          disabled={disabled || (!chosen.includes(name) && chosen.length >= 4)}
-                          onChange={checked => face("incidences", checked ? [...chosen,name] : chosen.filter(x=>x!==name))}/>;
-                      })}</div>
-                    </TdvAction>
-                  </div>
-                </div>
-                <small>Registre até 1 ponto por cena por falha com risco real em uma Incidência. Antes de um Enlace, cada ponto gasto acrescenta +1.</small>
-              </Section>}
-            <Section variant="folio" id="tdv-marca" title="Marca">
-                {consolidated || markEditing || Object.values(c.face.mark).some((value) => value?.trim()) ? (
-                  <div className="tdv-mark-triptych">
-                    {(
-                      [
-                        ["trigger", "Gatilho"],
-                        ["manifestation", "Manifestação"],
-                        ...(consolidated ? ([["avesso", "Avesso"]] as const) : ([["residue", "Resíduo"]] as const)),
-                        ...(c.foundation && !consolidated
-                          ? ([
-                              ["effect", "Efeito"],
-                              ["counterpart", "Contrapartida"],
-                              ["ending", "Encerramento"],
-                            ] as const)
-                          : []),
-                      ] as const
-                    ).map(([key, label]) => (
-                      <TdvInscription
-                        key={key}
-                        label={label}
-                        value={c.face.mark[key] ?? ""}
-                        disabled={disabled}
-                        onChange={(value) =>
-                          upd("face", { ...c.face, mark: { ...c.face.mark, [key]: value } })
-                        }
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <p>Não manifestada</p>
-                )}
-                {consolidated && <p className="tdv-note">Ativação uma vez por cena. Custo em PI por rodada de manifestação: d4, d6, d8, d10, d12 e d20.</p>}
-                {consolidated && (["residue","effect","counterpart","ending"] as const).some(k=>c.face.mark[k]) &&
-                  <details><summary>Anotações anteriores da Marca</summary>{(["residue","effect","counterpart","ending"] as const).map((k,i)=>c.face.mark[k] && <p key={k}><strong>{["Resíduo","Efeito","Contrapartida","Encerramento"][i]}</strong> · {c.face.mark[k]}</p>)}</details>}
-                {!consolidated && canEdit && !Object.values(c.face.mark).some((value) => value?.trim()) && (
-                  <Button
-                    variant="ghost"
-                    disabled={disabled}
-                    onClick={() => setMarkEditing((value) => !value)}
-                  >
-                    {markEditing ? "Fechar edição" : "Definir Marca"}
-                  </Button>
-                )}
-            </Section>
-          </div>
-          <div className="tdv-persona-column tdv-persona-column--relations">
           <Section variant="folio" id="tdv-ancora" title="Âncora">
             {consolidated ? <>
               <div className="tdv-anchor-reading">
@@ -526,6 +459,80 @@ export function Tdv2Sheet({
               </TdvAction>
             </div></>}
           </Section>
+            <Section variant="folio" id="tdv-marca" title="Marca">
+                {consolidated || markEditing || Object.values(c.face.mark).some((value) => value?.trim()) ? (
+                  <div className="tdv-mark-triptych">
+                    {(
+                      [
+                        ["trigger", "Gatilho"],
+                        ["manifestation", "Manifestação"],
+                        ...(consolidated ? ([["avesso", "Avesso"]] as const) : ([["residue", "Resíduo"]] as const)),
+                        ...(c.foundation && !consolidated
+                          ? ([
+                              ["effect", "Efeito"],
+                              ["counterpart", "Contrapartida"],
+                              ["ending", "Encerramento"],
+                            ] as const)
+                          : []),
+                      ] as const
+                    ).map(([key, label]) => (
+                      <TdvInscription
+                        key={key}
+                        label={label}
+                        value={c.face.mark[key] ?? ""}
+                        disabled={disabled}
+                        onChange={(value) =>
+                          upd("face", { ...c.face, mark: { ...c.face.mark, [key]: value } })
+                        }
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <p>Não manifestada</p>
+                )}
+                {consolidated && <p className="tdv-note">Ativação uma vez por cena. Custo em PI por rodada de manifestação: d4, d6, d8, d10, d12 e d20.</p>}
+                {consolidated && (["residue","effect","counterpart","ending"] as const).some(k=>c.face.mark[k]) &&
+                  <details><summary>Anotações anteriores da Marca</summary>{(["residue","effect","counterpart","ending"] as const).map((k,i)=>c.face.mark[k] && <p key={k}><strong>{["Resíduo","Efeito","Contrapartida","Encerramento"][i]}</strong> · {c.face.mark[k]}</p>)}</details>}
+                {!consolidated && canEdit && !Object.values(c.face.mark).some((value) => value?.trim()) && (
+                  <Button
+                    variant="ghost"
+                    disabled={disabled}
+                    onClick={() => setMarkEditing((value) => !value)}
+                  >
+                    {markEditing ? "Fechar edição" : "Definir Marca"}
+                  </Button>
+                )}
+            </Section>
+          </div>
+          <div className="tdv-persona-column tdv-persona-column--relations">
+              {consolidated && <Section variant="folio" id="tdv-atrito" title="Atrito">
+
+                <div className="tdv-friction-instrument">
+                  <div className="tdv-atrito"><button type="button" aria-label="Gastar um ponto de Atrito" disabled={disabled || !c.face.friction} onClick={()=>face("friction",(c.face.friction ?? 0)-1)}>−</button>
+                    <div className="tdv-atrito-thread">
+                      <output className="tdv-atrito-reading" aria-live="polite"><strong>{c.face.friction ?? 0}</strong> / 3 pontos</output>
+                      <div aria-hidden="true">{[1,2,3].map(n=><i key={n} data-filled={n <= (c.face.friction ?? 0)}>{n}</i>)}</div>
+                      <input aria-label="Pontos de Atrito" type="range" min={0} max={3} step={1} value={c.face.friction ?? 0} disabled={disabled} onChange={event=>face("friction",Number(event.target.value))}/>
+                    </div>
+                    <button type="button" aria-label="Ganhar um ponto de Atrito" disabled={disabled || c.face.friction===3} onClick={()=>face("friction",(c.face.friction ?? 0)+1)}>+</button></div>
+                  <div><h4>Incidências de Atrito</h4>
+                    <ul className="tdv-incidence-slots" aria-label="Quatro Incidências do Limite">
+                      {Array.from({length:4}, (_, i) => <li key={i} data-chosen={Boolean(c.face.incidences?.[i])}>
+                        {c.face.incidences?.[i] ?? <span aria-label="Incidência disponível">◇</span>}
+                      </li>)}
+                    </ul>
+                    <TdvAction title="Escolher Incidências" disabled={disabled}>
+                      <div className="tdv-grid">{ALINHAVOS.map(name => {
+                        const chosen = c.face.incidences ?? [];
+                        return <TdvCheck key={name} label={name} value={chosen.includes(name)}
+                          disabled={disabled || (!chosen.includes(name) && chosen.length >= 4)}
+                          onChange={checked => face("incidences", checked ? [...chosen,name] : chosen.filter(x=>x!==name))}/>;
+                      })}</div>
+                    </TdvAction>
+                  </div>
+                </div>
+                <small>Registre até 1 ponto por cena por falha com risco real em uma Incidência. Antes de um Enlace, cada ponto gasto acrescenta +1.</small>
+              </Section>}
           {consolidated ? null : personaExtra}
         <Section variant="folio" id="tdv-vinculos" title="Vínculos">
           <div className="tdv-folios tdv-link-list" data-weave={consolidated || undefined}>
@@ -686,10 +693,9 @@ export function Tdv2Sheet({
         </Section>
           </div>
         </div>
-        {consolidated && narrative ? <TdvDisclosure initiallyOpen={false}>
-          <summary>História e anotações da personagem</summary>{narrative}
-        </TdvDisclosure> : narrative}
         <Section variant="folio" id="tdv-historia" title="História e memória">
+          <div className="tdv-narrative-ledger">
+            {narrative && <div className="tdv-narrative-page">{narrative}</div>}
           {!narrative && (
             <TdvField
               label="História da personagem"
@@ -699,7 +705,7 @@ export function Tdv2Sheet({
             />
           )}
           <TdvDisclosure initiallyOpen={Boolean(c.notes.trim())}>
-            <summary>Anotações opcionais</summary>
+            <summary><span className="tdv-official-sign" style={{maskImage:"url(/icons/fio-mestre/dobra.svg)"}} aria-hidden="true" />Anotações e Restos</summary>
             <TdvField
               label="Anotações e Restos"
               value={c.notes}
@@ -707,6 +713,7 @@ export function Tdv2Sheet({
               disabled={disabled}
             />
           </TdvDisclosure>
+          </div>
         </Section>
       </TabsContent>
       <TabsContent value="constituicao" data-sheet-content>
@@ -841,7 +848,8 @@ export function Tdv2Sheet({
                 key={name}
                 name={name}
                 grade={stats.alinhavos[name] ?? 0}
-                familiar={c.creation?.familiarities.includes(name)}
+                familiar={!consolidated && c.creation?.familiarities.includes(name)}
+                incidence={consolidated && Boolean(c.face.incidences?.includes(name))}
                 temporaryEffects={capabilityEffects(c, name)}
                 onAddEffect={(kind, value, note) =>
                   run(() => addCapabilityEffect(c, name, kind, value, note))
@@ -895,11 +903,11 @@ export function Tdv2Sheet({
               Limpar busca
             </Button>
           )}
-          <TdvFamiliarities
+          {!consolidated && <TdvFamiliarities
             character={c}
             onChange={onChange}
             canEdit={canEdit && initialUnlocked}
-          />
+          />}
         </Section>
         <Section variant="folio" id="tdv-protecao" title="Proteção">
           <TdvProtection character={c} />
@@ -963,13 +971,14 @@ export function Tdv2Sheet({
           )}
         </Section>
         <div id="tdv-motor" className="tdv-scene-actions">
-          <TdvAction title="Consequência">
+          <TdvAction title="Consequência" className="tdv-consequence-dialog">
+            {!c.scene.tests?.length && <p className="tdv-empty-reading">Nenhum teste registrado nesta cena. Abra os dados opcionais para registrar uma resolução.</p>}
             <TdvOutcome character={c} onChange={onChange} canEdit={canEdit} />
             <Button variant="ghost" onClick={() => setRollChoice({ matrix: "Nexo" })}>
               Abrir dados opcionais
             </Button>
           </TdvAction>
-          <TdvAction title="Recuperação e efeitos">
+          <TdvAction title="Recuperação e efeitos" className="tdv-recovery-dialog">
             <Section variant="folio" id="tdv-cena" title="Continuidade da cena">
               <p>
                 Matrizes Abaladas: {c.scene.shaken.join(", ") || "nenhuma"}. Forçar a 0 PE:{" "}
@@ -1095,6 +1104,30 @@ export function Tdv2Sheet({
             history={c.milestones}
             milestonePU={c.foundation?.revision === "TDV-2026-11-23" ? 4 : c.foundation ? 3 : 2}
           />
+          <div className="tdv-marco-command">            {mayGrantMilestone && (
+              <Button
+                className="tdv-grant-marco"
+                disabled={disabled || c.milestones.length >= 20}
+                onClick={() => {
+                  if (!c.ready && creationErrors(c).length) {
+                    toast.error(creationErrors(c).join(" "));
+                    setTab("constituicao");
+                    setGameTab("constituicao");
+                    return;
+                  }
+                  run(() => {
+                    const next = grantMilestone(c);
+                    setMilestoneCelebration({ number: next.milestones.length, gained: constitution(next).pu - stats.pu });
+                    return next;
+                  });
+                }}
+              >
+                <FioIcon name="Marco" />
+                <span><strong>Conceder Marco</strong><small>+5% · {consolidated ? ((c.milestones.length + 1) % 4 === 0 ? 6 : 4) : c.foundation ? 3 : 2} PU</small></span>
+              </Button>
+            )}
+
+          </div>
           <div className="tdv-development-commands">
           <TdvDevelopmentPreview character={c} />
           <TdvFoundationConversion
@@ -1114,22 +1147,6 @@ export function Tdv2Sheet({
             </p>
           )}
           <div className="tdv-milestone-actions">
-            {mayGrantMilestone && (
-              <Button
-                disabled={disabled || c.milestones.length >= 20}
-                onClick={() => {
-                  if (!c.ready && creationErrors(c).length) {
-                    toast.error(creationErrors(c).join(" "));
-                    setTab("constituicao");
-                    setGameTab("constituicao");
-                    return;
-                  }
-                  run(() => grantMilestone(c));
-                }}
-              >
-                Conceder Marco · +5% e {consolidated ? ((c.milestones.length + 1) % 4 === 0 ? 6 : 4) : c.foundation ? 3 : 2} PU
-              </Button>
-            )}
             {isMaster && (
               <TdvAction title="Correções e permissões">
                 {c.foundation && (
@@ -1425,6 +1442,18 @@ export function Tdv2Sheet({
             sheetContents
           )}
 
+          <Dialog open={milestoneCelebration !== null} onOpenChange={open => { if (!open) setMilestoneCelebration(null); }}>
+            <DialogContent className="tdv-development-dialog tdv-marco-celebration">
+              <DialogHeader><DialogTitle>Marco alcançado</DialogTitle><DialogDescription>Um novo fio incorporado à trajetória.</DialogDescription></DialogHeader>
+              {milestoneCelebration && <div className="tdv-marco-celebration__stage">
+                <div className="tdv-marco-celebration__seal" aria-hidden="true"><FioIcon name={milestoneCelebration.number % 4 === 0 ? "Patamar" : "Marco"} /></div>
+                <strong>Marco {milestoneCelebration.number}</strong>
+                <span>{milestoneCelebration.number * 5}% de Desenvolvimento</span>
+                <div className="tdv-marco-celebration__reward"><b>+{milestoneCelebration.gained} PU</b>{consolidated && milestoneCelebration.number % 4 === 0 && <small>Patamar {milestoneCelebration.number / 4} alcançado</small>}</div>
+              </div>}
+              <DialogClose asChild><Button>Continuar trajetória</Button></DialogClose>
+            </DialogContent>
+          </Dialog>
           <Dialog open={developmentOpen} onOpenChange={setDevelopmentOpen}>
             <DialogContent className="tdv-development-dialog">
               <DialogHeader>

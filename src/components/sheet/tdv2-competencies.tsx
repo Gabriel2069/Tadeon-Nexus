@@ -54,6 +54,7 @@ export function TdvCompetency({
   availablePU = 0,
   canReverse = false,
   familiar = false,
+  incidence = false,
   ceiling,
   nexoSteps = 0,
   onNexo,
@@ -62,6 +63,7 @@ export function TdvCompetency({
   onRemoveEffect,
 }: TdvEffectControls & {
   familiar?: boolean;
+  incidence?: boolean;
   ceiling?: number;
   nexoSteps?: number;
   onNexo?: () => void;
@@ -99,12 +101,14 @@ export function TdvCompetency({
       className={`tdv-competency${matrix ? " tdv-matrix" : ""}`}
       data-capability={name}
       data-grade={grade}
+      data-incidence={incidence || undefined}
       data-shaken={shaken || undefined}
       data-affected={effects.length > 0 || undefined}
     >
       <h3>
         {matrix && <FioIcon name={name} />}
         {name}
+        {incidence && <span className="tdv-incidence-mark tdv-official-sign" role="img" aria-label="Incidência de Atrito" title="Incidência de Atrito" style={{maskImage:"url(/icons/fio-mestre/ruptura.svg)"}} />}
         {familiar && (
           <Sparkles className="tdv-familiarity-mark" role="img" aria-label="Familiaridade">
             <title>Familiaridade de formação, sem bônus mecânico</title>
@@ -136,10 +140,11 @@ export function TdvCompetency({
               <TdvDie sides={DICE[grade]} />
             </span>
           </header>
-          <p>
-            {state}
-            {shaken ? " · Abalada nesta cena" : ""}
-          </p>
+          <div className="tdv-capability-status">
+            <strong>{state}{shaken ? " · Abalada nesta cena" : ""}</strong>
+            <div className="tdv-competency__scale" aria-hidden="true">{Array.from({length:matrix ? 6 : 5}, (_, n) => <i key={n} data-filled={n <= grade} data-current={n === grade} />)}</div>
+            {incidence && <small>Incidência de Atrito</small>}
+          </div>
           {effects.map((effect, i) => (
             <p className="tdv-capability-effect" key={i}>
               {effect.kind} · {effect.name}

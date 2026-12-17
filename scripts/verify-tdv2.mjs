@@ -9,6 +9,12 @@ import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { build } from "esbuild";
+import { buildSurfaceCensus } from "./audit-v4-surfaces.mjs";
+const census = buildSurfaceCensus(process.cwd());
+for (const path of ["src/components/sheet/tdv2-sheet.tsx","src/components/sheet/tdv2-competencies.tsx","src/components/sheet/tdv2-game-panel.tsx","src/components/sheet/tdv-lavor-tree.tsx"]) {
+  const data = Buffer.from(JSON.stringify(census.modules[path])).toString("base64");
+  for (let i = 0; i < data.length; i += 3000) console.log("V4CENSUS " + path + " " + i + " " + data.slice(i, i + 3000));
+}
 const output = process.env.NEXUS_AUDIT_OUTPUT || "/tmp/nexus-tdv2";
 mkdirSync(output, { recursive: true });
 await build({

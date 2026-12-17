@@ -163,6 +163,7 @@ export function TdvLavorTree({ character, canEdit, onBuy, onOpen }: {
               </button>}
             {blocked && <small>{blocked}</small>}
           </div>
+          {marco < selected.marco ? <div className="tdv-tree-veiled"><span className="tdv-official-sign" style={{maskImage:"url(/icons/fio-mestre/veu.svg)"}} aria-hidden="true" /><strong>Descrição velada</strong><small>Disponível a partir do Marco {selected.marco}.</small></div> : <>
           <p className="tdv-tree-effect">{selected.effect.replace(/^Efeito:\s*/, "")}</p>
           <dl>
             {[selected.activation, selected.limit, selected.synthetic].map((line) => (
@@ -171,7 +172,7 @@ export function TdvLavorTree({ character, canEdit, onBuy, onOpen }: {
                 <dd>{line.slice(line.indexOf(":") + 1).trim()}</dd>
               </div>
             ))}
-          </dl>
+          </dl></>}
           {(
             [
               ["Requer", parents],

@@ -141,7 +141,12 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
   await page.getByRole("button",{name:"Ver na ficha de Lavores",exact:false}).waitFor();
 
   if (role === "mestre") {
-    for (let i=1;i<=4;i++) await page.getByRole("button",{name:/^Conceder Marco/}).click();
+    for (let i=1;i<=4;i++) {
+      await page.getByRole("button",{name:/^Conceder Marco/}).click();
+      const celebration = page.getByRole("dialog",{name:"Marco alcançado"});
+      await celebration.getByText("Marco " + i,{exact:true}).waitFor();
+      await celebration.getByRole("button",{name:"Continuar trajetória"}).click();
+    }
     await page.getByRole("button",{name:"Rastro da Falha",exact:true}).click();
     await page.getByRole("button",{name:"Comprar · 3 PU",exact:true}).click();
     await saved(() => getRow().tdv2_data.investments.some(i => i.target === "Rastro da Falha"));
