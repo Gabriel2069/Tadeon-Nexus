@@ -31089,7 +31089,7 @@
       "guards": []
     },
     "src/components/sheet/tdv2-fields.tsx": {
-      "sha256": "6b4f20d24ad592ed06288258302da915a0da5c7a865c3a5608d661400270d181",
+      "sha256": "64dfa7531cd065e274cbc1d81d3d9da34cd973d30f5f2aec3f60bb6a2591e1ca",
       "imports": [
         {
           "specifier": "./fio-icon",
@@ -31114,6 +31114,7 @@
           "names": [
             "useContext",
             "useId",
+            "useRef",
             "useState"
           ],
           "line": 3,
@@ -31121,11 +31122,20 @@
           "target": null
         },
         {
+          "specifier": "@/lib/use-material-light",
+          "names": [
+            "MaterialToneContext"
+          ],
+          "line": 4,
+          "kind": "static",
+          "target": "src/lib/use-material-light.ts"
+        },
+        {
           "specifier": "@/components/ui/input",
           "names": [
             "Input"
           ],
-          "line": 4,
+          "line": 5,
           "kind": "static",
           "target": "src/components/ui/input.tsx"
         },
@@ -31134,7 +31144,7 @@
           "names": [
             "Textarea"
           ],
-          "line": 5,
+          "line": 6,
           "kind": "static",
           "target": "src/components/ui/textarea.tsx"
         },
@@ -31143,7 +31153,7 @@
           "names": [
             "Button"
           ],
-          "line": 6,
+          "line": 7,
           "kind": "static",
           "target": "src/components/ui/button.tsx"
         },
@@ -31157,7 +31167,7 @@
             "DialogDescription",
             "DialogTrigger"
           ],
-          "line": 7,
+          "line": 8,
           "kind": "static",
           "target": "src/components/ui/dialog.tsx"
         }
@@ -31165,165 +31175,169 @@
       "renders": [
         {
           "component": "div",
-          "line": 36
-        },
-        {
-          "component": "label",
           "line": 37
         },
         {
-          "component": "span",
+          "component": "label",
           "line": 38
         },
         {
+          "component": "span",
+          "line": 39
+        },
+        {
           "component": "strong",
-          "line": 42
+          "line": 43
         },
         {
           "component": "Textarea",
-          "line": 44
+          "line": 45
         },
         {
           "component": "button",
-          "line": 67
+          "line": 68
         },
         {
           "component": "strong",
-          "line": 76
+          "line": 77
         },
         {
           "component": "Dialog",
-          "line": 111
-        },
-        {
-          "component": "DialogTrigger",
-          "line": 112
-        },
-        {
-          "component": "Button",
-          "line": 113
-        },
-        {
-          "component": "DialogContent",
-          "line": 117
-        },
-        {
-          "component": "DialogHeader",
-          "line": 118
-        },
-        {
-          "component": "DialogTitle",
-          "line": 119
-        },
-        {
-          "component": "span",
-          "line": 120
-        },
-        {
-          "component": "DialogDescription",
-          "line": 123
-        },
-        {
-          "component": "div",
           "line": 125
         },
         {
+          "component": "DialogTrigger",
+          "line": 130
+        },
+        {
+          "component": "Button",
+          "line": 131
+        },
+        {
+          "component": "DialogContent",
+          "line": 135
+        },
+        {
+          "component": "DialogHeader",
+          "line": 137
+        },
+        {
+          "component": "DialogTitle",
+          "line": 138
+        },
+        {
+          "component": "span",
+          "line": 139
+        },
+        {
+          "component": "DialogDescription",
+          "line": 142
+        },
+        {
+          "component": "MaterialToneContext.Provider",
+          "line": 144
+        },
+        {
+          "component": "div",
+          "line": 145
+        },
+        {
           "component": "fieldset",
-          "line": 149
+          "line": 170
         },
         {
           "component": "legend",
-          "line": 150
+          "line": 171
         },
         {
           "component": "div",
-          "line": 151
+          "line": 172
         },
         {
           "component": "label",
-          "line": 153
+          "line": 174
         },
         {
           "component": "input",
-          "line": 154
+          "line": 175
         },
         {
           "component": "span",
-          "line": 161
+          "line": 182
         },
         {
           "component": "FioIcon",
-          "line": 162
+          "line": 183
         },
         {
           "component": "i",
-          "line": 162
+          "line": 183
         },
         {
           "component": "details",
-          "line": 188
+          "line": 209
         },
         {
           "component": "div",
-          "line": 217
+          "line": 238
         },
         {
           "component": "label",
-          "line": 218
+          "line": 239
         },
         {
           "component": "Input",
-          "line": 222
+          "line": 243
         },
         {
           "component": "Textarea",
-          "line": 230
+          "line": 251
         },
         {
           "component": "div",
-          "line": 260
+          "line": 281
         },
         {
           "component": "label",
-          "line": 261
+          "line": 282
         },
         {
           "component": "select",
-          "line": 264
+          "line": 285
         },
         {
           "component": "option",
-          "line": 273
+          "line": 294
         },
         {
           "component": "div",
-          "line": 296
+          "line": 317
         },
         {
           "component": "label",
-          "line": 297
+          "line": 318
         },
         {
           "component": "Input",
-          "line": 300
+          "line": 321
         },
         {
           "component": "label",
-          "line": 327
+          "line": 348
         },
         {
           "component": "input",
-          "line": 328
+          "line": 349
         },
         {
           "component": "span",
-          "line": 334
+          "line": 355
         }
       ],
       "actions": [
         {
           "component": "Textarea",
-          "line": 51,
+          "line": 52,
           "event": "onChange",
           "expression": "{(event) => setDraft(event.target.value)}",
           "label": "{id}",
@@ -31331,7 +31345,7 @@
         },
         {
           "component": "Textarea",
-          "line": 52,
+          "line": 53,
           "event": "onBlur",
           "expression": "{() => { if (draft !== value) onChange(draft); setEditing(false); }}",
           "label": "{id}",
@@ -31339,7 +31353,7 @@
         },
         {
           "component": "Textarea",
-          "line": 56,
+          "line": 57,
           "event": "onKeyDown",
           "expression": "{(event) => { if (event.key === \"Escape\") { event.preventDefault(); setDraft(value); setEditing(false); } if ((event.ctrlKey || event.metaKey) && event.key === \"Enter\") event.currentTarget.blur(); }}",
           "label": "{id}",
@@ -31347,15 +31361,23 @@
         },
         {
           "component": "button",
-          "line": 71,
+          "line": 72,
           "event": "onClick",
           "expression": "{() => { setDraft(value); setEditing(true); }}",
           "label": "{id}",
           "certification": "source-only"
         },
         {
+          "component": "Dialog",
+          "line": 125,
+          "event": "onOpenChange",
+          "expression": "{(open) => { if (!open || !trigger.current) return; const styles = getComputedStyle(trigger.current); setTone((styles.getPropertyValue(\"--record-rgb\") || styles.getPropertyValue(\"--section-rgb\") || styles.getPropertyValue(\"--folio-rgb\")).tr",
+          "label": null,
+          "certification": "source-only"
+        },
+        {
           "component": "input",
-          "line": 159,
+          "line": 180,
           "event": "onChange",
           "expression": "{() => onChange(option)}",
           "label": "{name}",
@@ -31363,7 +31385,7 @@
         },
         {
           "component": "details",
-          "line": 192,
+          "line": 213,
           "event": "onToggle",
           "expression": "{(e) => { setOpen(e.currentTarget.open); onOpenChange?.(e.currentTarget.open); }}",
           "label": null,
@@ -31371,7 +31393,7 @@
         },
         {
           "component": "Input",
-          "line": 227,
+          "line": 248,
           "event": "onChange",
           "expression": "{(e) => onChange(e.target.value)}",
           "label": "{id}",
@@ -31379,7 +31401,7 @@
         },
         {
           "component": "Textarea",
-          "line": 235,
+          "line": 256,
           "event": "onChange",
           "expression": "{(e) => onChange(e.target.value)}",
           "label": "{id}",
@@ -31387,7 +31409,7 @@
         },
         {
           "component": "select",
-          "line": 270,
+          "line": 291,
           "event": "onChange",
           "expression": "{(e) => onChange(e.target.value)}",
           "label": "{id}",
@@ -31395,7 +31417,7 @@
         },
         {
           "component": "Input",
-          "line": 308,
+          "line": 329,
           "event": "onChange",
           "expression": "{(e) => onChange(Math.max(min, Math.min(max, Math.round(Number(e.target.value) || 0)))) }",
           "label": "{id}",
@@ -31403,7 +31425,7 @@
         },
         {
           "component": "input",
-          "line": 332,
+          "line": 353,
           "event": "onChange",
           "expression": "{(e) => onChange(e.target.checked)}",
           "label": null,
@@ -31415,31 +31437,31 @@
       "guards": [
         {
           "expression": "Button disabled={disabled}",
-          "line": 113
+          "line": 131
         },
         {
           "expression": "fieldset disabled={disabled}",
-          "line": 149
+          "line": 170
         },
         {
           "expression": "Input disabled={disabled}",
-          "line": 226
+          "line": 247
         },
         {
           "expression": "Textarea disabled={disabled}",
-          "line": 234
+          "line": 255
         },
         {
           "expression": "select disabled={disabled}",
-          "line": 269
+          "line": 290
         },
         {
           "expression": "Input disabled={disabled}",
-          "line": 307
+          "line": 328
         },
         {
           "expression": "input disabled={disabled}",
-          "line": 331
+          "line": 352
         }
       ]
     },

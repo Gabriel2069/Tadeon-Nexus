@@ -172,6 +172,8 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
   await page.getByRole("tab", { name: "Transformação", exact: true }).click();
   await page.getByRole("button",{name:"Explorar os próximos Marcos"}).click();
   const projection = page.getByRole("dialog",{name:"Explorar os próximos Marcos"});
+  assert(await projection.evaluate(node => getComputedStyle(node).getPropertyValue("--dialog-ink").trim()) === "226 191 126", "Pigmento da projeção");
+  assert(await projection.locator("tbody tr").evaluateAll(rows => rows.map(row => getComputedStyle(row).getPropertyValue("--reserve-tone").trim()).join(";")) === "255 91 116;179 139 255;91 239 147", "Paleta original das três reservas na projeção");
   await projection.getByRole("button",{name:"Projetar até o Patamar 2, Marco 8"}).click();
   assert(await projection.getByRole("slider").inputValue() === "8", "Patamar projeta o Marco correspondente");
   await projection.getByRole("slider").focus();
