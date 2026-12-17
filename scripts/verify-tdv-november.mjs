@@ -98,6 +98,7 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
     await field.blur();
   }
   assert(await page.getByText("Ancorar e abalar Âncora", {exact:true}).count() === 0, "Anchor has no wear");
+  assert(await page.locator(".tdv-friction-weave i").count() === 3, "Atrito tem somente três segmentos visuais");
   await page.getByRole("button",{name:"Ganhar um ponto de Atrito"}).dblclick();
   await page.getByRole("button", { name: "Escolher Incidências" }).click();
   await page.getByRole("dialog").getByLabel("Investigação", {exact:true}).check();
@@ -119,6 +120,21 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
   await page.getByRole("navigation",{name:"Ir para instrumento de Ação"}).getByRole("button",{name:"Proteção",exact:true}).click();
   await page.locator("#tdv-protecao h2:focus").waitFor({state:"visible"});
   await geometry("acao-caderno");
+  await page.getByRole("button",{name:"Proteção e cobertura",exact:true}).click();
+  const guard = page.getByRole("dialog",{name:"Proteção e cobertura",exact:true});
+  await guard.locator(".tdv-guard-options button").nth(2).click();
+  assert(await guard.locator(".tdv-guard-options button").nth(2).getAttribute("aria-pressed") === "true", "Proteção dominante selecionável");
+  await geometry("protecao-cobertura");
+  await page.keyboard.press("Escape");
+  await guard.waitFor({state:"hidden"});
+  await page.getByRole("button",{name:"Recuperação e efeitos",exact:true}).click();
+  const recovery = page.getByRole("dialog",{name:"Recuperação e efeitos",exact:true});
+  await recovery.getByRole("group",{name:"Abrigo · PE",exact:true}).getByRole("button",{name:"+2",exact:true}).click();
+  assert(await recovery.getByRole("group",{name:"Abrigo · PE",exact:true}).getByRole("button",{name:"+2",exact:true}).getAttribute("aria-pressed") === "true", "Frente de recuperação selecionável");
+  assert(await recovery.locator(".tdv-recovery-reserves > div").count() === 3,"Prévia das três reservas");
+  await geometry("recuperacao-frentes");
+  await page.keyboard.press("Escape");
+  await recovery.waitFor({state:"hidden"});
   await page.getByRole("tab", { name: "Expressão", exact: true }).click();
   await page.getByRole("heading", {name:"Composição de Nexo"}).waitFor();
   await page.getByRole("button",{name:"Tração",exact:true}).click();
@@ -126,6 +142,13 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
   await geometry("expressao-caderno");
   assert(await page.locator("#tdv-arvores:visible").count() === 0, "Árvore fora de Expressão");
   await page.getByRole("tab",{name:"Transformação",exact:true}).click();
+  if (role === "mestre") {
+    assert(await page.getByRole("button",{name:"Investir PU",exact:true}).evaluate(node => {
+      const buttons = Array.from(document.querySelectorAll(".tdv-development-commands button"));
+      const correction = buttons.find(b => b.textContent.trim() === "Correções e permissões");
+      return correction && Boolean(node.compareDocumentPosition(correction) & Node.DOCUMENT_POSITION_FOLLOWING);
+    }), "Investir PU precede Correções");
+  }
   await page.getByRole("button",{name:"Consultar Marco 12",exact:true}).click();
   await page.getByRole("button",{name:"Rastro da Falha",exact:true}).click();
   assert(await page.getByRole("button",{name:"Comprar · 3 PU",exact:true}).isDisabled(), "A projeção permite consultar, mas não comprar níveis futuros");
