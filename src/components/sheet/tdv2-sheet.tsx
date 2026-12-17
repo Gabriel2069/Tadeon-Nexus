@@ -1473,7 +1473,7 @@ export function Tdv2Sheet({
               <div className="tdv-investment-budget" role="status">
                 <div><small>Disponíveis</small><strong>{stats.pu} <span>PU</span></strong></div>
                 <div><small>Investidos</small><strong>{stats.spent} <span>PU</span></strong></div>
-                <div><small>Após a mudança</small><strong>{investmentAtLimit || stats.pu < investmentCost ? "—" : stats.pu - investmentCost} <span>PU</span></strong></div>
+                <div><small>Após a mudança</small><strong>{investmentAtLimit || stats.pu < investmentCost ? "…" : stats.pu - investmentCost} <span>PU</span></strong></div>
               </div>
               <div className="tdv-grid">
                 <TdvChoices
