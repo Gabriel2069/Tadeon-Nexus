@@ -121,9 +121,9 @@ export async function verifyInstruments({
     await top();
     await geometry("instruments-" + state);
     if (name === "Expressão") {
-      await page.getByRole("button", { name: /^Fragmentos/ }).click();
+      await page.locator(".tdv-phenomenon-switch").getByRole("button", { name: /^Fragmentos/ }).click();
       await geometry("instruments-fragments");
-      await page.getByRole("button", { name: /^Tramas/ }).click();
+      await page.locator(".tdv-phenomenon-switch").getByRole("button", { name: /^Tramas/ }).click();
     }
     if (name === "Feição" && [320, 1440].includes(width)) {
       await geometry("instruments-links");

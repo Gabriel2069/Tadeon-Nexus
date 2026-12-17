@@ -1,6 +1,6 @@
 import { TdvArsenal } from "./tdv-arsenal";
 import { SelectionPlate } from "@/components/selection-plate";
-import { useState, useRef } from "react";
+import { Fragment, useState, useRef, type ReactNode } from "react";
 import { DialogClose } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { TdvRecordActions } from "./tdv2-procedures";
@@ -224,11 +224,13 @@ export function TdvRecordCollection({
   onChange,
   canEdit,
   onUse,
+  beforeContinuity,
 }: {
   character: TdvCharacter;
   onChange: (c: TdvCharacter) => void;
   canEdit: boolean;
   onUse: (id: string) => void;
+  beforeContinuity?: ReactNode;
 }) {
   const phenomenonRail = useRef<HTMLDivElement>(null);
   const [phenomenon, setPhenomenon] = useState<"Trama" | "Fragmento" | "Selo">("Trama");
@@ -260,8 +262,9 @@ export function TdvRecordCollection({
   return (
     <div className="tdv-record-collections">
       {groups.map((group) => (
+        <Fragment key={group.id}>
+        {group.id === "tdv-permanencias" && beforeContinuity}
         <Section
-          key={group.id}
           className={
             group.id === "tramas-fragmentos" ? `tdv-phenomena--${phenomenon.toLowerCase()}` : ""
           }
@@ -455,6 +458,7 @@ export function TdvRecordCollection({
             </p>
           )}
         </Section>
+        </Fragment>
       ))}
     </div>
   );

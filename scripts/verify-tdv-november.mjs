@@ -63,6 +63,26 @@ export async function verifyNovember({ page, role, geometry, assert, writes, get
 }
 
 export async function verifyNovemberPlay({ page, role, assert, saved, getRow, geometry }) {
+  // Validate the four local indices in edit mode before the game/master routes.
+  for (const [folio, title, id] of [
+    ["Feição", "Âncora", "tdv-ancora"],
+    ["Ação", "Alinhavos", "tdv-alinhavos-title"],
+    ["Expressão", "Continuidade", "tdv-permanencias"],
+    ["Transformação", "Trajetória", "tdv-trajetoria"],
+  ]) {
+    await page.getByRole("tab", { name: folio, exact: true }).click();
+    await page.getByRole("navigation", { name: "Ir para instrumento de " + folio }).getByRole("button", { name: title, exact: true }).click();
+    await page.locator("#" + id + ":focus-within").waitFor({ state: "visible" });
+  }
+  await page.getByRole("tab", { name: "Ação", exact: true }).click();
+  if (await page.locator('#tdv-constituicao[data-collapsed="false"]').count()) await page.locator("#tdv-constituicao [data-sheet-fold-trigger]").first().click();
+  await page.getByRole("navigation", { name: "Ir para instrumento de Ação" }).getByRole("button", { name: "Alinhavos", exact: true }).click();
+  await page.locator("#tdv-alinhavos-title:focus").waitFor({ state: "visible" });
+  await page.getByRole("tab", { name: "Expressão", exact: true }).click();
+  assert(await page.locator("#sec-inv").evaluate(node => Boolean(node.compareDocumentPosition(document.getElementById("tdv-permanencias")) & Node.DOCUMENT_POSITION_FOLLOWING)), "Continuidade após Armas e Inventário");
+  await page.getByRole("button", { name: "Estiramento", exact: true }).click();
+  assert(await page.locator("#tdv-composicao output b").innerText() === "3", "Ocupação de Estiramento");
+  await geometry("expressao-indice-e-composicao");
   await page.getByRole("tab", { name: "Feição", exact: true }).click();
   const pocket = page.locator(".tdv-pocket-reserves");
   if (await pocket.isVisible()) {
