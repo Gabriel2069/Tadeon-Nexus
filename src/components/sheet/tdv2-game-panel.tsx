@@ -71,7 +71,8 @@ export function TdvGamePanel({
         matrix={matrix}
         grade={grade}
         creation={!c.ready}
-        familiar={!matrix && c.creation?.familiarities.includes(name as (typeof ALINHAVOS)[number])}
+        familiar={!matrix && c.foundation?.revision !== "TDV-2026-11-23" && c.creation?.familiarities.includes(name as (typeof ALINHAVOS)[number])}
+        incidence={!matrix && c.foundation?.revision === "TDV-2026-11-23" && Boolean(c.face.incidences?.includes(name as (typeof ALINHAVOS)[number]))}
         temporaryEffects={capabilityEffects(c, name)}
         onAddEffect={(kind, value, note) =>
           commit(() => addCapabilityEffect(c, name, kind, value, note))
