@@ -478,6 +478,8 @@ function TdvEquipmentEntry({
   onChange: (c: TdvCharacter) => void;
 }) {
   const [editing, setEditing] = useState(false);
+  const primary = record.kind === "Arma" ? ["Família","Alcance","Manejo","Impacto","Quantidade"] : ["Volume","Espaços","Quantidade","Integridade"];
+  const facts = [...new Set([...fields,...Object.keys(record.fields)])].filter(field => record.fields["Edição"] === "v0.9" && field === "Dados de dano" ? Boolean(record.fields[field]) : editing || record.fields[field]?.trim());
   const patch = (next: TdvRecord) =>
     onChange({ ...c, records: c.records.map((item) => (item.id === record.id ? next : item)) });
   return (
@@ -489,10 +491,13 @@ function TdvEquipmentEntry({
         disabled={!canEdit}
         onChange={(name) => patch({ ...record, name })}
       />
+      {!editing && <div className="tdv-equipment-summary">
+        {primary.filter(field=>record.fields[field]?.trim()).map(field=><span key={field}><small>{field}</small><b>{record.fields[field]}</b></span>)}
+      </div>}
+      <details className="tdv-equipment-details" open={editing || undefined}>
+      <summary>Detalhes e operações · {record.name || record.kind}</summary>
       <div className="tdv-record-facts">
-        {[...new Set([...fields, ...Object.keys(record.fields)])]
-          .filter((field) => record.fields["Edição"] === "v0.9" && field === "Dados de dano" ? Boolean(record.fields[field]) : editing || record.fields[field]?.trim())
-          .map((field) => (
+        {facts.map((field) => (
             <TdvInscription
               key={field}
               label={field}
@@ -527,6 +532,7 @@ function TdvEquipmentEntry({
           </TdvAction>
         )}
       </div>
+      </details>
     </article>
   );
 }

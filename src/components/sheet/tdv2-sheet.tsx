@@ -511,7 +511,7 @@ export function Tdv2Sheet({
                   <div className="tdv-atrito"><button type="button" aria-label="Gastar um ponto de Atrito" disabled={disabled || !c.face.friction} onClick={()=>face("friction",(c.face.friction ?? 0)-1)}>−</button>
                     <div className="tdv-atrito-thread">
                       <output className="tdv-atrito-reading" aria-live="polite"><strong>{c.face.friction ?? 0}</strong> / 3 pontos</output>
-                      <div aria-hidden="true">{[1,2,3].map(n=><i key={n} data-filled={n <= (c.face.friction ?? 0)}>{n}</i>)}</div>
+                      <div className="tdv-friction-weave" aria-hidden="true">{[1,2,3].map(n=><i key={n} data-filled={n <= (c.face.friction ?? 0)}><span className="tdv-official-sign" style={{maskImage:"url(/icons/fio-mestre/ruptura.svg)"}} /><b>{n}</b></i>)}</div>
                       <input aria-label="Pontos de Atrito" type="range" min={0} max={3} step={1} value={c.face.friction ?? 0} disabled={disabled} onChange={event=>face("friction",Number(event.target.value))}/>
                     </div>
                     <button type="button" aria-label="Ganhar um ponto de Atrito" disabled={disabled || c.face.friction===3} onClick={()=>face("friction",(c.face.friction ?? 0)+1)}>+</button></div>
@@ -1146,9 +1146,28 @@ export function Tdv2Sheet({
               {stats.nexoSteps} Passadas de Nexo reservadas · aplicar nos menus dos Alinhavos.
             </p>
           )}
+          <Button
+            variant="outline"
+            disabled={disabled || !c.ready || stats.pu < 2}
+            onClick={() => {
+              setKind("Matriz");
+              setTarget(MATRICES[0]);
+              setReason("");
+              setTranscendent(false);
+              setDevelopmentOpen(true);
+            }}
+          >
+            Investir PU
+          </Button>
           <div className="tdv-milestone-actions">
             {isMaster && (
               <TdvAction title="Correções e permissões">
+                <div className="tdv-correction-overview">
+                  <span className="tdv-official-sign" style={{maskImage:"url(/icons/fio-mestre/dobra.svg)"}} aria-hidden="true" />
+                  <div><small>Revisão da trajetória</small><strong>{c.milestones.length} Marcos · {c.investments.length} investimentos</strong></div>
+                  <b>{stats.pu} PU <small>disponíveis</small></b>
+                </div>
+                <h3 className="tdv-operation-chapter">Autoridade e permissões</h3>
                 {c.foundation && (
                   <TdvCheck
                     label="Reconhecer requisitos extraordinários nesta ficha"
@@ -1164,7 +1183,8 @@ export function Tdv2Sheet({
                     }
                   />
                 )}
-                <p>
+                <h3 className="tdv-operation-chapter">Revisar a trajetória</h3>
+                <p className="tdv-note">
                   Corrigir preserva o registro anterior. Um Marco com PU já investidos exige
                   reverter o investimento primeiro.
                 </p>
@@ -1191,14 +1211,14 @@ export function Tdv2Sheet({
                   </DialogClose>
                 )}
 
-                <div className="tdv-actions">
-                  <Button
+                <div className="tdv-actions tdv-correction-actions">
+                  <Button variant="outline"
                     disabled={disabled || !c.milestones.length || stats.pu < (c.foundation ? 3 : 2)}
                     onClick={() => run(() => reverseProgression(c, "Marco"))}
                   >
                     Reverter último Marco
                   </Button>
-                  <Button
+                  <Button variant="outline"
                     disabled={disabled || !c.investments.length}
                     onClick={() => run(() => reverseProgression(c, "Investimento"))}
                   >
@@ -1220,19 +1240,7 @@ export function Tdv2Sheet({
               </TdvAction>
             )}
           </div>
-          <Button
-            variant="outline"
-            disabled={disabled || !c.ready || stats.pu < 2}
-            onClick={() => {
-              setKind("Matriz");
-              setTarget(MATRICES[0]);
-              setReason("");
-              setTranscendent(false);
-              setDevelopmentOpen(true);
-            }}
-          >
-            Investir PU
-          </Button>
+
           </div>
         </Section>
         <Section variant="folio" id="tdv-trajetoria" title="Trajetória">
@@ -1455,13 +1463,18 @@ export function Tdv2Sheet({
             </DialogContent>
           </Dialog>
           <Dialog open={developmentOpen} onOpenChange={setDevelopmentOpen}>
-            <DialogContent className="tdv-development-dialog">
+            <DialogContent className="tdv-development-dialog tdv-investment-dialog">
               <DialogHeader>
                 <DialogTitle>Dar corpo à experiência</DialogTitle>
                 <DialogDescription>
                   Escolha uma mudança; confira o custo e o saldo antes de investir.
                 </DialogDescription>
               </DialogHeader>
+              <div className="tdv-investment-budget" role="status">
+                <div><small>Disponíveis</small><strong>{stats.pu} <span>PU</span></strong></div>
+                <div><small>Investidos</small><strong>{stats.spent} <span>PU</span></strong></div>
+                <div><small>Após a mudança</small><strong>{investmentAtLimit || stats.pu < investmentCost ? "—" : stats.pu - investmentCost} <span>PU</span></strong></div>
+              </div>
               <div className="tdv-grid">
                 <TdvChoices
                   label="Tipo de investimento"
