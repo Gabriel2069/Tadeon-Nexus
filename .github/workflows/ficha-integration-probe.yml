@@ -1,7 +1,10 @@
 name: Ficha · integration probe
 on:
   pull_request:
-    types: [opened, synchronize, reopened, edited]
+    types: [opened, synchronize, reopened]
+concurrency:
+  group: ficha-integration-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -19,10 +22,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm install --global npm@11.9.0
-      - name: Update Vite within existing semver range
+      - name: Resolve explicit Vite security patch
         run: |
           cp package-lock.json /tmp/ficha-lock-before.json
-          npm update vite --package-lock-only --ignore-scripts --no-fund --no-audit
+          npm install --save-dev --save-exact vite@7.3.8 --package-lock-only --ignore-scripts --no-fund --no-audit --prefer-online
+          node -e "if(require('./package-lock.json').packages['node_modules/vite'].version !== '7.3.8') process.exit(1)"
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const old = JSON.parse(fs.readFileSync('/tmp/ficha-lock-before.json','utf8'));
