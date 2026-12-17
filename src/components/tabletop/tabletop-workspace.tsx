@@ -3,6 +3,7 @@ import { SelectionGroup } from "@/components/selection-plate";
 import { TabletopCompositionPanel } from "@/components/tabletop/tabletop-composition-panel";
 import { TabletopViewBar } from "@/components/tabletop/tabletop-view-bar";
 import { WorkspaceActions } from "@/components/workspace-actions";
+import { TabletopFieldDesk } from "@/components/tabletop/tabletop-field-desk";
 import { PageHeader } from "@/components/page-header";
 import { useAuth } from "@/lib/auth";
 import { tabletopSceneFingerprint as sceneFingerprint } from "@/lib/tabletop/tabletop-scene-fingerprint-guard";
@@ -403,6 +404,13 @@ export function TabletopWorkspace({
   const [selectedFogId, setSelectedFogId] = useState<string | null>(null);
   const [activeLevelId, setActiveLevelId] = useState<string | null>(null);
   const [assetUploading, setAssetUploading] = useState(false);
+  const [fieldDeskSceneKey, setFieldDeskSceneKey] = useState<string | null>(null);
+  useEffect(() => {
+    setFieldDeskSceneKey(null);
+  }, [user?.id, campaignId, persistedScene?.id]);
+  const uploadPendingRef = useRef(false);
+  const uploadActorRef = useRef(user?.id);
+  uploadActorRef.current = user?.id;
   const [assetUploadProgress, setAssetUploadProgress] = useState(0);
   const [drawColor, setDrawColor] = useState("#d9d7a4");
   const [drawWidth, setDrawWidth] = useState(5);
@@ -1654,8 +1662,15 @@ export function TabletopWorkspace({
 
   const uploadTabletopImage = async (file: File, target: "entity" | "background") => {
     const campaign = campaigns.find((item) => item.id === campaignId);
+    const sceneId = persistedScene?.id;
+    const actorId = user?.id;
+    const engine = engineRef.current;
+    const selectedIds = engine?.snapshot.selectedIds.join(":");
+    const current = () => aliveRef.current && Boolean(actorId) && uploadActorRef.current === actorId &&
+      campaignRef.current === campaignId && persistedSceneRef.current?.id === sceneId &&
+      persistedSceneRef.current?.status !== "archived" && engineRef.current === engine;
     if (
-      !campaign ||
+      !campaign || !sceneId || !engine || !current() || uploadPendingRef.current ||
       !editable ||
       (target === "background"
         ? !isTabletopBackgroundMime(file.type)
@@ -1666,8 +1681,9 @@ export function TabletopWorkspace({
           ? "Escolha PNG, JPEG, WebP ou AVIF para o ambiente."
           : "Escolha uma imagem, GIF animado, WebM ou MP4 para a entidade.",
       );
-      return;
+      return false;
     }
+    uploadPendingRef.current = true;
     setAssetUploading(true);
     setAssetUploadProgress(0);
     try {
@@ -1682,9 +1698,10 @@ export function TabletopWorkspace({
           source: "tabletop",
           role: target === "background" ? "scene_background" : "entity_image",
         },
-        onProgress: ({ percent }) => setAssetUploadProgress(percent),
+        onProgress: ({ percent }) => { if (current()) setAssetUploadProgress(percent); },
       }).promise;
       const previewUrl = await assetService.createTemporaryAccess(asset, 300);
+      if (!current()) return false;
       const size = fitTabletopAssetSize(asset.width, asset.height);
       const targetAsset: TabletopAssetTarget = {
         id: asset.id,
@@ -1697,6 +1714,10 @@ export function TabletopWorkspace({
         targetAsset,
         ...current.filter((item) => item.id !== targetAsset.id),
       ]);
+      if (target === "entity" && engine.snapshot.selectedIds.join(":") !== selectedIds) {
+        toast.error("Seleção alterada. A mídia permanece disponível na biblioteca.");
+        return false;
+      }
       if (target === "background") {
         engineRef.current?.setBackgroundAsset(asset.id, previewUrl);
       } else {
@@ -1732,15 +1753,20 @@ export function TabletopWorkspace({
           ? "Imagem aplicada ao ambiente."
           : "Imagem aplicada ao token ou objeto.",
       );
+      return true;
     } catch (error) {
-      toast.error(
+      if (current()) toast.error(
         error instanceof AssetServiceError
           ? error.message
           : "Não foi possível enviar esta mídia ao Biblioteca de mídias.",
       );
+      return false;
     } finally {
-      setAssetUploading(false);
-      setAssetUploadProgress(0);
+      uploadPendingRef.current = false;
+      if (aliveRef.current) {
+        setAssetUploading(false);
+        setAssetUploadProgress(0);
+      }
     }
   };
 
@@ -3534,6 +3560,11 @@ export function TabletopWorkspace({
                     </p>
                   </div>
                 </div>
+                <Button type="button" size="sm" variant="outline" className="mt-3 w-full gap-2"
+                  disabled={!user?.id || !persistedScene || loading}
+                  onClick={() => { if (user?.id && persistedScene) setFieldDeskSceneKey(JSON.stringify([user.id, campaignId, persistedScene.id])); }}>
+                  <BookOpen className="h-4 w-4" aria-hidden="true" /> Prancheta do mestre
+                </Button>
                 {masterLayer && selected.length > 0 && (
                   <Button
                     type="button"
@@ -4725,6 +4756,70 @@ export function TabletopWorkspace({
         lightingAvailable={lightingEnabled && visibilityAvailable}
         onOpenPanel={openWorkPanel}
       />
+      {user?.id && persistedScene && !loading && (
+        <TabletopFieldDesk
+          key={JSON.stringify([user.id, campaignId, persistedScene.id])}
+          open={fieldDeskSceneKey === JSON.stringify([user.id, campaignId, persistedScene.id])}
+          onOpenChange={(open) => {
+                  const key = JSON.stringify([user.id, campaignId, persistedScene.id]);
+                  setFieldDeskSceneKey((current) => open ? key : current === key ? null : current);
+                }}
+          canEdit={editable && !saving && !conflict && !assetUploading}
+          archiveScope={(() => {
+            const campaign = campaigns.find((item) => item.id === campaignId);
+            return campaign ? {
+              workspaceId: campaign.workspaceId,
+              campaignId: campaign.id,
+              sceneId: persistedScene.id,
+              sceneName: persistedScene.name,
+            } : null;
+          })()}
+          entities={snapshot.scene.entities.map(({ id, label, type, hidden, levelId }) => ({ id, label, type, hidden, levelId }))}
+          direction={{
+            levels: (snapshot.scene.levels ?? []).map(({ id, name, visible }) => ({ id, name, visible })),
+            levelId: activeLevel?.id ?? null,
+            walls: visibility.walls.length,
+            lights: visibility.lights.length,
+            fogEnabled: visibility.fogEnabled,
+            fogStrokes: visibility.fogStrokes.length,
+            pending: unsaved,
+          }}
+          onLevel={(id) => {
+            if (snapshot.scene.levels?.some((level) => level.id === id && level.visible)) setActiveLevelId(id);
+          }}
+          onActivateTool={(tool, shape) => {
+            if (!editable || saving || conflict || !lightingEnabled || !visibilityAvailable) return;
+            setFogToolShape(shape);
+            setToolMode(tool);
+            if (window.innerWidth < 768) setMobilePanelOpen(false);
+          }}
+          illumination={visibility.globalIllumination}
+          canAdjustLight={editable && !saving && !conflict && lightingEnabled && visibilityAvailable}
+          onIllumination={(value) => {
+            if (!editable || saving || conflict || !lightingEnabled || !visibilityAvailable) return;
+            previewVisibility({ ...visibilityRef.current, globalIllumination: Math.max(0, Math.min(1, value)) });
+          }}
+          onFindEntity={(id) => {
+            engineRef.current?.selectEntityById(id);
+            engineRef.current?.focusSelection();
+            setPanelTab("inspector");
+            setPanelCollapsed(false);
+            setMobilePanelOpen(true);
+          }}
+          onMap={async (file) => {
+            if (!(await uploadTabletopImage(file, "background"))) {
+              throw new Error("Não foi possível aplicar o mapa à cena atual.");
+            }
+          }}
+          onLibrary={() => openWorkPanel("library")}
+          onSpace={() => {
+            setPanelTab("space");
+            setPanelCollapsed(false);
+            setMobilePanelOpen(true);
+          }}
+          onMaster={() => openWorkPanel("master")}
+        />
+      )}
       <TabletopHandoutViewer
         handout={selectedHandout}
         open={selectedHandout !== null}

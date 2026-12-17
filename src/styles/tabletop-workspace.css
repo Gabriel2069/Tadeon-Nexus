@@ -1933,3 +1933,106 @@ html[data-tadeon-tabletop-clean="true"] .tadeon-tabletop-toolbar {
   .tadeon-tabletop-viewbar__editor span { display: inline; }
 }
 @media (prefers-reduced-motion: reduce) { .tadeon-tabletop-viewbar__projection button, .tadeon-composition__fold-trigger > svg { transition: none; } }
+
+/* Prancheta: material do estúdio no portal de diálogo, sem interferir nos demais popups. */
+[data-slot="dialog-content"]:has(> [aria-label="Instrumentos da prancheta"]) {
+  --desk-brass: 217 215 164;
+  --desk-line: rgb(var(--desk-brass) / 19%);
+  --desk-paper: #11191c;
+  border-color: var(--desk-line);
+  background:
+    radial-gradient(ellipse at 6% 0%, rgb(79 110 93 / 19%), transparent 23rem),
+    radial-gradient(ellipse at 100% 100%, rgb(116 36 45 / 11%), transparent 30rem),
+    linear-gradient(150deg, #11171c, #090d12 66%);
+  box-shadow: inset 0 1px rgb(255 255 255 / 6%), 0 24px 68px -24px #000;
+  scrollbar-color: rgb(var(--desk-brass) / 28%) transparent;
+}
+[data-slot="dialog-content"]:has(> [aria-label="Instrumentos da prancheta"]) > [data-slot="dialog-header"] {
+  border-color: var(--desk-line);
+}
+[data-slot="dialog-content"]:has(> [aria-label="Instrumentos da prancheta"]) > [data-slot="dialog-header"] .tadeon-eyebrow {
+  color: rgb(var(--desk-brass) / 76%);
+  letter-spacing: .12em;
+}
+[data-slot="dialog-content"]:has(> [aria-label="Instrumentos da prancheta"]) [data-slot="dialog-title"] {
+  color: #ece5ce;
+}
+[data-slot="dialog-content"] > [aria-label="Instrumentos da prancheta"] {
+  border-color: var(--desk-line);
+  background: rgb(4 8 10 / 56%);
+  box-shadow: inset 0 1px 4px #0005;
+}
+[data-slot="dialog-content"] > [aria-label="Instrumentos da prancheta"] > button {
+  min-height: 44px;
+  border-color: transparent;
+  border-radius: .65rem .25rem;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+[data-slot="dialog-content"] > [aria-label="Instrumentos da prancheta"] > button[aria-pressed="true"] {
+  border-color: rgb(var(--desk-brass) / 44%);
+  background: linear-gradient(145deg, rgb(217 215 164 / 21%), rgb(79 110 93 / 29%)), #182221;
+  color: #f3eacf;
+  box-shadow: inset 0 1px rgb(255 255 255 / 12%), 0 3px 8px #0005;
+}
+[data-slot="dialog-content"] > [aria-label="Instrumentos da prancheta"] > button[aria-pressed="false"]:hover {
+  border-color: var(--desk-line);
+  background: rgb(var(--desk-brass) / 7%);
+  color: #f3eacf;
+}
+[data-slot="dialog-content"]:has(> [aria-label="Instrumentos da prancheta"]) > section {
+  min-width: 0;
+}
+[data-slot="dialog-content"]:has(> [aria-label="Instrumentos da prancheta"]) > section :is(h3, h4) {
+  color: #e9e2ca;
+  font-family: var(--font-cinzel);
+  font-weight: 600;
+}
+[data-slot="dialog-content"]:has(> [aria-label="Instrumentos da prancheta"]) :is(input:not([type="range"]):not([type="checkbox"]):not([type="file"]), textarea, select) {
+  min-width: 0;
+  border-color: var(--desk-line);
+  background-color: #090e13;
+  color: var(--foreground);
+}
+[data-slot="dialog-content"]:has(> [aria-label="Instrumentos da prancheta"]) article {
+  border-color: var(--desk-line);
+  background: linear-gradient(145deg, rgb(var(--desk-brass) / 5%), transparent 65%), var(--desk-paper);
+  border-radius: .85rem .35rem;
+  box-shadow: inset 0 1px rgb(255 255 255 / 3%), 0 6px 15px -13px #000;
+}
+[data-slot="dialog-content"]:has(> [aria-label="Instrumentos da prancheta"]) section > div:has(> svg[aria-label="Prévia do território gerado"]) {
+  border-color: rgb(var(--desk-brass) / 38%);
+  border-radius: .85rem .3rem;
+  padding: .3rem;
+  background: #090e13;
+  box-shadow: 0 10px 24px -16px #000;
+}
+[data-slot="dialog-content"]:has(> [aria-label="Instrumentos da prancheta"]) svg[aria-label="Prévia do território gerado"] {
+  border-radius: .55rem .2rem;
+}
+[data-slot="dialog-content"]:has(> [aria-label="Instrumentos da prancheta"]) svg[aria-label="Grafo das pistas"] {
+  background-color: #0b1116;
+  background-image: radial-gradient(rgb(var(--desk-brass) / 20%) .6px, transparent .6px);
+  background-size: 16px 16px;
+}
+[data-slot="dialog-content"]:has(> [aria-label="Instrumentos da prancheta"]) svg[aria-label="Grafo das pistas"] g[role="button"]:hover rect,
+[data-slot="dialog-content"]:has(> [aria-label="Instrumentos da prancheta"]) svg[aria-label="Grafo das pistas"] g[role="button"]:focus-visible rect {
+  fill: #283330;
+  stroke: #ece2b8;
+  stroke-width: 1.6px;
+}
+[data-slot="dialog-content"]:has(> [aria-label="Instrumentos da prancheta"]) button:focus-visible {
+  outline: 2px solid #d9d7a4;
+  outline-offset: 2px;
+}
+@media (max-width: 479px) {
+  [data-slot="dialog-content"]:has(> [aria-label="Instrumentos da prancheta"]) {
+    padding: .85rem;
+    gap: .75rem;
+  }
+  [data-slot="dialog-content"] > [aria-label="Instrumentos da prancheta"] > button > svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="dialog-content"] > [aria-label="Instrumentos da prancheta"] > button { transition: none; }
+}

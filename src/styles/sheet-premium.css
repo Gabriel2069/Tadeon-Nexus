@@ -2225,7 +2225,7 @@
  .tdv-resource-operation .tdv-resource-value { grid-column: 2; }
  .tdv-resource-operation .tdv-resource-step { grid-row: 1; }
 }
-.tdv-resource-level { height: 6px; border-radius: 4px; overflow: hidden; margin-top: .25rem; background: rgb(var(--resource-rgb) / 13%); }
+.tdv-resource-level { height: 6px; border-radius: 4px; overflow: hidden; margin-top: .25rem; background: rgb(var(--resource-rgb) / 13%); box-shadow: inset 0 1px 2px #0006; }
 .tdv-resource-level > span { display: block; height: 100%; background: linear-gradient(90deg,rgb(var(--resource-rgb) / 65%),rgb(var(--resource-rgb))); box-shadow: 0 0 8px rgb(var(--resource-rgb) / 35%); transition: width 180ms ease-out; }
 .tdv-resource-adjust { --resource-rgb: 217 215 164; display: grid; gap: .65rem; width: min(21rem,calc(100vw - 2rem)); border-top: 2px solid rgb(var(--resource-rgb)); border-radius: 1.2rem .5rem 1.2rem .5rem; background: radial-gradient(ellipse at 100% 0,rgb(var(--resource-rgb) / 14%),transparent 65%),#10161ff5; }
 .tdv-resource-adjust[data-resource="pv"] { --resource-rgb: 225 121 132; }
@@ -2592,7 +2592,7 @@
 .tdv-game-ready h2 { display: flex; gap: .4rem; align-items: center; font: 1.2rem var(--font-cinzel); color: #d9c8a9; }
 .tdv-game-ready h2 svg { width: 1rem; height: 1rem; }
 .tdv-game-ready-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .3rem; }
-.tdv-game-ready-list button { display: grid; gap: .2rem; text-align: left; min-height: 44px; padding: .4rem; overflow-wrap: anywhere; }
+.tdv-game-ready-list button { display: grid; gap: .2rem; text-align: left; min-height: 44px; padding: .4rem; overflow-wrap: anywhere; border:1px solid #d9d7a41a; border-radius:.65rem .25rem; background:linear-gradient(145deg,#d9d7a409,#0b101533); }
 .tdv-game-ready-list strong { font: 1rem var(--font-cinzel); color: #e4d8c2; }
 .tdv-game-ready-list span { font: .75rem var(--font-inter); color: #aca998; }
 .tdv-game-expression-list { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .5rem; }
@@ -2997,7 +2997,7 @@
 .tdv-bond-knots,.tdv-bond-modes,.tdv-bond-faces { display:flex; flex-wrap:wrap; gap:.25rem; }
 .tdv-bond-knots { grid-column:1/-1; }
 .tdv-bond-knots button,.tdv-bond-modes button,.tdv-bond-faces button { flex:1; padding:.4rem .2rem; border:1px solid #776652; background:#201e20; color:#dfd5c6; }
-.tdv-bond-knots button { border-radius:1rem .2rem; }
+.tdv-bond-knots button { border-radius:.75rem .25rem; }
 .tdv-bond-knots button b,.tdv-bond-knots button span { display:block; }
 .tdv-bond-knots button span { font-size:.75rem; }
 .tdv-bond-knots button[aria-pressed=true],.tdv-bond-modes button[aria-pressed=true],.tdv-bond-faces button[aria-pressed=true] { background:#cfb28d; color:#181511; }
@@ -3092,4 +3092,16 @@
 @media(prefers-reduced-motion:reduce) {
   .tdv-tabs--sheet > button,.tdv-tabs--sheet > button .tdv-tab-sign,.tdv-link-summary .tdv-link-emblem,.tdv-resource-level > span { transition:none; }
   .tdv-tabs--sheet > button:hover .tdv-tab-sign,.tdv-link-summary:hover .tdv-link-emblem { transform:none; }
+}
+
+/* Finalização dos instrumentos já existentes: ação, expressão e transformação. */
+.tdv-tree-column button,.tdv-path-weave button,.tdv-bond-knots button,.tdv-bond-modes button,.tdv-bond-faces button,.tdv-game-ready-list button,.tdv-game-expression-list button { transition:border-color 180ms ease,background-color 180ms ease,box-shadow 180ms ease; }
+.tdv-tree-column button:focus-visible,.tdv-path-weave button:focus-visible,.tdv-bond-knots button:focus-visible,.tdv-bond-modes button:focus-visible,.tdv-bond-faces button:focus-visible { outline:2px solid #d9d7a4; outline-offset:2px; }
+@media (hover:hover) and (pointer:fine) {
+  .tdv-tree-column button:not(:disabled):not([data-muted=true]):hover { border-color:rgb(var(--tree-ink) / 80%); box-shadow:inset 0 1px #ffffff12,0 4px 16px -12px #000; }
+  .tdv-path-weave button:not(:disabled):hover,.tdv-bond-knots button:not(:disabled):hover,.tdv-bond-modes button:not(:disabled):hover,.tdv-bond-faces button:not(:disabled):hover { border-color:#d9d7a4; }
+  .tdv-game-ready-list button:not(:disabled):hover,.tdv-game-expression-list button:not(:disabled):hover { border-color:#d9d7a470; background-color:#d9d7a40e; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .tdv-tree-column button,.tdv-path-weave button,.tdv-bond-knots button,.tdv-bond-modes button,.tdv-bond-faces button,.tdv-game-ready-list button,.tdv-game-expression-list button { transition:none; }
 }
