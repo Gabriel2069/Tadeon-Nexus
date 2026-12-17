@@ -3474,3 +3474,76 @@
 @container tdv-atlas (min-width:920px) { .tdv-development-instrument[data-consolidated=true] .tdv-path-weave { grid-template-columns:repeat(5,minmax(0,1fr)); } }
 #tdv-arvores .tdv-tree-reading header { position:relative; padding-inline-end:2.6rem; }
 #tdv-arvores .tdv-tree-reading header::after { content:""; position:absolute; right:0; top:.1rem; width:2.2rem; height:2.2rem; background:rgb(var(--tree-ink)); mask:url('/icons/fio-mestre/malha.svg') center/contain no-repeat; opacity:.85; }
+
+/* Fio-Mestre / comandos no corpo da ficha. O material compartilhado mantém a luz
+   dependente do ponteiro; esta camada apenas define pigmento, contorno e geometria.
+   Não alcança os portais, os seletores de menus nem a navegação da ficha. */
+.tadeon-tdv2-sheet .tdv-sheet-tabs [data-sheet-content] :is(.tadeon-material-button,button.tdv-expression-quick,button.tdv-trace-branch,.tdv-acquisition > button,.tdv-tree-links > button):not([data-variant="link"],[role="tab"],[role="combobox"],[data-slot="select-trigger"],[data-slot="dropdown-menu-trigger"],[data-selection-rail] button,[data-sheet-fold-trigger],.tdv-phenomenon-switch button,.tdv-compose button,.tdv-competency__die,.tdv-inscription button,[data-slot="dialog-content"] button,[data-slot="popover-content"] button,[data-slot="dropdown-menu-content"] button) {
+  --body-button-rgb:var(--tree-ink,var(--section-rgb,var(--folio-rgb,216 188 132)));
+  --control-rgb:var(--body-button-rgb);
+  --material-rgb:var(--body-button-rgb);
+  --control-accent:color-mix(in srgb,rgb(var(--body-button-rgb)) 55%,#f1e8db);
+  border:1px solid rgb(var(--body-button-rgb) / 38%);
+  border-radius:.85rem .3rem .85rem .3rem;
+  background:linear-gradient(165deg,rgb(var(--body-button-rgb) / 12%),transparent 65%),#181b20;
+  color:#e8e2d7;
+  box-shadow:inset 0 1px 0 rgb(var(--body-button-rgb) / 23%),inset 0 -2px 3px #0004,0 3px 5px #0003,0 10px 18px -13px #000c;
+  min-height:44px; height:auto; max-width:100%; white-space:normal; overflow-wrap:anywhere;
+  font-family:var(--font-inter); font-weight:600;
+  transition:border-color 170ms var(--ease-out),background-color 170ms var(--ease-out),color 170ms var(--ease-out),box-shadow 240ms var(--ease-out),translate 120ms var(--ease-out);
+}
+.tadeon-tdv2-sheet .tdv-sheet-tabs [data-sheet-content] .tadeon-material-button[data-tone="destructive"] { --body-button-rgb:239 94 94; }
+.tadeon-tdv2-sheet .tdv-sheet-tabs [data-sheet-content] .tadeon-material-button[data-variant="default"]:not([data-selection-rail] button) { border-color:rgb(var(--body-button-rgb,var(--folio-rgb)) / 65%); }
+.tadeon-tdv2-sheet .tdv-sheet-tabs [data-sheet-content] :is(button.tdv-expression-quick,button.tdv-trace-branch,.tdv-acquisition > button,.tdv-tree-links > button) { position:relative; isolation:isolate; }
+.tadeon-tdv2-sheet .tdv-sheet-tabs [data-sheet-content] :is(button.tdv-expression-quick,button.tdv-trace-branch,.tdv-acquisition > button,.tdv-tree-links > button)::after {
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:-1;
+  background:radial-gradient(ellipse at 25% 0,rgb(var(--body-button-rgb) / 22%),transparent 70%); opacity:.4; transition:opacity 170ms var(--ease-out);
+}
+@media(hover:hover) and (pointer:fine) {
+  .tadeon-tdv2-sheet .tdv-sheet-tabs [data-sheet-content] :is(.tadeon-material-button,button.tdv-expression-quick,button.tdv-trace-branch,.tdv-acquisition > button,.tdv-tree-links > button):not(:disabled,[aria-disabled=true],[data-variant="link"],[role="tab"],[role="combobox"],[data-slot="select-trigger"],[data-selection-rail] button,.tdv-phenomenon-switch button,.tdv-compose button,.tdv-competency__die,.tdv-inscription button,[data-slot="dialog-content"] button,[data-slot="popover-content"] button,[data-slot="dropdown-menu-content"] button):hover {
+    border-color:rgb(var(--body-button-rgb,var(--folio-rgb)) / 82%);
+    box-shadow:inset 0 1px 0 rgb(var(--body-button-rgb,var(--folio-rgb)) / 43%),inset 0 -2px 3px #0005,0 4px 7px #0005,0 12px 24px -15px rgb(var(--body-button-rgb,var(--folio-rgb)) / 60%);
+    color:#faf2e6;
+  }
+  .tadeon-tdv2-sheet .tdv-sheet-tabs [data-sheet-content] :is(button.tdv-expression-quick,button.tdv-trace-branch,.tdv-acquisition > button,.tdv-tree-links > button):not(:disabled):hover::after { opacity:1; }
+}
+.tadeon-tdv2-sheet .tdv-sheet-tabs [data-sheet-content] :is(.tdv-expression-quick,.tdv-trace-branch,.tdv-acquisition > button,.tdv-tree-links > button):not(:disabled):active { translate:0 1px; box-shadow:inset 0 2px 5px #0007; }
+.tadeon-tdv2-sheet .tdv-sheet-tabs [data-sheet-content] :is(.tdv-expression-quick,.tdv-trace-branch,.tdv-acquisition > button,.tdv-tree-links > button):focus-visible { outline:2px solid #e7d9bd; outline-offset:2px; }
+.tadeon-tdv2-sheet .tdv-sheet-tabs [data-sheet-content] :is(.tdv-expression-quick,.tdv-trace-branch,.tdv-acquisition > button,.tdv-tree-links > button):disabled { opacity:.55; box-shadow:inset 0 1px #ffffff0b; }
+.tadeon-tdv2-sheet .tdv-sheet-tabs [data-sheet-content] :is(.tadeon-material-button,.tdv-trace-branch)[aria-pressed=true]:not([data-selection-rail] button,.tdv-phenomenon-switch button) { border-color:rgb(var(--body-button-rgb,var(--folio-rgb)) / 85%); background-color:rgb(var(--body-button-rgb,var(--folio-rgb)) / 20%); }
+/* Condições: a gravidade é comunicação visual, nunca penalidade adicional. */
+.tdv-condition-ribbon { gap:.4rem; padding:.45rem; align-items:center; border:1px solid #c9b58d36; border-radius:.85rem .3rem; background:radial-gradient(ellipse at 0 0,#b6a47e0d,transparent 70%),linear-gradient(145deg,#201e24,#13171b); }
+.tdv-condition-clear { flex:1 1 auto; min-height:44px; gap:.5rem; padding-inline:.45rem; color:#bbcab7; }
+.tdv-condition-clear svg { width:1.15rem; height:1.15rem; }
+.tdv-condition-ribbon .tdv-condition-chip { --condition-rgb:211 183 137; display:grid; grid-template-columns:1.65rem minmax(0,1fr); align-items:center; gap:.15rem .5rem; padding:.45rem .6rem; min-height:48px; flex:0 1 auto; border:1px solid rgb(var(--condition-rgb) / 39%); border-radius:.75rem .25rem; background:radial-gradient(ellipse at 0 0,rgb(var(--condition-rgb) / 13%),transparent 75%),#18191f; color:#eee3d2; transition:border-color 170ms ease,box-shadow 170ms ease; }
+.tdv-condition-ribbon .tdv-condition-chip[data-intensity="Grave"] { --condition-rgb:255 147 70; }
+.tdv-condition-ribbon .tdv-condition-chip[data-intensity="Crítica"] { --condition-rgb:255 78 107; }
+.tdv-condition-ribbon .tdv-condition-chip i { grid-row:1/3; width:1.5rem; height:1.5rem; border:0; border-radius:0; background:rgb(var(--condition-rgb)); mask:url('/icons/fio-mestre/fio.svg') center/contain no-repeat; transform:none; box-shadow:none; }
+.tdv-condition-ribbon .tdv-condition-chip[data-intensity="Grave"] i { mask-image:url('/icons/fio-mestre/dobra.svg'); }
+.tdv-condition-ribbon .tdv-condition-chip[data-intensity="Crítica"] i { mask-image:url('/icons/fio-mestre/ruptura.svg'); }
+.tdv-condition-ribbon .tdv-condition-chip strong { font:600 .95rem/1.2 var(--font-cinzel); }
+.tdv-condition-ribbon .tdv-condition-chip small { color:rgb(var(--condition-rgb)); font:.74rem/1.25 var(--font-inter); }
+.tdv-condition-ribbon .tdv-condition-chip[data-state=open] { border-color:rgb(var(--condition-rgb)); box-shadow:0 0 12px rgb(var(--condition-rgb) / 20%); }
+.tdv-condition-ribbon .tdv-condition-add { min-height:44px; margin-inline-start:auto; padding:.4rem .7rem; border:1px solid #c9b58d55; border-radius:.8rem .3rem; background:linear-gradient(165deg,#c9b58d18,#17191e); color:#e6d5b8; }
+.tdv-condition-popup { border:1px solid #d4aa8866; border-top:2px solid #d4aa88; border-radius:1rem .35rem 1rem .35rem; background:radial-gradient(ellipse at 100% 0,#d4aa8823,transparent 60%),#17171e; }
+.tdv-condition-popup header { position:relative; padding-right:2.7rem; }
+.tdv-condition-popup header::after { content:""; position:absolute; top:.2rem; right:0; width:2.3rem; height:2.3rem; background:#d4aa88; mask:url('/icons/fio-mestre/dobra.svg') center/contain no-repeat; }
+.tdv-condition-popup dl { padding:.6rem .7rem; border:1px solid #d4aa8838; border-radius:.7rem .25rem; background:#10141a80; }
+.tdv-condition-popup .tdv-condition-impact { padding:.55rem .65rem; border:1px solid #d4aa8855; border-radius:.7rem .25rem; background:#d4aa8812; }
+.tdv-condition-editor .tdv-choices > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.3rem; }
+.tdv-condition-editor .tdv-choices label > span { justify-content:center; border:1px solid #d4aa8844; border-radius:.65rem .25rem; padding:.35rem .25rem; background:#11151c; text-align:center; }
+.tdv-condition-editor .tdv-choices label:nth-child(1) { --folio-rgb:211 183 137; }
+.tdv-condition-editor .tdv-choices label:nth-child(2) { --folio-rgb:255 147 70; }
+.tdv-condition-editor .tdv-choices label:nth-child(3) { --folio-rgb:255 78 107; }
+.tdv-condition-editor .tdv-choices input:checked + span { border-color:rgb(var(--folio-rgb)); color:rgb(var(--folio-rgb)); background:rgb(var(--folio-rgb) / 12%); }
+@media(hover:hover) and (pointer:fine) { .tdv-condition-ribbon .tdv-condition-chip:hover { border-color:rgb(var(--condition-rgb) / 85%); box-shadow:0 4px 12px -7px rgb(var(--condition-rgb) / 35%); } }
+@container tdv-atlas (max-width:380px) { .tdv-condition-ribbon .tdv-condition-chip { flex:1 1 100%; } .tdv-condition-ribbon .tdv-condition-add { margin-inline-start:auto; } }
+/* Transformação: preserve a leitura dos nós em qualquer densidade, e o estado do percurso. */
+#tdv-arvores .tdv-tree-index button:focus-visible,#tdv-arvores .tdv-trace-branch:focus-visible { outline:2px solid #e7d9bd; outline-offset:2px; }
+#tdv-arvores .tdv-tree-loom path[data-lit=true] { filter:drop-shadow(0 0 2px rgb(var(--tree-ink) / 50%)); }
+#tdv-arvores .tdv-tree-reading dl > div:last-child { border-bottom:0; }
+#tdv-arvores .tdv-tree-links strong { flex-basis:100%; }
+.tdv-development-instrument[data-consolidated=true] .tdv-path-weave button[data-current=true]:not([aria-pressed=true])::before { background:#584b39; box-shadow:none; }
+@media(prefers-reduced-motion:reduce) {
+  .tadeon-tdv2-sheet .tdv-sheet-tabs [data-sheet-content] :is(.tadeon-material-button,.tdv-expression-quick,.tdv-trace-branch,.tdv-acquisition > button,.tdv-tree-links > button),.tadeon-tdv2-sheet .tdv-sheet-tabs [data-sheet-content] :is(.tdv-expression-quick,.tdv-trace-branch,.tdv-acquisition > button,.tdv-tree-links > button)::after,.tdv-condition-ribbon .tdv-condition-chip { transition:none; translate:none; }
+}
