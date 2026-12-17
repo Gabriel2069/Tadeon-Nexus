@@ -97,6 +97,30 @@ const correctionText = (payload: string) => {
   }
 };
 export { TdvDisclosure, TdvField, TdvSelect, TdvNumber, TdvCheck } from "./tdv2-fields";
+type FolioDestination = readonly [id: string, label: string];
+/** Local navigation: opens a folded Section and focuses its real heading. */
+function FolioIndex({ label, destinations }: { label: string; destinations: readonly FolioDestination[] }) {
+  return (
+    <nav className="tdv-action-index" aria-label={`Acesso rápido de ${label}`}>
+      {destinations.map(([id, title]) => (
+        <button key={id} type="button" aria-label={`Ir para ${title}`} onClick={(event) => {
+          const panel = event.currentTarget.closest('[role="tabpanel"]');
+          const target = panel?.querySelector<HTMLElement>("#" + id);
+          if (!target) return;
+          const folded = target.closest('[data-collapsed="true"]');
+          folded?.querySelector<HTMLButtonElement>('[data-sheet-fold-trigger]')?.click();
+          requestAnimationFrame(() => {
+            if (target instanceof HTMLDetailsElement) target.open = true;
+            const heading = target.matches("h2,h3") ? target : target.querySelector<HTMLElement>("h2,h3,summary,button");
+            (heading ?? target).focus({ preventScroll: true });
+            (heading ?? target).scrollIntoView({ block: "center" });
+          });
+        }}>{title}</button>
+      ))}
+    </nav>
+  );
+}
+
 export function Tdv2Sheet({
   name = "Personagem",
   presentation = "edit",
@@ -277,6 +301,11 @@ export function Tdv2Sheet({
         ))}
       </TabsList>
       <TabsContent value="pessoa" data-sheet-content>
+        <FolioIndex label="Feição" destinations={[
+          ["tdv-feicao", consolidated ? "Identidade" : "Pessoa"],
+          ...(consolidated ? [["tdv-atrito", "Atrito"]] as const : []),
+          ["tdv-marca", "Marca"], ["tdv-ancora", "Âncora"], ["tdv-vinculos", "Vínculos"], ["tdv-historia", "História"],
+        ]} />
         <div className="tdv-persona-layout" data-caderno={consolidated || undefined}>
           <div className="tdv-persona-column tdv-persona-column--identity">
             <Section variant="folio" id="tdv-feicao" title={consolidated ? "Identidade" : "Pessoa"}>
@@ -680,22 +709,10 @@ export function Tdv2Sheet({
         </Section>
       </TabsContent>
       <TabsContent value="constituicao" data-sheet-content>
-        {consolidated && <nav className="tdv-action-index" aria-label="Ir para instrumento de Ação">
-          {([["tdv-constituicao","Matrizes"],["tdv-alinhavos-title","Alinhavos"],["tdv-protecao","Proteção"],["tdv-motor","Consequência"]] as const).map(([id,label]) => (
-            <button key={id} type="button" onClick={(event) => {
-              const panel = event.currentTarget.closest('[role="tabpanel"]');
-              if (id === "tdv-alinhavos-title") {
-                panel?.querySelector<HTMLButtonElement>('#tdv-constituicao[data-collapsed="true"] [data-sheet-fold-trigger]')?.click();
-              }
-              requestAnimationFrame(() => {
-              const target = panel?.querySelector<HTMLElement>("#" + id);
-              const heading = target?.matches("h3") ? target : target?.querySelector<HTMLElement>("h2,button");
-              heading?.focus({preventScroll:true});
-              (heading ?? target)?.scrollIntoView({block:"center"});
-              });
-            }}>{label}</button>
-          ))}
-        </nav>}
+        <FolioIndex label="Ação" destinations={[
+          ["tdv-constituicao", "Matrizes"], ["tdv-alinhavos-title", "Alinhavos"],
+          ["tdv-protecao", "Proteção"], ["tdv-motor", "Consequência"],
+        ]} />
         <Section variant="folio" id="tdv-constituicao" title="Matrizes e Alinhavos">
           {initialUnlocked && (
             <p className="tdv-allocation-status" role="status">
@@ -1025,12 +1042,32 @@ export function Tdv2Sheet({
         </div>
       </TabsContent>
       <TabsContent value="expressao" data-sheet-content>
+        <FolioIndex label="Expressão" destinations={[
+          ...(consolidated ? [["tdv-composicao", "Composição"]] as const : []),
+          ["tdv-lavores", "Lavores"], ["tramas-fragmentos", "Tramas e Fragmentos"],
+          ["sec-armas", "Armas"], ["sec-inv", "Inventário"], ["tdv-permanencias", "Continuidade"],
+        ]} />
         {consolidated && <Section variant="folio" id="tdv-composicao" title="Composição de Nexo">
-          <div className="tdv-compose"><div aria-label="Intensidade">{["Repuxo","Tração","Estiramento"].map((label,i)=>
-            <button type="button" key={label} aria-pressed={intensityCost===i+1} onClick={()=>setIntensityCost(i+1)}>{label}</button>)}</div>
-            <output aria-live="polite"><b>{intensityCost}</b> / {stats.matrices.Nexo + 1} espaços
-              <span aria-hidden="true">{Array.from({length:stats.matrices.Nexo+1},(_,i)=><i key={i} data-used={i<intensityCost}/>)}</span>
-              <small>{intensityCost > stats.matrices.Nexo+1 ? "Excede a capacidade de Nexo" : "Ocupação de um padrão nessa intensidade"}</small>
+          <div className="tdv-compose" data-overflow={intensityCost > stats.matrices.Nexo + 1}>
+            <div role="group" aria-label="Intensidade">
+              {(["Repuxo", "Tração", "Estiramento"] as const).map((label, i) => (
+                <button type="button" key={label} aria-pressed={intensityCost === i + 1}
+                  data-exceeds={i + 1 > stats.matrices.Nexo + 1} onClick={() => setIntensityCost(i + 1)}>
+                  <span className="tdv-compose-knot" aria-hidden="true">
+                    <i className="tdv-official-sign" style={{ maskImage: `url(/icons/fio-mestre/${["fio", "malha", "dobra"][i]}.svg)` }} />
+                  </span>
+                  <strong>{label}</strong>
+                  <span className="tdv-compose-cost">{i + 1} {i === 0 ? "espaço" : "espaços"}</span>
+                </button>
+              ))}
+            </div>
+            <output aria-live="polite">
+              <strong className="tdv-compose-capacity-label">Capacidade de Nexo</strong>
+              <div className="tdv-compose-reading"><b>{intensityCost}</b><span> / {stats.matrices.Nexo + 1} espaços</span></div>
+              <div className="tdv-compose-weave" aria-hidden="true">
+                {Array.from({ length: stats.matrices.Nexo + 1 }, (_, i) => <i key={i} data-used={i < intensityCost} />)}
+              </div>
+              <small>{intensityCost > stats.matrices.Nexo + 1 ? "Excede a capacidade de Nexo" : "Ocupação de um padrão nessa intensidade"}</small>
             </output>
           </div>
         </Section>}
@@ -1041,10 +1078,14 @@ export function Tdv2Sheet({
           onChange={onChange}
           canEdit={canEdit}
           onUse={setExpressionUse}
+          beforeContinuity={(consolidated || presentation === "game") ? belongings : undefined}
         />
-        {(consolidated || presentation === "game") && belongings}
       </TabsContent>
       <TabsContent value="percurso" data-sheet-content>
+        <FolioIndex label="Transformação" destinations={[
+          ["tdv-desenvolvimento", "Desenvolvimento e PU"], ["tdv-trajetoria", "Trajetória"],
+          ...(consolidated ? [["tdv-arvores", "Árvores de Lavores"]] as const : []),
+        ]} />
         <Section variant="folio" id="tdv-desenvolvimento" title="Desenvolvimento e PU">
           <TdvDevelopment
             percent={stats.development}
@@ -1173,7 +1214,7 @@ export function Tdv2Sheet({
           >
             Investir PU
           </Button>
-          <details className="tdv-disclosure">
+          <details id="tdv-trajetoria" className="tdv-disclosure">
             <summary>Trajetória incorporada</summary>
             {consolidated ? <ol className="tdv-marco-ledger">
               {[...c.milestones].reverse().map((m, i) => {
