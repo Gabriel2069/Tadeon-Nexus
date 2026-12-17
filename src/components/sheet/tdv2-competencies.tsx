@@ -288,7 +288,7 @@ export function TdvDevelopment({
             </div>
           </div>
           <div className="tdv-development-budget">
-            <div><FioIcon name="PU" /><small>PU disponíveis</small><strong>{available}</strong></div>
+            <div><span className="tdv-official-sign" style={{maskImage:"url(/icons/fio-mestre/fio.svg)"}} aria-hidden="true" /><small>PU disponíveis</small><strong>{available}</strong></div>
             <div><span className="tdv-official-sign" style={{maskImage:"url(/icons/fio-mestre/dobra.svg)"}} aria-hidden="true" /><small>PU investidos</small><strong>{spent}</strong></div>
             <div><span className="tdv-official-sign" style={{maskImage:"url(/icons/fio-mestre/malha.svg)"}} aria-hidden="true" /><small>Orçamento acumulado</small><strong>{available + spent}</strong></div>
           </div>

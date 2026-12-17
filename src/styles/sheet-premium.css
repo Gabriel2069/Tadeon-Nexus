@@ -3368,7 +3368,7 @@
   .tdv-development-orbit { grid-column:1; grid-row:1/4; }
   .tdv-development-budget,.tdv-development-instrument[data-consolidated=true] .tdv-path-weave,.tdv-development-instrument[data-consolidated=true] .tdv-marco-reading { grid-column:2; }
   .tdv-development-instrument[data-consolidated=true] > p { grid-column:1/-1; }
-  .tdv-development-instrument[data-consolidated=true] .tdv-path-weave { grid-template-columns:repeat(5,minmax(0,1fr)); gap:.3rem; }
+  .tdv-development-instrument[data-consolidated=true] .tdv-path-weave { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.3rem; }
   .tdv-development-instrument[data-consolidated=true] .tdv-path-weave > div { padding:.15rem; }
   .tdv-development-instrument[data-consolidated=true] .tdv-path-weave button { min-height:44px; }
 }
@@ -3470,3 +3470,7 @@
   .tdv-development-commands button:not(:disabled):hover { border-color:#d6ba83; }
 }
 @media(prefers-reduced-motion:reduce) { .tdv-development-instrument[data-consolidated=true] .tdv-path-weave button::before { transition:none; } }
+
+@container tdv-atlas (min-width:920px) { .tdv-development-instrument[data-consolidated=true] .tdv-path-weave { grid-template-columns:repeat(5,minmax(0,1fr)); } }
+#tdv-arvores .tdv-tree-reading header { position:relative; padding-inline-end:2.6rem; }
+#tdv-arvores .tdv-tree-reading header::after { content:""; position:absolute; right:0; top:.1rem; width:2.2rem; height:2.2rem; background:rgb(var(--tree-ink)); mask:url('/icons/fio-mestre/malha.svg') center/contain no-repeat; opacity:.85; }
