@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { newTdvCharacter, finishCreation, constitution, advanceCapability, invest, grantMilestone, capabilityCost, grantPractice, NOVEMBER_REVISION } from "./tdv2";
+import { lavores } from "./tdv-lavor-catalog";
+import { acquireLavor, reverseProgression, newTdvCharacter, finishCreation, constitution, advanceCapability, invest, grantMilestone, capabilityCost, grantPractice, NOVEMBER_REVISION } from "./tdv2";
 import { novemberConstitution, previewNovember } from "./tdv-constitution-november";
 import { threatFrame, traceDirectEncounter } from "./tdv-encounter-trace";
 import catalog from "@/data/tdv-arsenal-v09.json";
@@ -98,5 +99,36 @@ describe("Caderno de novembro", () => {
     expect(new Set(gear.map((i) => i.group)).size).toBe(10);
     expect(new Set(catalog.items.map((i) => i.id)).size).toBe(60);
     expect(catalog.damageTypes).toHaveLength(12);
+  });
+});
+
+describe("aquisição no Atlas", () => {
+  const create = () => finishCreation(newTdvCharacter("reference", NOVEMBER_REVISION));
+  const node = (name: string) => lavores.find(n => n.name === name)!;
+  it("debita e cria um único cartão, com reversão integral", () => {
+    const base = create();
+    const next = acquireLavor(base, node("Linha de Cedência"));
+    expect(constitution(next).pu).toBe(8);
+    expect(next.records.at(-1)).toMatchObject({kind:"Lavor", name:"Linha de Cedência", fields:{Tipo:"Livre", Profundidade:"Fundação"}});
+    expect(() => acquireLavor(next, node("Linha de Cedência"))).toThrow();
+    const reversed = reverseProgression(next, "Investimento");
+    expect(reversed.records).toEqual(base.records);
+    expect(constitution(reversed).pu).toBe(10);
+  });
+  it("confere o Marco e o encadeamento mesmo quando há PU", () => {
+    let c = create();
+    expect(() => acquireLavor(c,node("Rastro da Falha"))).toThrow(/Marco 4/);
+    for (let i=0;i<4;i++) c=grantMilestone(c);
+    expect(() => acquireLavor(c,node("Rastro da Falha"))).toThrow(/Linha de Cedência/);
+    c=acquireLavor(acquireLavor(c,node("Linha de Cedência")),node("Rastro da Falha"));
+    expect(constitution(c).pu).toBe(23);
+    expect(() => reverseProgression(c,"Marco")).toThrow(/Marco 4/);
+  });
+  it("limita as compras ao saldo real sem alterar a ficha de entrada", () => {
+    let c=create();
+    const options=lavores.filter(n=>n.depth==="Fundação");
+    for (const n of options.slice(0,5)) c=acquireLavor(c,n);
+    expect(() => acquireLavor(c,options[5])).toThrow(/insuficientes/);
+    expect(c.records.filter(r=>r.id.startsWith("atlas:"))).toHaveLength(5);
   });
 });

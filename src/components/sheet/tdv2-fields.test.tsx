@@ -45,3 +45,13 @@ it("keeps native single-choice semantics and read-only boundaries", () => {
       ?.disabled,
   ).toBe(true);
 });
+
+it("keeps the official sign decorative and preserves the same accessible writing control", () => {
+  const change = vi.fn();
+  const { container } = render(<TdvInscription label="Origem" sign="fio" value="O cais" onChange={change} />);
+  const sign = container.querySelector(".tdv-inscription-sign");
+  expect(sign?.getAttribute("aria-hidden")).toBe("true");
+  expect((sign as HTMLElement).style.maskImage).toContain("/icons/fio-mestre/fio.svg");
+  fireEvent.click(screen.getByRole("button", { name: "Editar Origem" }));
+  expect(screen.getByRole("textbox", { name: "Origem" })).toBeTruthy();
+});

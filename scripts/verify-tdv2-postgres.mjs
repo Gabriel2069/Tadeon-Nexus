@@ -1,24 +1,14 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
-import { createRequire } from "node:module";
+import { build } from "esbuild";
+import { readFileSync } from "node:fs";
 const { PGlite } = await import(process.env.NEXUS_PGLITE_MODULE || "@electric-sql/pglite");
-const require = createRequire(import.meta.url);
 const testRoot = mkdtempSync(tmpdir() + "/tdv2-postgres-");
-import ts from "typescript";
-import { readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
-let engine = ts
-  .transpileModule(readFileSync("src/lib/tdv2.ts", "utf8"), {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
-  })
-  .outputText.replace(
-    'from "zod"',
-    "from " + JSON.stringify(pathToFileURL(require.resolve("zod")).href),
-  );
-writeFileSync(testRoot + "/engine.mjs", engine);
+await build({ entryPoints: ["src/lib/tdv2.ts"], outfile: testRoot + "/engine.mjs", bundle: true, platform: "node", format: "esm" });
 const {
-  newTdvCharacter,
+  acquireLavor, reverseProgression, newTdvCharacter,
   NOVEMBER_REVISION,
   resolveTest,
   finishCreation,
@@ -32,6 +22,8 @@ const {
   constitution,
   adoptFoundation,
 } = await import(pathToFileURL(testRoot + "/engine.mjs"));
+await build({ entryPoints: ["src/lib/tdv-lavor-catalog.ts"], outfile: testRoot + "/atlas.mjs", bundle: true, platform: "node", format: "esm" });
+const { lavores } = await import(pathToFileURL(testRoot + "/atlas.mjs"));
 const db = new PGlite();
 let checks = 0;
 const player = "00000000-0000-4000-8000-000000000001",
@@ -701,6 +693,37 @@ assert.deepEqual((await db.query("select public.get_caderno_sheet_original($1) a
 await auth(stranger);
 assert.equal((await db.query("select public.get_caderno_sheet_original($1) as original",[owned.id])).rows[0].original,null);
 checks += 4 + 2*converted.length;
+await db.exec("reset role");
+await db.exec(readFileSync("supabase/migrations/20261208140000_caderno_lavores.sql", "utf8"));
+await auth(player);
+const beforePurchase = (await db.query("select updated_at::text as stamp from character_sheets where id=$1", [datedId])).rows[0];
+const first = acquireLavor(observed, lavores[0]);
+assert.ok(await valid(first));
+const purchaseRow = (await writeDated(first, beforePurchase.stamp)).rows[0];
+assert.ok(purchaseRow);
+assert.equal((await writeDated(first, beforePurchase.stamp)).rows.length, 0);
+assert.equal(constitution(first).pu, constitution(observed).pu - 2);
+assert.equal(await valid({...first, records: observed.records}),false);
+assert.equal(await valid({...first, investments: observed.investments}),false);
+assert.equal(await valid({...first, investments:[...first.investments,first.investments.at(-1)]}),false);
+assert.equal(await valid({...first, investments:first.investments.map(i=>({...i,cost:1}))}),false);
+assert.deepEqual(reverseProgression(first,"Investimento").records,observed.records);
+const max = Array.from({length:20}).reduce(c=>grantMilestone(c),sealed);
+for (const node of lavores) {
+  let base = max;
+  for (const matrix of ["Ímpeto","Cadência","Nexo","Lastro"])
+    while (constitution(base).matrices[matrix]<3) base=advanceCapability(base,matrix,true);
+  function buyChain(c, n) {
+    if (c.investments.some(e=>e.kind==="Lavor" && e.target===n.name)) return c;
+    for (const name of n.parents) c=buyChain(c,lavores.find(l=>l.name===name));
+    return acquireLavor(c,n);
+  }
+  const acquired=buyChain(base,node);
+  assert.equal(await valid(acquired),true,node.name);
+  if(node.marco>0) assert.equal(await valid({...acquired,milestones:base.milestones.slice(0,node.marco-1)}),false,node.name);
+  checks++;
+}
+checks += 9;
 console.log(
   JSON.stringify({
     passed: true,
@@ -715,6 +738,7 @@ console.log(
       "20261103200854_tdv_foundation_viii",
       "20261203105225_tdv_november_revision",
       "20261204150000_caderno_character_sheets",
+      "20261208140000_caderno_lavores",
     ],
     originalsPreserved: true,
   }),

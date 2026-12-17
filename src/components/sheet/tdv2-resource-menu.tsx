@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { HeartPulse, Brain, Zap } from "lucide-react";
+import { FioIcon } from "./fio-icon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -30,7 +30,7 @@ export function TdvResourceActions({
   const nextMaximum = Math.max(0, base + draftModifier),
     key = name.toLowerCase(),
     ratio = Math.max(0, Math.min(1, value / Math.max(1, maximum))),
-    Icon = name === "PV" ? HeartPulse : name === "PI" ? Brain : Zap;
+    resourceName = name === "PV" ? "Vitalidade" : name === "PI" ? "Inteireza" : "Esforço";
   return (
     <>
       <div className="tdv-resource-operation">
@@ -73,11 +73,7 @@ export function TdvResourceActions({
                     className="tdv-resource-arc__fill"
                   />
                 </svg>
-                <strong
-                  style={{
-                    fontSize: value >= 1000 ? "26cqi" : value >= 100 ? "32cqi" : undefined,
-                  }}
-                >
+                <strong data-magnitude={value >= 1000 ? "large" : value >= 100 ? "medium" : undefined}>
                   {value}
                 </strong>
               </span>
@@ -91,7 +87,7 @@ export function TdvResourceActions({
             aria-label={`Reserva ${name}`}
           >
             <header>
-              <Icon aria-hidden="true" />
+              <FioIcon name={resourceName} />
               <small>{{ PV: "Vitalidade", PI: "Inteireza", PE: "Esforço" }[name] ?? name}</small>
               <strong>
                 {value}

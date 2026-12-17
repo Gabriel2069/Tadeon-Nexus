@@ -1,3 +1,5 @@
+import { acquireLavor } from "@/lib/tdv2";
+import { lavorRecordId } from "@/lib/tdv-lavor-catalog";
 import { TdvLavorTree } from "./tdv-lavor-tree";
 import {
   TdvFoundationConversion,
@@ -276,6 +278,7 @@ export function Tdv2Sheet({
       </TabsList>
       <TabsContent value="pessoa" data-sheet-content>
         <div className="tdv-persona-layout" data-caderno={consolidated || undefined}>
+          <div className="tdv-persona-column tdv-persona-column--identity">
             <Section variant="folio" id="tdv-feicao" title={consolidated ? "Identidade" : "Pessoa"}>
               <div className="tdv-feicao-spread">
                 {([
@@ -301,7 +304,7 @@ export function Tdv2Sheet({
                                 />
                               </TdvAction>;
                         })()}
-                        <FaceField label={label} short={key === "origin" || key === "occupation"} value={c.face[key]}
+                        <FaceField label={label} sign={key === "origin" ? "fio" : key === "occupation" ? "dobra" : key === "conviction" ? "malha" : "ruptura"} short={key === "origin" || key === "occupation"} value={c.face[key]}
                           onChange={v => face(key,v)} disabled={disabled} />
                       </div>)}
                     </div>
@@ -386,14 +389,19 @@ export function Tdv2Sheet({
                   </Button>
                 )}
             </Section>
+          </div>
+          <div className="tdv-persona-column tdv-persona-column--relations">
           <Section variant="folio" id="tdv-ancora" title="Âncora">
             {consolidated ? <>
+              <div className="tdv-anchor-reading">
+                <div className="tdv-anchor-identity" aria-hidden="true"><span className="tdv-official-sign" style={{maskImage:"url(/icons/fio-mestre/ancora.svg)"}} /></div>
               <div className="tdv-grid">
                 {([["element", "Elemento"], ["detail", "Significado"], ["scope", "Alcance"]] as const).map(([key, label]) => (
                   <FaceField key={key} label={label} value={c.face.anchor[key] ?? ""}
                     onChange={value => upd("face", { ...c.face, anchor: { ...c.face.anchor, [key]: value } })}
                     disabled={disabled} />
                 ))}
+              </div>
               </div>
               <TdvDisclosure initiallyOpen={false}><summary>Aplicar a Âncora</summary>
                 <p>Uma vez por rodada, reduza à metade o dano elegível à Inteireza, arredondando para cima. Role d4. Com 1, aplique o dano reduzido a PI. Com 2, aplique a PE ou escolha PI. Com 3, aplique a PV. Com 4, anule o dano. O excedente de PE ou PV retorna a PI. Gastos voluntários de PI ficam fora desse procedimento.</p>
@@ -489,9 +497,8 @@ export function Tdv2Sheet({
             </div></>}
           </Section>
           {consolidated ? null : personaExtra}
-        </div>
         <Section variant="folio" id="tdv-vinculos" title="Vínculos">
-          <div className="tdv-folios tdv-link-list">
+          <div className="tdv-folios tdv-link-list" data-weave={consolidated || undefined}>
             {c.face.links.map((link, index) => (
               <TdvDisclosure
                 key={link.id}
@@ -506,7 +513,13 @@ export function Tdv2Sheet({
               >
                 <summary className="tdv-link-summary">
                   <span className="tdv-link-emblem" aria-hidden="true">
-                    <svg viewBox="0 0 48 48">
+                    {consolidated ? <svg viewBox="0 0 48 48" className="tdv-bond-cord">
+                      <circle cx="5" cy="24" r="3"/><circle cx="43" cy="24" r="3"/>
+                      {(link.grade ?? BOND_GRADES.findIndex(s => s === link.state)) < 1 ?
+                        <path d="M8 24h12m8 0h12" strokeDasharray="3 3"/> :
+                        Array.from({length:link.grade ?? BOND_GRADES.findIndex(s => s === link.state)}, (_,i) =>
+                          <path key={i} d={["M8 24 Q16 10 24 24 T40 24","M8 24 Q16 38 24 24 T40 24","M8 24 Q20 20 24 24 T40 24"][i]}/>)}
+                    </svg> : <svg viewBox="0 0 48 48">
                       <circle cx="11" cy="24" r="5" />
                       <circle cx="37" cy="24" r="5" />
                       <path
@@ -516,7 +529,7 @@ export function Tdv2Sheet({
                             : "M16 24c7-15 9 15 16 0M16 24c7 15 9-15 16 0"
                         }
                       />
-                    </svg>
+                    </svg>}
                   </span>
                   <strong>{link.node.trim() || `Vínculo ${index + 1}`}</strong>
                   <small>{link.nature.trim() || "Definir relação"}</small>
@@ -567,28 +580,22 @@ export function Tdv2Sheet({
                         short={key === "node" || key === "nature"}
                       />
                     ))}
-                    <TdvSelect
-                      label={`${consolidated ? "Grau" : "Estado"} do vínculo ${index + 1}`}
-                      value={bondLabel(c, link)}
+                    {consolidated ? (
+                      <div className="tdv-bond-knots" role="group" aria-label={`Grau do vínculo ${index + 1}`}>
+                        {CADERNO_BOND_LABELS.map((label, grade) => (
+                          <button type="button" key={grade} aria-label={label} aria-pressed={bondLabel(c, link) === label}
+                            disabled={disabled || (c.ready && !isMaster)}
+                            onClick={() => upd("face", { ...c.face, links: c.face.links.map(l => l.id === link.id
+                              ? { ...l, grade, state: BOND_GRADES[grade] } : l) })}>
+                            <b>{grade ? "d" + (2 * grade + 2) : "∅"}</b><span>{label.split(" · ")[1]}</span>
+                          </button>
+                        ))}
+                      </div>
+                    ) : <TdvSelect label={`Estado do vínculo ${index + 1}`} value={bondLabel(c, link)}
                       options={c.foundation ? BOND_GRADES : LINK_STATES}
-                      onChange={(v) =>
-                        upd("face", {
-                          ...c.face,
-                          links: c.face.links.map((l) =>
-                            l.id === link.id
-                              ? {
-                                  ...l,
-                                  state: consolidated ? BOND_GRADES[CADERNO_BOND_LABELS.findIndex(label => label === v)] : v as typeof link.state,
-                                  ...(c.foundation
-                                    ? { grade: (consolidated ? CADERNO_BOND_LABELS : BOND_GRADES).findIndex((s) => s === v) }
-                                    : {}),
-                                }
-                              : l,
-                          ),
-                        })
-                      }
-                      disabled={disabled || Boolean(c.foundation && c.ready && !isMaster)}
-                    />
+                      onChange={v => upd("face", { ...c.face, links: c.face.links.map(l => l.id === link.id
+                        ? { ...l, state: v as typeof link.state, ...(c.foundation ? { grade: BOND_GRADES.findIndex(s => s === v) } : {}) } : l) })}
+                      disabled={disabled || Boolean(c.foundation && c.ready && !isMaster)} />}
                   </div>
                   <TdvBondProgress
                     character={c}
@@ -618,8 +625,10 @@ export function Tdv2Sheet({
               </TdvDisclosure>
             ))}
           </div>
+          {!c.face.links.length && <p className="tdv-empty-reading">Nenhum vínculo registrado.</p>}
           <Button
             variant="outline"
+            className="tdv-new-bond"
             disabled={disabled || c.face.links.length >= 50}
             onClick={() => {
               const id = uid();
@@ -645,6 +654,8 @@ export function Tdv2Sheet({
             Novo vínculo
           </Button>
         </Section>
+          </div>
+        </div>
         {consolidated && narrative ? <TdvDisclosure initiallyOpen={false}>
           <summary>História e anotações da personagem</summary>{narrative}
         </TdvDisclosure> : narrative}
@@ -1025,7 +1036,6 @@ export function Tdv2Sheet({
         </Section>}
         {!consolidated && presentation !== "game" && belongings}
         <TdvActiveExpressions character={c} onChange={onChange} canEdit={canEdit} />
-        {consolidated && <TdvLavorTree />}
         <TdvRecordCollection
           character={c}
           onChange={onChange}
@@ -1040,6 +1050,7 @@ export function Tdv2Sheet({
             percent={stats.development}
             available={stats.pu}
             spent={stats.spent}
+            history={c.milestones}
             milestonePU={c.foundation?.revision === "TDV-2026-11-23" ? 4 : c.foundation ? 3 : 2}
           />
           <TdvDevelopmentPreview character={c} />
@@ -1164,10 +1175,16 @@ export function Tdv2Sheet({
           </Button>
           <details className="tdv-disclosure">
             <summary>Trajetória incorporada</summary>
-            {c.milestones.map((m, i) => (
-              <p key={m.id}>
-                {(i + 1) * 5}% · {m.event} · {m.incorporation}
-              </p>
+            {consolidated ? <ol className="tdv-marco-ledger">
+              {[...c.milestones].reverse().map((m, i) => {
+                const number = c.milestones.length - i;
+                return <li key={m.id} data-boundary={number % 4 === 0}>
+                  <b>{number}</b><div><strong>{m.event}</strong><p>{m.incorporation}</p></div>
+                  <small>{number * 5}% · +{number % 4 === 0 ? 6 : 4} PU</small>
+                </li>;
+              })}
+            </ol> : c.milestones.map((m, i) => (
+              <p key={m.id}>{(i + 1) * 5}% · {m.event} · {m.incorporation}</p>
             ))}
             {c.corrections?.map((item) => (
               <p key={item.id}>
@@ -1183,6 +1200,20 @@ export function Tdv2Sheet({
             ))}
           </details>
         </Section>
+        {consolidated && <TdvLavorTree character={c} canEdit={!disabled}
+          onBuy={node => run(() => acquireLavor(c, node))}
+          onOpen={node => {
+            setTab("expressao");
+            setGameTab("expressao");
+            requestAnimationFrame(() => {
+              document.querySelector<HTMLElement>("#tdv-lavores h2")?.focus({preventScroll: true});
+              requestAnimationFrame(() => {
+                const card = document.getElementById("record-" + lavorRecordId(node));
+                card?.focus({preventScroll: true});
+                card?.scrollIntoView({block: "center"});
+              });
+            });
+          }} />}
       </TabsContent>
     </Tabs>
   );
@@ -1290,6 +1321,12 @@ export function Tdv2Sheet({
             canEdit={canEdit && !initialDraft}
             canAdjudicate={isMaster}
             physical={presentation === "game" && gameProfile === "fisico"}
+            onInspectAnchor={() => {
+              if (presentation === "game") {
+                setGameTab("pessoa");
+                setGameToolsOpen(true);
+              } else setTab("pessoa");
+            }}
             onInspectState={() => {
               if (presentation === "game") {
                 setGameTab("constituicao");

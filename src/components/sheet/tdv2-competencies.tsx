@@ -240,13 +240,18 @@ export function TdvDevelopment({
   percent,
   available,
   spent,
-  milestonePU = 2,
+  milestonePU = 2, history = [],
 }: {
+  history?: { event: string; incorporation: string }[];
   percent: number;
   available: number;
   spent: number;
   milestonePU?: number;
 }) {
+  const [inspected, setInspected] = useState<number | null>(null);
+  const current = percent / 5;
+  const mark = inspected ?? current;
+  const past = mark > 0 && mark <= current ? history[mark - 1] : undefined;
   const band =
     milestonePU >= 3
       ? percent < 20
@@ -287,7 +292,25 @@ export function TdvDevelopment({
           </span>
         </div>
       </div>
-      <div
+      {milestonePU === 4 ? <>
+        <div className="tdv-path-weave" role="group" aria-label="Consultar um Marco da trajetória">
+          {Array.from({length:5}, (_, band) => <div key={band}>
+            <small>{band*4 + 1} a {(band+1)*4}</small>
+            <div>{Array.from({length:4}, (_, pos) => {
+              const n = band*4 + pos+1;
+              return <button type="button" key={n} aria-label={`Consultar Marco ${n}`}
+                aria-pressed={mark === n} data-past={n <= current} data-gate={n % 4 === 0}
+                onClick={() => setInspected(n)}>{n}</button>;
+            })}</div>
+          </div>)}
+        </div>
+        <output className="tdv-marco-reading" aria-live="polite"><FioIcon name={mark % 4 === 0 && mark > 0 ? "Patamar" : "Marco"}/>
+          <div><small>{mark === current ? "Marco atual" : mark < current ? "Marco alcançado" : "Marco futuro"}</small>
+          <strong>{past?.event ?? (mark === 0 ? "Criação da personagem" : "Marco " + mark)}</strong>
+          <p>{past?.incorporation || (mark === 0 ? "Fundação" : mark === 4 ? "Abre Desdobramento" : mark === 12 ? "Abre Culminância" : "Patamar " + Math.floor(mark/4))}</p></div>
+          <b>{mark === 0 ? 10 : mark % 4 === 0 ? "+6" : "+4"} PU</b>
+        </output>
+      </> : <>      <div
         className="tdv-development-track"
         role="progressbar"
         aria-label="Desenvolvimento"
@@ -302,6 +325,7 @@ export function TdvDevelopment({
       <div className="tdv-development-landmarks" aria-hidden="true">
         {(milestonePU === 4 ? [0,20,40,60,80,100] : [0,25,50,75,100]).map(n=><span key={n}>{n}%</span>)}
       </div>
+</>}
       <p>
         {milestonePU === 4 ? "Caderno de novembro · 10 PU na criação, 4 por Marco e mais 2 por novo Patamar." : `Marcos de 5% · ${milestonePU} PU por Marco.`} A faixa orienta o desenvolvimento; não acrescenta
         bônus aos testes.

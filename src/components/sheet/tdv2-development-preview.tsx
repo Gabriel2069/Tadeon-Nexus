@@ -37,6 +37,13 @@ export function TdvDevelopmentPreview({ character }: { character: TdvCharacter }
             </button>
           ))}
         </div>}
+        {consolidated && <section className="tdv-marco-reading" aria-live="polite">
+          <FioIcon name="Marco" /><div><small>{marco === origin ? "Marco atual" : "Marco projetado"}</small>
+          <strong>{marco} · Patamar {projection.patamar}</strong>
+          <p>{marco === 0 ? "Criação · Fundação disponível" : marco === 4 ? "Abre Desdobramento" : marco === 12 ? "Abre Culminância" :
+            marco === 20 ? "Desenvolvimento completo" : marco % 4 === 0 ? "Novo Patamar · nova oportunidade de Reforço por reserva" : "Avanço de 5% no Desenvolvimento"}</p></div>
+          <b>{marco === 0 ? "10" : marco % 4 === 0 ? "+6" : "+4"} PU</b>
+        </section>}
         <table>
           <caption>Reservas · Patamar {projection.patamar}</caption>
           <thead>

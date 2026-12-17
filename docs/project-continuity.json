@@ -1595,7 +1595,7 @@
         "docs/v4/ENGENHARIA_NOVEMBRO.md",
         "scripts/verify-tdv-november.mjs"
       ],
-      "checkpoint": "DEC-033: instrumentos e estados; quatro guias, Cena incorporada em Ação, mesmos dados/motor no jogo. Gates e publicação próprios na PR; não certifica V4 integral. docs/v4/FICHA_INSTRUMENTOS_E_ESTADOS.md Revisão do Caderno de novembro: Feição com quadros independentes, atalhos de Ação, prévia de espaços de Nexo, relações das nove árvores do Atlas e projeção de Marcos. Aquisição de Lavores segue pendente. Kit Fio-Mestre 1.3 aplicado à ficha. O Enlace aceita gasto declarado de Atrito na resolução. As árvores destacam ascendentes e descendentes, e a projeção permite saltar entre Patamares."
+      "checkpoint": "DEC-033: instrumentos e estados; quatro guias, Cena incorporada em Ação, mesmos dados/motor no jogo. Gates e publicação próprios na PR; não certifica V4 integral. docs/v4/FICHA_INSTRUMENTOS_E_ESTADOS.md Revisão do Caderno de novembro: Feição com quadros independentes, atalhos de Ação, prévia de espaços de Nexo, relações das nove árvores do Atlas e projeção de Marcos. Aquisição ordinária em Transformação vinculada ao Marco real, aos antecedentes e à Matriz permanente. A compra registra o Lavor em Expressão e investe os PU na mesma gravação. Kit Fio-Mestre 1.3 aplicado à ficha. O Enlace aceita gasto declarado de Atrito na resolução. As árvores destacam ascendentes e descendentes, e a projeção permite saltar entre Patamares."
     },
     {
       "id": "NEX-047",

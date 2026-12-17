@@ -1,6 +1,6 @@
 import type { TdvRollReading } from "./tdv2-test-panel";
 import { useState } from "react";
-import { Activity, Backpack, Layers3, Sprout, UserRound, Search } from "lucide-react";
+import { Backpack, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -159,13 +159,13 @@ export function TdvGamePanel({
       <nav className="tdv-game-toolbelt" aria-label="Ferramentas da personagem">
         {(
           [
-            ["pessoa", "Feição", UserRound],
-            ["equipamento", "Equipamento", Backpack],
-            ["expressao", "Expressão", Layers3],
-            ["constituicao", "Ação", Activity],
-            ["percurso", `${s.pu} PU · ${s.development}%`, Sprout],
+            ["pessoa", "Feição", "fio"],
+            ["equipamento", "Equipamento", "folga"],
+            ["expressao", "Expressão", "malha"],
+            ["constituicao", "Ação", "ruptura"],
+            ["percurso", `${s.pu} PU · ${s.development}%`, "dobra"],
           ] as const
-        ).map(([tab, label, Icon]) => (
+        ).map(([tab, label, sign]) => (
           <Button
             key={tab}
             aria-label={label}
@@ -173,7 +173,7 @@ export function TdvGamePanel({
             variant="ghost"
             onClick={() => onOpen(tab)}
           >
-            <Icon aria-hidden="true" />
+            <span className="tdv-official-sign tdv-game-sign" style={{maskImage:`url(/icons/fio-mestre/${sign}.svg)`}} aria-hidden="true" />
             <span>
               {tab === "equipamento" ? "Itens" : tab === "percurso" ? `${s.pu} PU` : label}
             </span>

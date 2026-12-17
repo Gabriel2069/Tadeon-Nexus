@@ -155,7 +155,8 @@ export function Section({
   const engraving = ({
     "tdv-feicao": "lente-de-observacao",
     "tdv-constituicao": "feixe-em-tensao",
-    "tdv-arvores": "trama-seccionada",
+    "tdv-composicao": "trama-seccionada",
+    "tdv-arvores": "rastro-de-propagacao",
     "tdv-desenvolvimento": "rastro-de-propagacao",
   } as Record<string, string>)[presentationKey];
   const storageKey = `tadeon.sheet.section:${presentationKey}`;
