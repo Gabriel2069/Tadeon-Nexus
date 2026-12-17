@@ -2105,7 +2105,7 @@
 .tdv-tabs--sheet > button { display: grid; place-items: center; align-content: center; gap: .3rem; min-width: 0; min-height: 60px; padding: .4rem .05rem; white-space: normal; font: .75rem/1.1 var(--font-inter); }
 .tdv-tabs--sheet > button > span { white-space: normal; hyphens: auto; text-align: center; }
 .tdv-tabs--sheet > button > svg { width: 1.25rem; height: 1.25rem; stroke-width: 1.4; }
-.tdv-tabs--sheet .tadeon-selection-plate { border-radius: .65rem .2rem; background: linear-gradient(150deg,rgb(var(--folio-rgb) / 24%),rgb(var(--folio-rgb) / 6%)); box-shadow: inset 0 1px rgb(var(--folio-rgb) / 25%),inset 0 -2px rgb(var(--folio-rgb) / 75%),0 4px 16px -8px rgb(var(--folio-rgb) / 48%); }
+.tdv-tabs--sheet .tadeon-selection-plate { border-radius: .75rem .3rem; background: linear-gradient(150deg,rgb(var(--folio-rgb) / 24%),rgb(var(--folio-rgb) / 6%)); box-shadow: inset 0 1px rgb(var(--folio-rgb) / 25%),inset 0 -2px rgb(var(--folio-rgb) / 75%),0 4px 16px -8px rgb(var(--folio-rgb) / 48%); }
 .tadeon-tdv2-sheet .tadeon-sheet-section--folio { --section-rgb: var(--folio-rgb); --sheet-section-radius: 1.15rem .4rem 1.15rem .4rem; --sheet-section-border: rgb(var(--section-rgb) / 26%); --sheet-section-surface: radial-gradient(ellipse at 95% 0,rgb(var(--section-rgb) / 10%),transparent 52%),linear-gradient(150deg,#1a2023,#101418 62%,#0d1216); --sheet-section-shadow: inset 0 1px rgb(233 227 213 / 6%),0 12px 32px -24px #000; padding: clamp(.85rem,1.8cqi,1.25rem); overflow: visible; }
 .tadeon-tdv2-sheet .tadeon-sheet-section--folio::before,.tadeon-tdv2-sheet .tadeon-sheet-section--folio::after { content: none; }
 .tadeon-tdv2-sheet .tadeon-sheet-section__heading { gap: .5rem; margin-bottom: .65rem; padding-bottom: .5rem; }
@@ -2670,7 +2670,7 @@
 
  .tdv-sheet-tabs { grid-template-columns: minmax(0,1fr); gap: 1rem; }
  .tdv-sheet-tabs > .tdv-tabs--sheet { grid-template-columns: repeat(4,minmax(0,1fr)); position: sticky; top: var(--sheet-sticky-top,5rem); z-index: 5; }
- .tdv-tabs--sheet > button { display:flex; justify-content:center; min-height: 52px; gap:.6rem; font: 600 1.15rem/1.1 var(--font-cinzel); }
+ .tdv-tabs--sheet > button { display:flex; justify-content:center; min-height: 52px; gap:.6rem; font: 600 clamp(.95rem,1.65cqi,1.15rem)/1.1 var(--font-cinzel); }
  .tdv-tabs--sheet > button > span { white-space: nowrap; }
  .tdv-sheet-tabs > [data-slot="tabs-content"] { grid-column: 1; margin-top: 0; }
  .tdv-cockpit { grid-template-columns: minmax(0,1fr) minmax(12rem,.35fr); }
@@ -3021,7 +3021,7 @@
 .tdv-link-list[data-weave] .tdv-link-folio { position:relative; }
 .tdv-link-list[data-weave] .tdv-link-folio::before { content:""; position:absolute; inset-inline-start:-.8rem; top:2rem; width:.8rem; height:1px; background:rgb(var(--link-rgb) / 60%); pointer-events:none; }
 .tdv-new-bond { margin-top:.65rem; min-height:44px; }
-.tdv-pocket-meter { display:block; width:100%; height:3px; border-radius:3px; overflow:hidden; background:currentColor; background:color-mix(in srgb,currentColor 16%,transparent); margin-top:.35rem; }
+.tdv-pocket-meter { display:block; width:100%; height:3px; border-radius:3px; overflow:hidden; background:color-mix(in srgb,currentColor 16%,transparent); margin-top:.35rem; }
 .tdv-pocket-meter > i { display:block; height:100%; border-radius:inherit; background:currentColor; transition:width 240ms cubic-bezier(.22,1,.36,1); }
 .tdv-pocket-reserves [data-reserve="pv"] { color:#e17984; }
 .tdv-pocket-reserves [data-reserve="pi"] { color:#89bed2; }
@@ -3031,16 +3031,14 @@
 .tdv-resource-step,.tdv-atrito button,.tdv-context-action,.tdv-competency__die { transition:background-color 180ms ease,box-shadow 180ms ease,border-color 180ms ease; }
 @container tdv-atlas (min-width:700px) {
   .tdv-anchor-reading { grid-template-columns:auto minmax(0,1fr); align-items:center; }
-  .tdv-play-presence .tdv-cockpit { grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); }
+  .tdv-play-presence .tdv-cockpit { grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); }
   .tdv-play-presence .tdv-domain-instrument { border:1px solid #d9d7a426; border-radius:.85rem .3rem; padding:.65rem; background:radial-gradient(ellipse at 0 0,#74242d18,transparent 65%),#13181c; }
   .tdv-play-presence .tdv-resource { padding:.5rem .55rem; }
   .tdv-play-presence .tdv-resource h2 { gap:.3rem; font-size:1.05rem; }
   .tdv-play-presence .tdv-resource h2 > span { flex-direction:row; align-items:center; }
   .tdv-play-presence .tdv-resource-operation { grid-template-columns:minmax(0,1fr) minmax(0,1fr); margin-top:.15rem; }
-  .tdv-play-presence .tdv-resource-operation .tdv-resource-value { grid-column:1/-1; grid-row:1; display:flex; justify-content:center; align-items:baseline; gap:.3rem; min-height:44px; }
-  .tdv-play-presence .tdv-resource-dial { display:inline; width:auto; aspect-ratio:auto; container-type:normal; }
-  .tdv-play-presence .tdv-resource-dial > svg { display:none; }
-  .tdv-play-presence .tdv-resource-dial > strong { position:static; translate:none; font:600 1.65rem/1.15 var(--font-cinzel); }
+  .tdv-play-presence .tdv-resource-operation .tdv-resource-value { grid-column:1/-1; grid-row:1; min-height:44px; }
+  .tdv-play-presence .tdv-resource-dial { max-width:6.5rem; }
   .tdv-play-presence .tdv-resource-value > small { display:none; }
   .tdv-play-presence .tdv-resource-operation .tdv-resource-step { grid-row:2; min-height:44px; min-width:0; }
 }
@@ -3064,3 +3062,34 @@
 @container tdv-atlas (min-width:660px) { .tdv-presence-state { grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); } }
 @media(hover:hover) and (pointer:fine) { .tdv-anchor-shortcut:hover { border-color:#91b19e95; background-color:#4f6e5d35; } }
 @media(prefers-reduced-motion:reduce) { .tdv-anchor-shortcut { transition:none; } }
+
+/* Motion local: entry of a folio, tactile controls and the existing official weaving. */
+.tadeon-tdv2-sheet[data-folio="pessoa"] { --folio-rgb: 153 190 164; }
+.tadeon-tdv2-sheet[data-folio="constituicao"] { --folio-rgb: 208 151 139; }
+.tadeon-tdv2-sheet[data-folio="expressao"] { --folio-rgb: 182 163 209; }
+.tadeon-tdv2-sheet[data-folio="percurso"] { --folio-rgb: 216 188 132; }
+.tdv-tabs--sheet > button { transition:color 180ms ease,background-color 180ms ease; }
+.tdv-tabs--sheet > button .tdv-tab-sign { transition:opacity 180ms ease,transform 220ms cubic-bezier(.2,.7,.3,1); }
+.tdv-tabs--sheet > button[data-state="active"] .tdv-tab-sign { opacity:1; }
+.tdv-tabs--sheet > button[data-state="inactive"] .tdv-tab-sign { opacity:.72; }
+.tdv-tabs--sheet > button:focus-visible { outline:2px solid #d9d7a4; outline-offset:-3px; }
+.tadeon-tdv2-sheet .tadeon-sheet-section--folio .tdv-card-watermark { opacity:.07; }
+.tadeon-tdv2-sheet .tadeon-sheet-section--folio .tadeon-sheet-section__heading { border-bottom-color:rgb(var(--section-rgb) / 20%); }
+.tdv-anchor-reading .tdv-anchor-identity { background:radial-gradient(ellipse,#4f6e5d40,transparent 75%); }
+.tdv-link-summary .tdv-link-emblem { transition:color 180ms ease,transform 220ms cubic-bezier(.2,.7,.3,1); }
+.tdv-link-folio[open] .tdv-link-emblem { color:#e9e3d5; }
+.tdv-resource-step:not(:disabled):active,.tdv-atrito button:not(:disabled):active { box-shadow:inset 0 2px 7px #0005; }
+.tdv-resource-level > span { transition:width 240ms cubic-bezier(.22,1,.36,1); }
+@media(hover:hover) and (pointer:fine) {
+  .tdv-tabs--sheet > button:hover .tdv-tab-sign { opacity:1; transform:translateY(-1px); }
+  .tdv-link-summary:hover .tdv-link-emblem { transform:scale(1.06); }
+  .tdv-resource-value:hover { background-color:rgb(var(--resource-rgb) / 7%); }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .tdv-sheet-tabs > [data-slot="tabs-content"][data-state="active"] { animation:tdv-folio-arrival 220ms cubic-bezier(.2,.7,.3,1) both; }
+  @keyframes tdv-folio-arrival { from { opacity:.76; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+}
+@media(prefers-reduced-motion:reduce) {
+  .tdv-tabs--sheet > button,.tdv-tabs--sheet > button .tdv-tab-sign,.tdv-link-summary .tdv-link-emblem,.tdv-resource-level > span { transition:none; }
+  .tdv-tabs--sheet > button:hover .tdv-tab-sign,.tdv-link-summary:hover .tdv-link-emblem { transform:none; }
+}
