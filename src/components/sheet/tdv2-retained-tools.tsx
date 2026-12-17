@@ -1,4 +1,5 @@
 import { TdvArsenal } from "./tdv-arsenal";
+import { lavorByName } from "@/lib/tdv-lavor-catalog";
 import { SelectionPlate } from "@/components/selection-plate";
 import { useState, useRef } from "react";
 import { DialogClose } from "@/components/ui/dialog";
@@ -219,6 +220,15 @@ const cadernoCampos: Partial<Record<TdvRecord["kind"], Record<string, string[]>>
   },
 };
 /** Separate, always visible homes for the player's acquired works and phenomena. */
+// Sinais do mesmo repertório autoral empregado na árvore e nos fólios.
+function recordSign(record: TdvRecord): string {
+  if (record.kind === "Lavor") {
+    const territory = lavorByName.get(record.name)?.territory;
+    return territory === "INTERVIR" ? "ruptura" : territory === "COMPREENDER" ? "veu" : "sutura";
+  }
+  return ({ Trama: "malha", Fragmento: "dobra", Selo: "ancora", Reputação: "reverbero", Preparo: "fio", Costura: "sutura", Resto: "folga" } as Partial<Record<TdvRecord["kind"], string>>)[record.kind] ?? "fio";
+}
+
 export function TdvRecordCollection({
   character: c,
   onChange,
@@ -366,7 +376,10 @@ export function TdvRecordCollection({
                   key={record.id} id={"record-" + record.id} tabIndex={-1}
                 >
                   <header className="tdv-record-heading">
-                    <span>{record.kind}</span>
+                    <span className="tdv-record-kind">
+                      <i aria-hidden="true" className="tdv-official-sign" style={{ maskImage: `url(/icons/fio-mestre/${recordSign(record)}.svg)` }} />
+                      {record.kind}
+                    </span>
                     {["Lavor", "Trama", "Fragmento", "Selo"].includes(record.kind) && (
                       <Button
                         className="tdv-expression-quick"
