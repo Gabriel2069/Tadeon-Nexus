@@ -1084,7 +1084,7 @@ export function Tdv2Sheet({
       </TabsContent>
       <TabsContent value="percurso" data-sheet-content>
         <FolioIndex label="Transformação" destinations={[
-          ["tdv-desenvolvimento", "Desenvolvimento e PU"], ["tdv-trajetoria", "Trajetória", "tdv-desenvolvimento"],
+          ["tdv-desenvolvimento", "Desenvolvimento e PU"], ["tdv-trajetoria", "Trajetória"],
           ...(consolidated ? [["tdv-arvores", "Árvores de Lavores"]] as const : []),
         ]} />
         <Section variant="folio" id="tdv-desenvolvimento" title="Desenvolvimento e PU">
@@ -1095,6 +1095,7 @@ export function Tdv2Sheet({
             history={c.milestones}
             milestonePU={c.foundation?.revision === "TDV-2026-11-23" ? 4 : c.foundation ? 3 : 2}
           />
+          <div className="tdv-development-commands">
           <TdvDevelopmentPreview character={c} />
           <TdvFoundationConversion
             character={c}
@@ -1215,32 +1216,40 @@ export function Tdv2Sheet({
           >
             Investir PU
           </Button>
-          <details id="tdv-trajetoria" className="tdv-disclosure">
-            <summary>Trajetória incorporada</summary>
+          </div>
+        </Section>
+        <Section variant="folio" id="tdv-trajetoria" title="Trajetória">
+          <div className="tdv-trajectory-ledger">
             {consolidated ? <ol className="tdv-marco-ledger">
               {[...c.milestones].reverse().map((m, i) => {
                 const number = c.milestones.length - i;
                 return <li key={m.id} data-boundary={number % 4 === 0}>
-                  <b>{number}</b><div><strong>{m.event}</strong><p>{m.incorporation}</p></div>
+                  <b>{number}</b><div><small>Marco {number}{number % 4 === 0 ? " · Patamar " + number / 4 : ""}</small><strong>{m.event}</strong><p>{m.incorporation}</p></div>
                   <small>{number * 5}% · +{number % 4 === 0 ? 6 : 4} PU</small>
                 </li>;
               })}
+              <li data-origin="true"><b>0</b><div><strong>Criação</strong><p>Fundação disponível</p></div><small>+10 PU</small></li>
             </ol> : c.milestones.map((m, i) => (
               <p key={m.id}>{(i + 1) * 5}% · {m.event} · {m.incorporation}</p>
             ))}
-            {c.corrections?.map((item) => (
-              <p key={item.id}>
-                {item.kind} revertido · {new Date(item.at).toLocaleDateString("pt-BR")}
-                <br />
-                {correctionText(item.payload)}
-              </p>
-            ))}
-            {c.investments.map((i) => (
-              <p key={i.id}>
-                {i.target} · {i.cost} PU · {i.reason}
-              </p>
-            ))}
-          </details>
+            <div className="tdv-investment-ledger">
+              <h3>Investimentos incorporados</h3>
+              {!c.investments.length && <p className="tdv-empty-reading">Nenhum investimento registrado.</p>}
+              {[...c.investments].reverse().map((i) => (
+                <div key={i.id}><span><small>{i.kind}</small><strong>{i.target}</strong>{i.reason && <p>{i.reason}</p>}</span><b>{i.cost} PU</b></div>
+              ))}
+            </div>
+            {!!c.corrections?.length && <div className="tdv-correction-ledger">
+              <h3>Correções preservadas</h3>
+              {[...c.corrections].reverse().map((item) => (
+                <p key={item.id}>
+                  {item.kind} revertido · {new Date(item.at).toLocaleDateString("pt-BR")}
+                  <br />
+                  {correctionText(item.payload)}
+                </p>
+              ))}
+            </div>}
+          </div>
         </Section>
         {consolidated && <TdvLavorTree character={c} canEdit={!disabled}
           onBuy={node => run(() => acquireLavor(c, node))}

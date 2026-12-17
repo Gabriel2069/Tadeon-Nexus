@@ -275,8 +275,25 @@ export function TdvDevelopment({
               ? "Domínio excepcional"
               : "Integração da trajetória";
   return (
-    <div className="tdv-development-instrument">
-      <div className="tdv-development-instrument__reading">
+    <div className="tdv-development-instrument" data-consolidated={milestonePU === 4}>
+      {milestonePU === 4 ? (
+        <>
+          <div className="tdv-development-orbit">
+            <div className="tdv-development-ring" style={{ background: `conic-gradient(from 0deg, #e0be83 0%, #bca0df ${percent}%, #d6bc8923 ${percent}%, #d6bc8923 100%)` }}>
+              <div>
+                <small><FioIcon name="Marco" />Marco {current}</small>
+                <strong>{percent}<small>%</small></strong>
+                <span>Patamar {Math.floor(current / 4)}</span>
+              </div>
+            </div>
+          </div>
+          <div className="tdv-development-budget">
+            <div><span className="tdv-official-sign" style={{maskImage:"url(/icons/fio-mestre/fio.svg)"}} aria-hidden="true" /><small>PU disponíveis</small><strong>{available}</strong></div>
+            <div><span className="tdv-official-sign" style={{maskImage:"url(/icons/fio-mestre/dobra.svg)"}} aria-hidden="true" /><small>PU investidos</small><strong>{spent}</strong></div>
+            <div><span className="tdv-official-sign" style={{maskImage:"url(/icons/fio-mestre/malha.svg)"}} aria-hidden="true" /><small>Orçamento acumulado</small><strong>{available + spent}</strong></div>
+          </div>
+        </>
+      ) : <div className="tdv-development-instrument__reading">
         <strong>
           {percent}
           <small>%</small>
@@ -291,15 +308,15 @@ export function TdvDevelopment({
             PU disponíveis<small>{spent} investidos</small>
           </span>
         </div>
-      </div>
+      </div>}
       {milestonePU === 4 ? <>
         <div className="tdv-path-weave" role="group" aria-label="Consultar um Marco da trajetória">
           {Array.from({length:5}, (_, band) => <div key={band}>
-            <small>{band*4 + 1} a {(band+1)*4}</small>
+            <small>Patamar {band + 1} · {band*4 + 1} a {(band+1)*4}</small>
             <div>{Array.from({length:4}, (_, pos) => {
               const n = band*4 + pos+1;
               return <button type="button" key={n} aria-label={`Consultar Marco ${n}`}
-                aria-pressed={mark === n} data-past={n <= current} data-gate={n % 4 === 0}
+                aria-pressed={mark === n} data-past={n <= current} data-gate={n % 4 === 0} data-current={n === current}
                 onClick={() => setInspected(n)}>{n}</button>;
             })}</div>
           </div>)}
