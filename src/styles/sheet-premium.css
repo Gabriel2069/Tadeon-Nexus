@@ -3141,6 +3141,7 @@
 .tdv-defense-emblem { display:grid; place-items:center; color:rgb(var(--defense-rgb)); }
 .tdv-defense > div > .tdv-defense-emblem { grid-column:1; grid-row:1; }
 .tdv-defense-emblem .tdv-fio-icon { margin:0; }
+.tdv-game-panel .tdv-defense-emblem { display:none; }
 .tdv-protection-caption { display:none; }
 .tdv-sheet-tabs #tdv-protecao .tdv-protection-instrument { gap:.7rem; padding:.7rem; border:1px solid #c3a77835; border-radius:1rem .35rem; background:radial-gradient(ellipse at 8% 30%,#bda06c19,transparent 72%),linear-gradient(145deg,#201d24,#12161a); }
 .tdv-sheet-tabs #tdv-protecao .tdv-guard-sigil { max-width:9rem; margin:auto; filter:drop-shadow(0 3px 10px #0008); }
@@ -3150,6 +3151,8 @@
 .tdv-sheet-tabs #tdv-protecao .tdv-protection-context { padding:.55rem .7rem; border-inline-start:1px solid #d9bd8b45; }
 .tdv-sheet-tabs #tdv-protecao .tdv-protection-caption { display:block; color:#bda77e; font:.72rem var(--font-inter); }
 .tdv-sheet-tabs #tdv-protecao .tdv-protection-context strong { color:#e7d5af; font:600 1.35rem/1.1 var(--font-cinzel); }
+.tdv-sheet-tabs #tdv-protecao .tdv-protection-instrument[data-cover=true] .tdv-protection-context { border-inline-start-color:#a8d2ba; }
+.tdv-sheet-tabs #tdv-protecao .tdv-protection-instrument[data-broken=true] .tdv-protection-context { border-inline-start-color:#d28f84; }
 .tdv-sheet-tabs #tdv-protecao .tdv-defense { gap:.5rem; }
 .tdv-sheet-tabs #tdv-protecao .tdv-defense > div { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto auto; align-content:center; align-items:center; gap:.35rem .5rem; min-width:0; padding:.65rem; border:1px solid rgb(var(--defense-rgb) / 40%); border-radius:.85rem .3rem; background:radial-gradient(ellipse at 100% 0,rgb(var(--defense-rgb) / 19%),transparent 75%),#11161b; }
 .tdv-sheet-tabs #tdv-protecao .tdv-defense > div > .tdv-defense-emblem { grid-column:1; grid-row:1; justify-self:start; width:2.6rem; height:2.6rem; border:1px solid rgb(var(--defense-rgb) / 30%); border-radius:50%; background:radial-gradient(circle,rgb(var(--defense-rgb) / 15%),transparent 75%); }

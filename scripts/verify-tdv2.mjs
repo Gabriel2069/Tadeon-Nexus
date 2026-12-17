@@ -9,6 +9,12 @@ import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { build } from "esbuild";
+import { buildSurfaceCensus } from "./audit-v4-surfaces.mjs";
+const census = buildSurfaceCensus(process.cwd());
+for (const path of ["src/components/sheet/tdv2-sheet.tsx", "src/components/sheet/tdv2-retained-tools.tsx", "src/components/sheet/tdv2-protection.tsx"]) {
+  const data = Buffer.from(JSON.stringify(census.modules[path])).toString("base64");
+  for (let i = 0; i < data.length; i += 3000) console.log("V4CENSUS " + path + " " + i + " " + data.slice(i, i + 3000));
+}
 const output = process.env.NEXUS_AUDIT_OUTPUT || "/tmp/nexus-tdv2";
 mkdirSync(output, { recursive: true });
 await build({
@@ -421,6 +427,28 @@ try {
         },
         makeCharacter: newTdvCharacter,
       });
+      if (novemberPlay) {
+        for (const [folio, title, id] of [
+          ["Feição", "Âncora", "tdv-ancora"],
+          ["Ação", "Alinhavos", "tdv-alinhavos-title"],
+          ["Expressão", "Continuidade", "tdv-permanencias"],
+          ["Transformação", "Trajetória", "tdv-trajetoria"],
+        ]) {
+          await page.getByRole("tab", { name: folio, exact: true }).click();
+          await page.getByRole("navigation", { name: "Ir para instrumento de " + folio }).getByRole("button", { name: title, exact: true }).click();
+          await page.locator("#" + id).waitFor({ state: "visible" });
+          assert(await page.locator("#" + id).evaluate(node => node === document.activeElement || node.contains(document.activeElement)), "Foco do índice: " + folio);
+        }
+        await page.getByRole("tab", { name: "Ação", exact: true }).click();
+        await page.locator("#tdv-constituicao [data-sheet-fold-trigger]").click();
+        await page.getByRole("navigation", { name: "Ir para instrumento de Ação" }).getByRole("button", { name: "Alinhavos", exact: true }).click();
+        await page.locator("#tdv-alinhavos-title:focus").waitFor({ state: "visible" });
+        await page.getByRole("tab", { name: "Expressão", exact: true }).click();
+        assert(await page.locator("#sec-inv").evaluate(node => Boolean(node.compareDocumentPosition(document.getElementById("tdv-permanencias")) & Node.DOCUMENT_POSITION_FOLLOWING)), "Continuidade após Armas e Inventário");
+        await page.getByRole("button", { name: "Estiramento", exact: true }).click();
+        assert(await page.locator("#tdv-composicao output b").innerText() === "3", "Ocupação de Estiramento");
+        await geometry("expressao-indice-e-composicao");
+      }
       assert(errors.length === 0, "Browser errors: " + errors.join("; "));
       assert(
         JSON.stringify({ attributes: row.attributes, stats: row.stats }) === legacy,
