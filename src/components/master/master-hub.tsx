@@ -182,7 +182,9 @@ export function InvestigationHub({
           {clues.map((clue, index) => (
             <Card
               key={clue.id}
-              className={`p-4 ${clue.discovered ? "border-emerald-500/35" : ""}`}
+              className="tadeon-master-archive-clue p-4"
+              data-revealed={clue.discovered}
+              data-depth={clue.depth}
             >
               <div className="flex items-start gap-2">
                 <Input
@@ -340,7 +342,8 @@ export function NpcHub({
               role="button"
               tabIndex={0}
               aria-label={`Editar NPC ${npc.name}`}
-              className="cursor-pointer p-4 transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[var(--ease-out)] hover:border-primary/50 active:scale-[.99]"
+              className="tadeon-master-legacy-npc cursor-pointer p-4 transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[var(--ease-out)] hover:border-primary/50 active:scale-[.99]"
+              data-npc-state={npc.state}
               onClick={() => setOpenId(npc.id)}
               onKeyDown={(event) => {
                 if (event.key === "Enter" || event.key === " ") {
@@ -386,7 +389,7 @@ export function NpcHub({
           open={Boolean(active)}
           onOpenChange={(open) => !open && setOpenId(null)}
         >
-          <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
+          <DialogContent className="tadeon-master-legacy-npc-dialog max-h-[90vh] max-w-4xl overflow-y-auto" data-npc-state={active.state}>
             <DialogHeader>
               <DialogTitle className="font-cinzel">{active.name}</DialogTitle>
             </DialogHeader>
@@ -671,8 +674,18 @@ export function ThreatHub({
             return (
               <Card
                 key={threat.id}
-                className={`cursor-pointer p-4 hover:border-primary/50 ${invalid ? "border-destructive/60" : ""}`}
+                className={`tadeon-master-legacy-threat cursor-pointer p-4 hover:border-primary/50 ${invalid ? "border-destructive/60" : ""}`}
+                role="button"
+                tabIndex={0}
+                aria-label={`Editar ameaça ${threat.name}`}
+                data-invalid={invalid}
                 onClick={() => setOpenId(threat.id)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setOpenId(threat.id);
+                  }
+                }}
               >
                 <div className="flex justify-between gap-2">
                   <div>
@@ -716,7 +729,7 @@ export function ThreatHub({
               open={Boolean(active)}
               onOpenChange={(open) => !open && setOpenId(null)}
             >
-              <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
+              <DialogContent className="tadeon-master-legacy-threat-dialog max-h-[90vh] max-w-4xl overflow-y-auto" data-invalid={!valid}>
                 <DialogHeader>
                   <DialogTitle className="font-cinzel">
                     {active.name}
@@ -1388,7 +1401,7 @@ export function InterludeHub({
       ) : (
         <div className="space-y-3">
           {interludes.map((item, index) => (
-            <Card key={item.id} className="p-4">
+            <Card key={item.id} className="tadeon-master-interlude p-4" data-scene-status={item.status}>
               <div className="flex gap-2">
                 <Input
                   value={item.title}
@@ -1619,7 +1632,8 @@ export function FoldHub({
             return (
               <Card
                 key={fold.id}
-                className={`p-4 ${fold.sealed ? "border-emerald-500/40" : "border-violet-500/30"}`}
+                className="tadeon-master-archive-fold p-4"
+                data-sealed={fold.sealed}
               >
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <Input
@@ -1767,6 +1781,10 @@ export function FoldHub({
                       }
                     />
                   </label>
+                </div>
+                <div className="tadeon-master-fold-readings">
+                  <div><span>Tensão</span><strong>{fold.tension}/4</strong><span className="tadeon-master-metric-rail" aria-hidden="true"><span style={{ width: `${Math.min(100, Math.max(0, fold.tension * 25))}%` }} /></span></div>
+                  <div><span>Permanência</span><strong>{fold.permanence}/{fold.maxPermanence}</strong><span className="tadeon-master-metric-rail" aria-hidden="true"><span style={{ width: `${fold.maxPermanence > 0 ? Math.min(100, Math.max(0, fold.permanence / fold.maxPermanence * 100)) : 0}%` }} /></span></div>
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg border border-border/60 bg-secondary/20 p-2 text-center text-[10px] sm:grid-cols-4">
                   <div>

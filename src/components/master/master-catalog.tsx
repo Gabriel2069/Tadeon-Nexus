@@ -1,5 +1,6 @@
+import { FioIcon } from "@/components/sheet/fio-icon";
 import { useMemo, useState } from "react";
-import { BookOpen, Check, Search, Sparkles } from "lucide-react";
+import { Check, Search } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { RULEBOOK_CATALOG, type CatalogCategory, type CatalogEntry } from "@/lib/rulebook-catalog";
@@ -21,6 +22,8 @@ interface CatalogSheet {
   name: string;
   owner_email: string;
 }
+
+const categoryIcons: Record<CatalogCategory, string> = { trama: "Nexo", transcendente: "Canalização", fragmento: "Selagem", arma: "Guarda" };
 
 const labels: Record<CatalogCategory, string> = {
   trama: "Tramas",
@@ -110,7 +113,7 @@ export function MasterCatalog({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="tadeon-master-catalog space-y-4">
       <Card className="tadeon-surface overflow-hidden rounded-2xl p-5 md:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
@@ -135,9 +138,13 @@ export function MasterCatalog({
             <Button
               key={value}
               size="sm"
-              variant={category === value ? "default" : "outline"}
+              variant="outline"
+              data-category={value}
+              aria-pressed={category === value}
+              className="tadeon-master-catalog-filter"
               onClick={() => setCategory(value)}
             >
+              <FioIcon name={categoryIcons[value]} />
               {labels[value]}
             </Button>
           ))}
@@ -148,18 +155,15 @@ export function MasterCatalog({
         {filtered.map((entry) => (
           <Card
             key={entry.id}
-            className="tadeon-surface group flex min-h-52 flex-col rounded-2xl p-4 transition-transform hover:-translate-y-0.5 hover:border-primary/45"
+            className="tadeon-master-catalog-entry tadeon-surface group flex min-h-52 flex-col rounded-2xl p-4 transition-transform hover:-translate-y-0.5 hover:border-primary/45"
+            data-category={entry.category}
           >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-cinzel text-lg font-semibold">{entry.name}</p>
                 <p className="mt-1 text-[11px] text-primary">{entry.subtitle}</p>
               </div>
-              {entry.category === "transcendente" ? (
-                <Sparkles className="h-5 w-5 shrink-0 text-primary" />
-              ) : (
-                <BookOpen className="h-5 w-5 shrink-0 text-primary" />
-              )}
+              <span className="tadeon-master-catalog-emblem"><FioIcon name={categoryIcons[entry.category]} /></span>
             </div>
             <p className="mt-3 flex-1 text-xs leading-relaxed text-muted-foreground">
               {entry.summary}
@@ -186,9 +190,9 @@ export function MasterCatalog({
       )}
 
       <Dialog open={Boolean(selected)} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
+        <DialogContent className="tadeon-master-catalog-dialog max-h-[85vh] overflow-y-auto sm:max-w-2xl" data-category={selected?.category}>
           <DialogHeader>
-            <DialogTitle className="font-cinzel">Adicionar {selected?.name}</DialogTitle>
+            <DialogTitle className="font-cinzel">{selected && <FioIcon name={categoryIcons[selected.category]} />}Adicionar {selected?.name}</DialogTitle>
           </DialogHeader>
           <div className="grid gap-5 md:grid-cols-2">
             <TargetList
@@ -244,7 +248,7 @@ function TargetList({
               type="button"
               disabled={disabled}
               onClick={() => onSelect(item.id)}
-              className="w-full rounded-xl border border-border/70 p-3 text-left transition-colors hover:border-primary/50 hover:bg-primary/5 disabled:opacity-50"
+              className="tadeon-master-catalog-target w-full rounded-xl border border-border/70 p-3 text-left transition-colors hover:border-primary/50 hover:bg-primary/5 disabled:opacity-50"
             >
               <span className="block text-sm font-medium">{item.name}</span>
               <span className="block truncate text-[10px] text-muted-foreground">

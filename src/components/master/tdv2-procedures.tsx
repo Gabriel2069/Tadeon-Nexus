@@ -1,3 +1,4 @@
+import { FioIcon } from "@/components/sheet/fio-icon";
 import { TdvMalha } from "./tdv2-malha";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -93,13 +94,21 @@ function OperationEditor({
   const set = <K extends keyof OperationStep>(key: K, value: OperationStep[K]) =>
     setStep({ ...step, [key]: value });
   return (
-    <TdvDisclosure initiallyOpen={!o.name}>
+    <TdvDisclosure initiallyOpen={!o.name} className="tdv-master-operation">
       <summary>
-        {o.kind} · {o.name || "Nova operação"} ·{" "}
-        {o.computation
-          ? `${o.computation.progress}/${o.computation.target || "definir"}`
-          : `${o.stages.filter((s) => s.done).length}/${o.stages.length}`}
+        <span className="tdv-master-operation-heading">
+          <FioIcon name="Enlace" />
+          <span>{o.kind} · {o.name || "Nova operação"}</span>
+          <strong>{o.computation
+            ? `${o.computation.progress}/${o.computation.target || "definir"}`
+            : `${o.stages.filter((s) => s.done).length}/${o.stages.length}`}</strong>
+        </span>
       </summary>
+      <span className="tadeon-master-metric-rail" aria-hidden="true">
+        <span style={{ width: `${Math.max(0, Math.min(100, o.computation
+          ? (o.computation.target > 0 ? o.computation.progress / o.computation.target * 100 : 0)
+          : (o.stages.length > 0 ? o.stages.filter((s) => s.done).length / o.stages.length * 100 : 0)))}%` }} />
+      </span>
       <div className="tdv-grid">
         <TdvField
           label="Nome da operação"
@@ -170,7 +179,7 @@ function OperationEditor({
       {!o.computation && (
         <div className="tdv-folios">
           {o.stages.map((stage) => (
-            <div className="tdv-folio" key={stage.id}>
+            <div className="tdv-folio tdv-master-operation-stage" key={stage.id} data-done={stage.done}>
               <TdvField
                 label="Etapa ou movimento conceitual"
                 value={stage.name}
@@ -182,7 +191,7 @@ function OperationEditor({
                 }
                 short
               />
-              <p>{stage.done ? `Concluída: ${stage.evidence}` : "Aberta"}</p>
+              <p className="tdv-master-stage-status">{stage.done ? `Concluída: ${stage.evidence}` : "Aberta"}</p>
               {!stage.done && (
                 <TdvCheck
                   label={`Esta intervenção abrange ${stage.name}`}
@@ -262,9 +271,9 @@ function OperationEditor({
           Registrar intervenção e preservar progresso
         </Button>
       </TdvDisclosure>
-      <ol>
+      <ol className="tdv-master-operation-history">
         {o.history.map((h) => (
-          <li key={h.id}>
+          <li key={h.id} data-success={h.success}>
             {h.intention} · {h.success ? "alcançada" : "não alcançada"} · {h.resolution}
             {h.prumo ? ` ${h.prumo}+${h.tento}/${h.dt}` : ""} · {h.rest}
           </li>

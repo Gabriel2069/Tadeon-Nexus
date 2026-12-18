@@ -1,6 +1,8 @@
 import { TdvEncounterTrace } from "./tdv-encounter-trace";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { FioIcon } from "@/components/sheet/fio-icon";
+import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import {
   Dialog,
@@ -45,10 +47,13 @@ export function Tdv2CampaignPresences<T extends Presence>({
   const [id, setId] = useState<string | null>(null),
     active = items.find((i) => i.id === id),
     rules = active ? draft(active, threat) : null;
+  const [query, setQuery] = useState("");
+  const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
+  const filtered = items.filter((item) => normalize(item.name + " " + draft(item, threat).kind).includes(normalize(query.trim())));
   const patch = (change: Partial<T>) =>
     onChange(items.map((i) => (i.id === id ? { ...i, ...change } : i)));
   return (
-    <div className="space-y-4">
+    <div className="tdv-master-presences space-y-4">
       <div className="tdv-actions">
         <h2 className="font-cinzel text-xl">
           {threat ? "Ameaças da campanha" : "Elenco da campanha"}
@@ -67,19 +72,32 @@ export function Tdv2CampaignPresences<T extends Presence>({
         Presenças, vínculos com cenas e registros existentes permanecem. Defina capacidades e
         consequências pela intervenção; Magnitude não compra orçamento, dano ou bônus.
       </p>
+      {items.length > 0 && (
+        <div className="tdv-master-presence-search">
+          <label htmlFor="master-presence-search">Buscar presença</label>
+          <Input id="master-presence-search" type="search" placeholder="Nome ou tipo" value={query} onChange={(event) => setQuery(event.target.value)} />
+          <small role="status">{filtered.length} de {items.length}</small>
+        </div>
+      )}
       <div className="tdv-folios">
-        {items.map((item) => {
+        {filtered.map((item) => {
           const r = draft(item, threat);
           return (
-            <Card key={item.id} className="p-4">
-              <h3 className="font-cinzel text-lg">{item.name}</h3>
-              <p>
-                {r.kind}
-                {r.magnitude !== undefined
-                  ? ` · Magnitude ${r.magnitude}`
-                  : " · capacidades em revisão"}
-              </p>
-              <p className="tdv-note">{r.fields.Intenção}</p>
+            <Card key={item.id} className="tdv-master-presence-card p-4" data-kind={r.kind}>
+              <div className="tdv-master-presence-heading">
+                <FioIcon name={r.kind === "Ameaça" ? "Pressão" : "Guarda"} />
+                <div>
+                  <h3 className="font-cinzel text-lg">{item.name || "Presença sem nome"}</h3>
+                  <small>{r.kind}</small>
+                </div>
+              </div>
+              {r.kind === "Ameaça" && r.magnitude !== undefined ? (
+                <div className="tdv-master-presence-scale">
+                  <span>Magnitude <strong>{r.magnitude}</strong></span>
+                  <div aria-hidden="true">{[1, 2, 3, 4].map((level) => <span key={level} data-filled={level <= (r.magnitude ?? 0)} />)}</div>
+                </div>
+              ) : <p className="tdv-note">Capacidades {r.kind === "Ameaça" ? "em revisão" : "por intervenção"}</p>}
+              {r.fields.Intenção && <p className="tdv-note tdv-master-presence-intent">{r.fields.Intenção}</p>}
               <Button variant="outline" onClick={() => setId(item.id)}>
                 Editar {item.name}
               </Button>
@@ -87,9 +105,10 @@ export function Tdv2CampaignPresences<T extends Presence>({
           );
         })}
       </div>
+      {!filtered.length && <p className="tdv-master-presence-empty">{items.length ? "Nenhuma presença corresponde à busca." : "Nenhuma presença registrada."}</p>}
       {active && rules && (
         <Dialog open onOpenChange={(open) => !open && setId(null)}>
-          <DialogContent className="max-h-[90dvh] overflow-y-auto max-w-3xl">
+          <DialogContent className="tdv-master-presence-dialog max-h-[90dvh] overflow-y-auto max-w-3xl" data-kind={rules.kind}>
             <DialogHeader>
               <DialogTitle>{active.name}</DialogTitle>
               <DialogDescription>
@@ -174,16 +193,18 @@ export function Tdv2EncounterPlan({
 }) {
   const [selected, setSelected] = useState<string[]>([]);
   return (
-    <div className="space-y-4">
+    <div className="tdv-master-encounter space-y-4">
       <h2 className="font-cinzel text-xl">Balanço da situação</h2>
       <div className="tdv-folios">
         {[
-          "Oposição: intenção e capacidade para impedir a mudança",
-          "Pressão de continuidade: o que se deteriora e qual Ruptura foi anunciada",
-          "Complexidade de resolução: acesso, intervenções e estabilização",
-        ].map((text) => (
-          <Card className="p-4" key={text}>
-            {text}
+          ["Oposição", "Guarda", "Intenção e capacidade para impedir a mudança"],
+          ["Pressão de continuidade", "Pressão", "O que se deteriora e qual Ruptura foi anunciada"],
+          ["Complexidade de resolução", "Selagem", "Acesso, intervenções e estabilização"],
+        ].map(([title, icon, description]) => (
+          <Card className="tdv-master-encounter-factor p-4" key={title} data-factor={icon}>
+            <FioIcon name={icon} />
+            <h3>{title}</h3>
+            <p>{description}</p>
           </Card>
         ))}
       </div>
@@ -192,6 +213,7 @@ export function Tdv2EncounterPlan({
           <Button
             key={item.id}
             variant="outline"
+            className="tdv-master-encounter-choice"
             aria-pressed={selected.includes(item.id)}
             onClick={() =>
               setSelected(

@@ -1,12 +1,13 @@
 "use client";
 
+
 import { usePopupPortalContainer } from "@/components/ui/route-popup-frame";
 
 import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 
-import { useMaterialToneStyle } from "@/lib/use-material-light";
+import { useMaterialScope, useMaterialToneStyle } from "@/lib/use-material-light";
 import { cn } from "@/lib/utils";
 import { createPopupRoot } from "@/components/ui/popup-presence";
 
@@ -86,6 +87,7 @@ const SelectContent = React.forwardRef<
     ref,
   ) => {
     const materialStyle = useMaterialToneStyle();
+    const materialScope = useMaterialScope();
     const portalContainer = usePopupPortalContainer();
     // Native fullscreen escapes the page's scroll-clipping ancestors.
     const present = useSelectPresence(props.forceMount);
@@ -97,6 +99,7 @@ const SelectContent = React.forwardRef<
           key={present ? "motion" : "settled"}
           ref={ref}
           data-slot="select-content"
+          data-material-scope={materialScope}
           data-motion-surface="popup"
           style={{ ...materialStyle, ...style }}
           collisionBoundary={portalContainer}

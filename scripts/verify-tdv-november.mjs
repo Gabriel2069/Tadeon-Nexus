@@ -278,6 +278,21 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
     await page.getByText("Adicionar personagens TdV II", { exact: true }).click();
     await page.getByText("9 PE · Ler o selo", { exact: true }).scrollIntoViewIfNeeded();
     await geometry("leitura-mestre-novembro");
+    const phaseTrack = page.getByRole("list", { name: "Etapas da rodada" });
+    if (await phaseTrack.locator("li").count() !== 4) throw Error("A linha da rodada deve mostrar quatro etapas reais.");
+    await page.getByRole("button", { name: "Nova frente de Pressão", exact: true }).click();
+    const front = page.locator(".tdv-master-pressure-front").last();
+    await front.getByLabel("Nome da frente", { exact: true }).fill("Frente de prova visual");
+    if (await front.locator('[data-filled="true"]').count() !== 0) throw Error("Uma nova frente começa sem Pressão.");
+    await page.getByLabel("Acontecimento ou intervenção que altera a Pressão").fill("Acontecimento de prova da interface");
+    await front.getByRole("button", { name: "Aumentar Pressão", exact: true }).click();
+    if (await front.locator('.tdv-master-pressure-track [data-filled="true"]').count() !== 1 ||
+        await front.getByLabel("Pressão de Frente de prova visual").innerText() !== "1 / 4") {
+      throw Error("A leitura visual de Pressão deve acompanhar o contador real.");
+    }
+    await front.getByRole("button", { name: "Reduzir Pressão", exact: true }).click();
+    if (await front.locator('.tdv-master-pressure-track [data-filled="true"]').count() !== 0) throw Error("A redução deve apagar o segmento.");
+    await front.getByRole("button", { name: "Encerrar frente", exact: true }).click();
   }
 }
 

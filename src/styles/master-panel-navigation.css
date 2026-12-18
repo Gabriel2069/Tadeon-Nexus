@@ -144,3 +144,12 @@
     transition: none;
   }
 }
+
+/* Keep the selected plate and grouping; pigment identifies the four existing domains. */
+.tadeon-master-navigation__group { --master-nav-ink: #e5a2af; }
+.tadeon-master-navigation__group:nth-child(2) { --master-nav-ink: #8bc9dc; }
+.tadeon-master-navigation__group:nth-child(3) { --master-nav-ink: #d6b27d; }
+.tadeon-master-navigation__group:nth-child(4) { --master-nav-ink: #b9a9dd; }
+.tadeon-master-navigation__group .tadeon-master-navigation__label { color: var(--master-nav-ink); }
+.tadeon-master-navigation__group [data-master-tab] svg { color: var(--master-nav-ink); }
+.tadeon-master-navigation__group [data-master-tab]:hover { background: color-mix(in srgb,var(--master-nav-ink) 11%,transparent); }

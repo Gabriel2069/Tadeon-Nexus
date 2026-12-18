@@ -1,3 +1,6 @@
+import { MasterAppearance } from "./master-appearance";
+import { masterAppearance } from "./master-tone";
+import { FioIcon } from "@/components/sheet/fio-icon";
 import { TdvArsenal } from "@/components/sheet/tdv-arsenal";
 import { tabletopPersistenceService } from "@/lib/tabletop/tabletop-persistence-service";
 import { TdvOperations, TdvPhysicalResolution, TdvOppositionRead } from "./tdv2-procedures";
@@ -64,6 +67,32 @@ import { toast } from "sonner";
 import "@/styles/workspace.css";
 import "@/styles/sheet-premium.css";
 
+const ROUND_PHASES = ["Abertura", "Suporte", "Intervenção", "Fechamento"] as const;
+function MasterParticipantReserves({ character }: { character?: TdvCharacter }) {
+  if (!character) return null;
+  const { maximums } = constitution(character);
+  return (
+    <div className="tdv-master-reserves">
+      {([
+        ["pv", "Vitalidade"],
+        ["pi", "Inteireza"],
+        ["pe", "Esforço"],
+      ] as const).map(([key, label]) => {
+        const current = character.resources[key];
+        const maximum = maximums[key];
+        return (
+          <div key={key} data-resource={key.toUpperCase()}>
+            <span><FioIcon name={label} /> {label}</span>
+            <strong>{current} <small>/ {maximum}</small></strong>
+            <span className="tadeon-master-metric-rail" aria-hidden="true">
+              <span style={{ width: `${maximum > 0 ? Math.min(100, Math.max(0, current / maximum * 100)) : 0}%` }} />
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 type RosterRow = { id: string; name: string; tdv2_data: TdvCharacter; updated_at: string };
 export function Tdv2MasterPanel({
   embedded = false,
@@ -399,7 +428,9 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
     }
   };
   return (
+    <MasterAppearance tool={tab}>
     <div
+      {...masterAppearance(tab)}
       data-page-layout={embedded ? undefined : true}
       className={
         embedded ? "tadeon-tdv2-master" : "tadeon-page tadeon-master-panel tadeon-tdv2-master"
@@ -561,7 +592,7 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
             />
             <div className="tdv-folios">
               {s.pressures.map((front) => (
-                <div className="tdv-folio" key={front.id}>
+                <div className="tdv-folio tdv-master-pressure-front" key={front.id} data-level={front.value}>
                   <TdvField
                     label="Nome da frente"
                     value={front.name}
@@ -587,7 +618,15 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
                       })
                     }
                   />
-                  <div className="tdv-actions">
+                  <div className="tdv-master-pressure-track" aria-hidden="true">
+                    {[1, 2, 3, 4].map((level) => (
+                      <span key={level} data-filled={level <= front.value} data-current={level === front.value}>
+                        <FioIcon name="Pressão" />
+                        <small>{level}</small>
+                      </span>
+                    ))}
+                  </div>
+                  <div className="tdv-actions tdv-master-pressure-controls">
                     <Button
                       variant="outline"
                       disabled={front.value === 0}
@@ -648,6 +687,19 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
             </p>
           </Section>
           <Section id="tdv-master-round" title={`Rodada ${s.round}`}>
+            <ol className="tdv-master-phase-track" aria-label="Etapas da rodada">
+              {ROUND_PHASES.map((phase, index) => (
+                <li key={phase} aria-current={phase === s.phase ? "step" : undefined}
+                  data-state={!s.phase ? "inactive" : phase === s.phase ? "current" : index < ROUND_PHASES.indexOf(s.phase) ? "past" : "next"}>
+                  <span aria-hidden="true">{index + 1}</span>{phase}
+                </li>
+              ))}
+            </ol>
+            <div className="tdv-master-round-summary">
+              <div><span>Participantes</span><strong>{s.participants.length}</strong></div>
+              <div><span><FioIcon name="Impulso" /> Impulsos disponíveis</span><strong>{s.participants.reduce((sum, p) => sum + p.impulses, 0)}</strong></div>
+              <div><span><FioIcon name="Resposta" /> Respostas disponíveis</span><strong>{s.participants.filter((p) => p.response).length}</strong></div>
+            </div>
             <TdvSelect
               label="Matriz da disputa de prioridade"
               value={initiativeMatrix}
@@ -678,9 +730,10 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
             </p>
             <div className="tdv-master-participants">
               {s.participants.map((p) => (
-                <div key={p.id} className="tdv-folio">
-                  <div className="tdv-actions">
+                <div key={p.id} className="tdv-folio tdv-master-participant" data-position={p.position}>
+                  <div className="tdv-actions tdv-master-participant-heading">
                     <strong>{p.name}</strong>
+                    <span className="tdv-master-position">{p.position}</span>
                     <Button variant="ghost" asChild>
                       <Link to="/sheet/$id" params={{ id: p.sheetId }}>
                         Abrir ficha
@@ -695,6 +748,7 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
                       Retirar da rodada
                     </Button>
                   </div>
+                  <MasterParticipantReserves character={roster.find((row) => row.id === p.sheetId)?.tdv2_data} />
                   <div className="tdv-grid">
                     {s.phase && <>
                       <TdvField label={`Intenção de ${p.name}`} value={p.intention ?? ""} disabled={s.phase !== "Abertura" && s.phase !== p.actionStage}
@@ -715,7 +769,11 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
                         })
                       }
                     />
-                    <div className="tdv-actions">
+                    <div className="tdv-actions tdv-master-action-controls">
+                      <div className="tdv-master-action-pips" aria-hidden="true">
+                        {[1, 2].map((index) => <span key={index} data-filled={index <= p.impulses}><FioIcon name="Impulso" /></span>)}
+                        <span data-response="true" data-filled={p.response}><FioIcon name="Resposta" /></span>
+                      </div>
                       <output>
                         {p.impulses} Impulsos · {p.response ? "1 Resposta" : "Resposta utilizada"}
                       </output>
@@ -832,9 +890,13 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
               ))}
             </div>
             {s.opposition.map((record, index) => (
-              <TdvDisclosure key={record.id} initiallyOpen={!record.name}>
+              <TdvDisclosure key={record.id} initiallyOpen={!record.name} className="tdv-master-opposition-record">
                 <summary>
-                  {record.kind} · {record.name || `Presença ${index + 1}`}
+                  <span className="tdv-master-opposition-heading" data-kind={record.kind}>
+                    <FioIcon name={record.kind === "Ameaça" ? "Pressão" : "Guarda"} />
+                    <span>{record.kind} · {record.name || `Presença ${index + 1}`}</span>
+                    {record.kind === "Ameaça" && <strong>{record.magnitude}/4</strong>}
+                  </span>
                 </summary>
                 <TdvField
                   label={`Identidade da presença ${index + 1}`}
@@ -928,7 +990,12 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
               exposição e compreensão, sem bloquear a única informação necessária.
             </p>
             {s.investigation.clues.map((clue, index) => (
-              <div key={clue.id} className="tdv-folio">
+              <div key={clue.id} className="tdv-folio tdv-master-clue" data-revealed={clue.revealed}>
+                <div className="tdv-master-clue-status">
+                  <span>{clue.revealed ? "Entregue" : "Reservada"}</span>
+                  {clue.fundamental && <span>Fundamental</span>}
+                  {clue.deep && <span>Profunda</span>}
+                </div>
                 <div className="tdv-grid">
                   {(
                     [
@@ -1027,7 +1094,7 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
               estágio, +3 por Costura ou tarifa universal de Cargas.
             </p>
             {s.seals.map((seal, index) => (
-              <div key={seal.id} className="tdv-folio">
+              <div key={seal.id} className="tdv-folio tdv-master-seal">
                 <TdvField
                   label={`Nome do Selo ${index + 1}`}
                   value={seal.name}
@@ -1154,6 +1221,7 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
         </AlertDialogContent>
       </AlertDialog>
     </div>
+    </MasterAppearance>
   );
 }
 function OppositionMotor() {

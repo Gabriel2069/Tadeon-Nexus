@@ -1,3 +1,4 @@
+import { FioIcon } from "@/components/sheet/fio-icon";
 import { campaignSheetReading } from "@/lib/master-sheet-reading";
 import { useState } from "react";
 import {
@@ -70,6 +71,10 @@ export function DashboardHub({
   );
   const openScenes = scenes.filter((scene) => scene.status !== "Concluída");
   const activeScenes = scenes.filter((scene) => scene.status === "Em curso");
+  const currentSheets = sheets.filter((sheet) => sheet.rules_version === 2);
+  const average = currentSheets.length
+    ? Math.round(currentSheets.reduce((sum, sheet) => sum + sheet.exposure, 0) / currentSheets.length)
+    : null;
   const metrics = [
     {
       label: "Cenas em curso",
@@ -77,6 +82,7 @@ export function DashboardHub({
       detail: `${scenes.length} no roteiro`,
       icon: Map,
       tab: "scenes",
+      ratio: scenes.length ? activeScenes.length / scenes.length : null,
     },
     {
       label: "Pistas ocultas",
@@ -84,6 +90,7 @@ export function DashboardHub({
       detail: `${clues.length} no arquivo`,
       icon: BrainCircuit,
       tab: "investigation",
+      ratio: clues.length ? clues.filter((clue) => !clue.discovered).length / clues.length : null,
     },
     {
       label: "Ameaças",
@@ -91,6 +98,7 @@ export function DashboardHub({
       detail: "Consultar o repertório",
       icon: ShieldAlert,
       tab: "threats",
+      ratio: null,
     },
     {
       label: "Dobras abertas",
@@ -98,6 +106,7 @@ export function DashboardHub({
       detail: `${folds.length} registradas`,
       icon: CircleDot,
       tab: "folds",
+      ratio: folds.length ? folds.filter((fold) => !fold.sealed).length / folds.length : null,
     },
     {
       label: "Personagens",
@@ -105,12 +114,12 @@ export function DashboardHub({
       detail: "Abrir leitura conjunta",
       icon: Users,
       tab: "pinned",
+      ratio: null,
     },
     {
       label: "Desenvolvimento médio",
-      value: sheets.some((sheet) => sheet.rules_version === 2)
-        ? `${Math.round(sheets.filter((sheet) => sheet.rules_version === 2).reduce((sum, sheet) => sum + sheet.exposure, 0) / sheets.filter((sheet) => sheet.rules_version === 2).length)}%`
-        : "Em revisão",
+      value: average === null ? "Em revisão" : `${average}%`,
+      ratio: average === null ? null : average / 100,
       detail: "Avaliar o encontro",
       icon: Gauge,
       tab: "balance",
@@ -160,11 +169,12 @@ export function DashboardHub({
       </MaterialSurface>
 
       <section aria-label="Estado da campanha" className="tadeon-master-overview__metrics">
-        {metrics.map(({ label, value, detail, icon: Icon, tab }) => (
+        {metrics.map(({ label, value, detail, icon: Icon, tab, ratio }) => (
           <Button
             key={label}
             variant="outline"
             className="tadeon-master-overview__metric"
+            data-metric={tab}
             onClick={() => onNavigate(tab)}
             aria-label={`${label}: ${value}. ${detail}`}
           >
@@ -173,6 +183,11 @@ export function DashboardHub({
               {label}
             </span>
             <strong>{value}</strong>
+            {ratio !== null && (
+              <span className="tadeon-master-metric-rail" aria-hidden="true">
+                <span style={{ width: `${Math.min(100, Math.max(0, ratio * 100))}%` }} />
+              </span>
+            )}
             <span className="tadeon-master-overview__metric-detail">
               {detail}
               <ArrowRight aria-hidden="true" />
@@ -245,8 +260,13 @@ export function DashboardHub({
                   data-resource-count={campaignSheetReading(sheet).resources.length}
                 >
                   {campaignSheetReading(sheet).resources.map(([label, value]) => (
-                    <span key={label}>
-                      <small>{label}</small>
+                    <span key={label} data-resource={label}>
+                      <small>
+                        {label === "PV" && <FioIcon name="Vitalidade" />}
+                        {label === "PI" && <FioIcon name="Inteireza" />}
+                        {label === "PE" && <FioIcon name="Esforço" />}
+                        {label}
+                      </small>
                       <strong>{value ?? 0}</strong>
                     </span>
                   ))}
@@ -294,7 +314,7 @@ export function DashboardHub({
             {openScenes.length ? (
               <ul className="tadeon-master-overview__scenes">
                 {openScenes.slice(0, 4).map((scene) => (
-                  <li key={scene.id}>
+                  <li key={scene.id} data-scene-status={scene.status}>
                     <Map aria-hidden="true" className="h-4 w-4" />
                     <span>
                       <strong>{scene.title || "Cena sem título"}</strong>

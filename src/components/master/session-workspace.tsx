@@ -1,3 +1,4 @@
+import { FioIcon } from "@/components/sheet/fio-icon";
 import { campaignSheetReading } from "@/lib/master-sheet-reading";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -186,8 +187,8 @@ export function SessionWorkspace({
   };
 
   return (
-    <div className="space-y-4">
-      <Card className="tadeon-surface relative overflow-hidden rounded-2xl p-5 md:p-7">
+    <div className="tadeon-master-session space-y-4">
+      <Card className="tadeon-master-session-hero tadeon-surface relative overflow-hidden rounded-2xl p-5 md:p-7" data-active={Boolean(activeScene)}>
         <div className="absolute inset-y-0 left-0 w-1 bg-primary" />
         <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
           <div>
@@ -428,12 +429,13 @@ export function SessionWorkspace({
                 {sceneThreats.map((threat) => {
                   const maximum = threatStats(threat).pp;
                   const percentage = maximum
-                    ? Math.max(0, (threat.currentPp / maximum) * 100)
+                    ? Math.min(100, Math.max(0, (threat.currentPp / maximum) * 100))
                     : 0;
                   return (
                     <div
                       key={threat.id}
-                      className="rounded-xl border border-border/60 p-4"
+                      className="tadeon-master-session-threat rounded-xl border border-border/60 p-4"
+                      data-depleted={threat.currentPp === 0}
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div>
@@ -573,10 +575,14 @@ export function SessionWorkspace({
                       {campaignSheetReading(sheet).resources.map(([label, value]) => (
                         <div
                           key={String(label)}
-                          className="rounded-md bg-secondary/55 px-1 py-1.5"
+                          className="tadeon-master-session-resource rounded-md px-1 py-1.5"
+                          data-resource={label}
                         >
                           <p className="text-xs font-semibold">{value}</p>
                           <p className="text-[10px] text-muted-foreground">
+                            {label === "PV" && <FioIcon name="Vitalidade" />}
+                            {label === "PI" && <FioIcon name="Inteireza" />}
+                            {label === "PE" && <FioIcon name="Esforço" />}
                             {label}
                           </p>
                         </div>
@@ -625,7 +631,7 @@ export function SessionWorkspace({
 
 function Metric({ value, label }: { value: number; label: string }) {
   return (
-    <div className="min-w-20 rounded-xl border border-border/60 bg-background/35 px-3 py-2 text-center">
+    <div className="tadeon-master-session-metric rounded-xl border px-3 py-2 text-center" data-metric={label}>
       <p className="font-cinzel text-xl font-semibold">{value}</p>
       <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
         {label}
@@ -653,15 +659,20 @@ function LayerCard({
   text: string;
 }) {
   return (
-    <div className="rounded-xl border border-border/60 bg-background/30 p-3">
-      <div className="mb-2 flex items-center gap-2 text-primary">
-        {icon}
-        <p className="text-xs font-semibold">{title}</p>
-      </div>
-      <p className="line-clamp-5 text-xs leading-relaxed text-muted-foreground">
+    <details className="tadeon-master-session-layer rounded-xl border p-3" data-layer={title}>
+      <summary>
+        <span className="flex items-center gap-2">
+          {icon}
+          <span className="text-xs font-semibold">{title}</span>
+        </span>
+        <span className="tadeon-master-session-layer-preview line-clamp-5 text-xs leading-relaxed">
+          {text || "Camada ainda não registrada."}
+        </span>
+      </summary>
+      <p className="whitespace-pre-wrap text-xs leading-relaxed text-muted-foreground">
         {text || "Camada ainda não registrada."}
       </p>
-    </div>
+    </details>
   );
 }
 

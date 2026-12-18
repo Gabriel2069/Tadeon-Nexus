@@ -34,6 +34,7 @@ export function AssetTile({
 
   return (
     <article
+      data-asset-type={asset.mime_type.split("/")[0]}
       role={selectable ? "button" : undefined}
       tabIndex={selectable ? 0 : undefined}
       aria-pressed={selectable ? selected : undefined}
