@@ -1,3 +1,6 @@
+import { TdvPhenomenaCatalog } from "./tdv2-phenomena-catalog";
+import { fragmentIntegrity, changeFragmentIntegrity } from "@/lib/tdv2-manual";
+import arsenalV15 from "@/data/tdv-arsenal-v15.json";
 import { TdvArsenal } from "./tdv-arsenal";
 import { SelectionPlate } from "@/components/selection-plate";
 import { Fragment, useState, useRef, type ReactNode } from "react";
@@ -71,6 +74,7 @@ export function Tdv2Belongings({
             "Arma",
             "Armas",
             "Família",
+            "Modo",
             "Alcance",
             "Manejo",
             "Impacto",
@@ -208,14 +212,19 @@ const cadernoCampos: Partial<Record<TdvRecord["kind"], Record<string, string[]>>
     "Efeito e limites": ["Expressão", "Preço/limite"],
   },
   Trama: {
-    "Assinatura e acesso": ["Assinatura", "Natureza", "Domínio", "Acesso e aprendizado"],
-    "Tecitura": ["Intensidade", "Composição", "Ação e momento", "Custo em PE", "DT técnica", "Via de resolução", "Resistência", "Alvo", "Alcance", "Expressão"],
+    "Assinatura e acesso": ["Assinatura", "Natureza", "Domínio", "Circulação", "Acesso e aprendizado", "Origem e acontecimento"],
+    "Tecitura": ["Intensidade", "Composição", "Ação e momento", "Custo em PE", "DT técnica", "Via de resolução", "Resistência", "Alvo", "Alcance", "Alvo e alcance", "Expressão"],
     "Continuidade": ["Duração", "Sustentação", "Incidência", "Puxagem e acesso", "Refluxo", "Relaxamento", "Interações"],
   },
+  Selo: {
+    "Relação e diagnóstico": ["Diagnóstico", "Objetivo", "Pontos de Costura", "Origem e acontecimento"],
+    "Construção e fixação": ["Acesso", "Cargas concretas", "Tecitura", "Fixação", "Suporte externo"],
+    "Permanência": ["Estado", "Dependências", "Resto", "Manutenção", "Desfecho anunciado"],
+  },
   Fragmento: {
-    "Procedência e suporte": ["Suporte", "Procedência", "Assinatura", "Categoria", "Relação preservada", "Integridade", "Condição"],
-    "Operação": ["Acesso", "Uso", "Gatilhos", "Limite seguro", "Compatibilidades", "Alcance e alvo", "Custo e risco", "Oposição", "Ocupação adicional"],
-    "Conservação": ["Contenção", "Desgaste", "Restauro", "Desfecho e sinais", "Conservação"],
+    "Procedência e suporte": ["Suporte", "Procedência", "Suporte e procedência", "Assinatura", "Categoria", "Relação preservada", "Integridade", "Integridade máxima", "Condição", "Circulação", "Funções", "Origem e acontecimento"],
+    "Operação": ["Acesso", "Uso", "Uso e compatibilidades", "Gatilhos", "Limite seguro", "Compatibilidades", "Alcance e alvo", "Custo e risco", "Oposição", "Ocupação adicional"],
+    "Conservação": ["Contenção", "Desgaste", "Restauro", "Desfecho e sinais", "Conservação", "Limites, contenção, restauro e dispersão"],
   },
 };
 /** Separate, always visible homes for the player's acquired works and phenomena. */
@@ -272,9 +281,11 @@ export function TdvRecordCollection({
           id={group.id}
           title={group.title}
           extra={
-            canEdit && (
+            (canEdit || (c.foundation?.revision === "TDV-2026-11-23" && group.id === "tramas-fragmentos" && phenomenon !== "Selo")) && (
               <div className="tdv-actions">
-                {group.kinds.map((kind) => (
+                {c.foundation?.revision === "TDV-2026-11-23" && group.id === "tramas-fragmentos" && phenomenon !== "Selo" &&
+                  <TdvPhenomenaCatalog key={phenomenon} kind={phenomenon} character={c} onChange={onChange} canEdit={canEdit} />}
+                {canEdit && group.kinds.map((kind) => (
                   <AddItemDialog<Record<string, string>>
                     key={kind}
                     title={`Adicionar ${kind}`}
@@ -400,7 +411,7 @@ export function TdvRecordCollection({
                           key={field}
                           label={field}
                           value={record.fields[field] ?? ""}
-                          disabled={!canEdit}
+                          disabled={!canEdit || (record.kind === "Fragmento" && Boolean(fragmentIntegrity(record)) && ["Integridade", "Integridade máxima"].includes(field)) || ["Catálogo", "Edição"].includes(field)}
                           onChange={(value) =>
                             patch({ ...record, fields: { ...record.fields, [field]: value } })
                           }
@@ -408,6 +419,8 @@ export function TdvRecordCollection({
                       ))}
                   </div></div>;
                   })}
+                  {record.kind === "Fragmento" && c.foundation?.revision === "TDV-2026-11-23" &&
+                    <TdvFragmentIntegrity record={record} canEdit={canEdit} onChange={patch} />}
                   <div className="tdv-record-actions">
                     {canEdit && (
                       <Button
@@ -478,10 +491,12 @@ function TdvEquipmentEntry({
   onChange: (c: TdvCharacter) => void;
 }) {
   const [editing, setEditing] = useState(false);
-  const primary = record.kind === "Arma" ? ["Família","Alcance","Manejo","Impacto","Quantidade"] : ["Volume","Espaços","Quantidade","Integridade"];
-  const facts = [...new Set([...fields,...Object.keys(record.fields)])].filter(field => record.fields["Edição"] === "v0.9" && field === "Dados de dano" ? Boolean(record.fields[field]) : editing || record.fields[field]?.trim());
+  const primary = record.kind === "Arma" ? ["Família","Modo","Alcance","Manejo","Impacto","Quantidade"] : ["Volume","Espaços","Quantidade","Integridade"];
+  const facts = [...new Set([...fields,...Object.keys(record.fields)])].filter(field => ["v0.9","v1.5"].includes(record.fields["Edição"]) && field === "Dados de dano" ? Boolean(record.fields[field]) : editing || record.fields[field]?.trim());
   const patch = (next: TdvRecord) =>
     onChange({ ...c, records: c.records.map((item) => (item.id === record.id ? next : item)) });
+  const updatedWeapon = record.kind === "Arma" && record.fields["Edição"] === "v0.9"
+    ? arsenalV15.items.find(item => item.id === record.fields.Catálogo) : undefined;
   return (
     <article className="tdv-equipment-entry">
       <TdvInscription
@@ -502,7 +517,7 @@ function TdvEquipmentEntry({
               key={field}
               label={field}
               value={record.fields[field] ?? ""}
-              disabled={!canEdit || (record.fields["Edição"] === "v0.9" && ["Catálogo", "Edição"].includes(field))}
+              disabled={!canEdit || (["v0.9","v1.5"].includes(record.fields["Edição"]) && ["Catálogo", "Edição"].includes(field))}
               onChange={(value) =>
                 patch({ ...record, fields: { ...record.fields, [field]: value } })
               }
@@ -510,6 +525,10 @@ function TdvEquipmentEntry({
           ))}
       </div>
       <div className="tdv-record-actions">
+        {canEdit && updatedWeapon && <Button variant="outline" onClick={() => patch({
+          ...record, fields: { ...record.fields, Modo: record.fields.Modo || updatedWeapon.fields.Modo || "",
+            Propriedades: record.fields.Propriedades || updatedWeapon.fields.Propriedades || "", Edição: "v1.5" },
+        })}>Atualizar manejo v1.5</Button>}
         {canEdit && (
           <Button variant="ghost" onClick={() => setEditing((value) => !value)}>
             {editing ? "Concluir edição" : "Editar detalhes"}
@@ -535,4 +554,26 @@ function TdvEquipmentEntry({
       </details>
     </article>
   );
+}
+
+
+function TdvFragmentIntegrity({ record, canEdit, onChange }: {
+  record: TdvRecord; canEdit: boolean; onChange: (record: TdvRecord) => void;
+}) {
+  const profile = fragmentIntegrity(record);
+  if (!profile) return null;
+  const current = profile.current;
+  return <div className="tdv-cargo-reading">
+    <strong>Integridade · {current ?? "A revisar"} / {profile.max}</strong>
+    <p>{current === 0 ? "Padrão disperso. A função tessitural cessou." : "Desgaste e restauro reconhecidos pela mesa; Selagem não restaura Integridade."}</p>
+    <div className="tdv-actions">
+      <Button variant="outline" disabled={!canEdit || current === null || current === 0}
+        onClick={() => current !== null && current > 0 && onChange(changeFragmentIntegrity(record, current - 1))}>Registrar desgaste −1</Button>
+      <Button variant="outline" disabled={!canEdit || current === null || current === 0 || current === profile.max}
+        onClick={() => current !== null && current > 0 && current < profile.max && onChange(changeFragmentIntegrity(record, current + 1))}>Restauro confirmado +1</Button>
+      {current === null && <TdvAction title="Revisar Integridade inicial" disabled={!canEdit}><p>Confirme o valor preservado na mesa; não presuma um Fragmento intacto.</p>
+        <div className="tdv-actions">{Array.from({ length: profile.max + 1 }, (_, n) => <Button key={n} variant="outline" onClick={() => onChange(changeFragmentIntegrity(record, n))}>{n}</Button>)}</div>
+      </TdvAction>}
+    </div>
+  </div>;
 }

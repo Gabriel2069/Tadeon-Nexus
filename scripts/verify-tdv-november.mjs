@@ -20,7 +20,7 @@ export async function verifyNovember({ page, role, geometry, assert, writes, get
   await geometry("arsenal");
   if (role === "jogador") {
     await button("Adicionar à ficha").click();
-    await saved(() => getRow().tdv2_data.records.some(r => r.name === "Binóculos" && r.fields["Edição"] === "v0.9"));
+    await saved(() => getRow().tdv2_data.records.some(r => r.name === "Binóculos" && r.fields["Edição"] === "v1.5"));
   } else {
     if (role === "espectador") assert(await button("Adicionar à ficha").count() === 0, "Readonly catalog");
     await close();
@@ -80,8 +80,9 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
   await page.locator("#tdv-alinhavos-title:focus").waitFor({ state: "visible" });
   await page.getByRole("tab", { name: "Expressão", exact: true }).click();
   assert(await page.locator("#sec-inv").evaluate(node => Boolean(node.compareDocumentPosition(document.getElementById("tdv-permanencias")) & Node.DOCUMENT_POSITION_FOLLOWING)), "Continuidade após Armas e Inventário");
+  const occupiedBeforePreview = await page.locator("#tdv-composicao output b").innerText();
   await page.getByRole("button", { name: "Estiramento", exact: true }).click();
-  assert(await page.locator("#tdv-composicao output b").innerText() === "3", "Ocupação de Estiramento");
+  assert(await page.locator("#tdv-composicao output b").innerText() === occupiedBeforePreview, "Prévia de Estiramento não altera a ocupação real");
   await geometry("expressao-indice-e-composicao");
   await page.getByRole("tab", { name: "Feição", exact: true }).click();
   const pocket = page.locator(".tdv-pocket-reserves");
@@ -99,11 +100,13 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
   }
   assert(await page.getByText("Ancorar e abalar Âncora", {exact:true}).count() === 0, "Anchor has no wear");
   assert(await page.locator(".tdv-friction-weave i").count() === 3, "Atrito tem somente três segmentos visuais");
-  await page.getByRole("button",{name:"Ganhar um ponto de Atrito"}).dblclick();
+  const frictionBefore = getRow().tdv2_data.face.friction ?? 0;
+  await page.getByRole("button",{name:"Ganhar um ponto de Atrito"}).click();
+  assert(await page.getByRole("button",{name:"Ganhar um ponto de Atrito"}).isDisabled(), "Um ganho manual de Atrito por cena");
   await page.getByRole("button", { name: "Escolher Incidências" }).click();
   await page.getByRole("dialog").getByLabel("Investigação", {exact:true}).check();
   await page.keyboard.press("Escape");
-  await saved(() => getRow().tdv2_data.face.anchor.scope === "O cais e seus moradores" && getRow().tdv2_data.face.friction === 2 && getRow().tdv2_data.face.incidences.includes("Investigação"));
+  await saved(() => getRow().tdv2_data.face.anchor.scope === "O cais e seus moradores" && getRow().tdv2_data.face.friction === frictionBefore + 1 && getRow().tdv2_data.face.incidences.includes("Investigação"));
   await page.locator("#tdv-feicao").scrollIntoViewIfNeeded();
   const bond = page.locator("#tdv-vinculos .tdv-link-folio").first();
   await bond.locator("summary").first().click();
@@ -137,8 +140,9 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
   await recovery.waitFor({state:"hidden"});
   await page.getByRole("tab", { name: "Expressão", exact: true }).click();
   await page.getByRole("heading", {name:"Composição de Nexo"}).waitFor();
+  const occupiedBeforeTraction = await page.locator("#tdv-composicao output b").innerText();
   await page.getByRole("button",{name:"Tração",exact:true}).click();
-  assert(await page.locator("#tdv-composicao output b").innerText()==="2","Tração ocupa dois espaços");
+  assert(await page.locator("#tdv-composicao output b").innerText()===occupiedBeforeTraction,"Prévia de Tração não altera ocupação");
   await geometry("expressao-caderno");
   assert(await page.locator("#tdv-arvores:visible").count() === 0, "Árvore fora de Expressão");
   await page.getByRole("tab",{name:"Transformação",exact:true}).click();
@@ -240,3 +244,4 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
     await geometry("leitura-mestre-novembro");
   }
 }
+

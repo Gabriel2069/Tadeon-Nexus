@@ -1,5 +1,5 @@
 import { useState } from "react";
-import catalog from "@/data/tdv-arsenal-v09.json";
+import catalog from "@/data/tdv-arsenal-v15.json";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DialogClose } from "@/components/ui/dialog";
@@ -124,9 +124,10 @@ export function TdvArsenal({
           </dl>
         </details>
         <a href={catalog.source} target="_blank" rel="noreferrer">
-          Abrir o catálogo de 23/11/2026
+          Abrir o catálogo integrado de 26/11/2026
         </a>
       </div>
     </TdvAction>
   );
 }
+

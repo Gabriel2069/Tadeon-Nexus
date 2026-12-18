@@ -7,6 +7,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Shield } from "lucide-react";
+import { compositionUsage, intensitySpaces } from "@/lib/tdv2-manual";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -308,6 +309,7 @@ export function TdvRecordActions({
     [signature, setSignature] = useState(""),
     [weight, setWeight] = useState(0),
     [consumed, setConsumed] = useState(true);
+  if (c.foundation?.revision === "TDV-2026-11-23" && (r.kind === "Lavor" || r.kind === "Fragmento")) return null;
   if (!["Lavor", "Preparo", "Arma", "Equipamento", "Fragmento", "Reputação"].includes(r.kind))
     return null;
   return (
@@ -726,7 +728,12 @@ function TdvActiveUse({ character: c, id, onChange, canEdit }: Props & { id: str
     [pe, setPe] = useState(0),
     [pi, setPi] = useState(0),
     [effect, setEffect] = useState(""),
-    [event, setEvent] = useState("");
+    [event, setEvent] = useState(""),
+    [composition, setComposition] = useState(a.composition ?? compositionUsage({ ...c, activeExpressions: [a] }).used);
+  const minimumComposition = a.recordIds.reduce((sum, recordId) => {
+    const record = c.records.find(r => r.id === recordId);
+    return sum + (record ? intensitySpaces(record) ?? 0 : 0);
+  }, 0);
   const active = ["Sustentada", "Em curso"].includes(a.state);
   return (
     <TdvDisclosure initiallyOpen={false}>
@@ -736,6 +743,19 @@ function TdvActiveUse({ character: c, id, onChange, canEdit }: Props & { id: str
       <p>
         {a.target} · sustentação {a.sustainPE} PE / {a.sustainPI} PI · {a.exit}
       </p>
+      {c.foundation?.revision === "TDV-2026-11-23" && active && a.recordIds.some(recordId => c.records.some(r => r.id === recordId && ["Trama", "Fragmento", "Selo"].includes(r.kind))) && <div className="tdv-actions">
+        <TdvNumber label="Ocupação de Composição reconhecida" value={composition} min={0} max={6} onChange={setComposition} disabled={!canEdit} />
+        <Button variant="outline" disabled={!canEdit} onClick={() => {
+          const without = { ...c, activeExpressions: c.activeExpressions?.filter(e => e.id !== id) };
+          if (composition < minimumComposition) {
+            toast.error("Respeite a Intensidade das Tramas mantidas pessoalmente."); return;
+          }
+          if (compositionUsage(without).used + composition > constitution(c).matrices.Nexo + 1) {
+            toast.error("Ocupação excede a capacidade permanente."); return;
+          }
+          onChange({ ...c, activeExpressions: c.activeExpressions?.map(e => e.id === id ? { ...e, composition } : e) });
+        }}>Confirmar ocupação</Button>
+      </div>}
       <TdvField
         label="Nova janela de sustentação"
         value={window}
@@ -812,3 +832,4 @@ function TdvActiveUse({ character: c, id, onChange, canEdit }: Props & { id: str
     </TdvDisclosure>
   );
 }
+

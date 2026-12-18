@@ -1,0 +1,1617 @@
+[
+  {
+    "id": "F001",
+    "name": "Agulha Viridária",
+    "fields": {
+      "Descrição": "O olho triplo da pequena agulha sugere que a ferida precisa ser compreendida antes de ser fechada. A prata escura conserva a paciência das mãos que trabalham junto à carne.",
+      "Registro nominal": "Cura e oficinas clínicas do Viridário",
+      "Assinatura": "Medo · Eclis",
+      "Categoria": "I",
+      "Integridade": "3",
+      "Integridade máxima": "3",
+      "Limite seguro": "Repuxo",
+      "Condição": "Selado",
+      "Funções": "Operador, Condução",
+      "Circulação": "Catalogado",
+      "Suporte e procedência": "Agulha de prata escurecida com três fendas no olho; guardada por antigos cirurgiões de campanha.",
+      "Uso e compatibilidades": "Ao passar fio por ferida ordinária de um disposto, 1 Impulso, sem Canalização, estanca a fonte de sangramento uma vez por cena; não cura PV. Condutor de Estanca e Sutura Verde, esta última com sobrecarga autorizada de I para Tração, perda 1 Integridade.",
+      "Limites, contenção, restauro e dispersão": "Fecha também tecidos que deveriam drenar: não usar em ferida contaminada sem Cuidado. Para restaurar, refazer a sutura num tecido inerte preparado; dispersa em linhas endurecidas, sem dano automático."
+    }
+  },
+  {
+    "id": "F002",
+    "name": "Vértebra",
+    "fields": {
+      "Descrição": "Há algo de familiar na curvatura desta peça, como se um osso antigo ainda se lembrasse de sustentar um corpo. A matéria recebe dela o empréstimo de uma firmeza perdida.",
+      "Registro nominal": "Cura e oficinas clínicas do Viridário",
+      "Assinatura": "Medo · Eclis",
+      "Categoria": "I",
+      "Integridade": "3",
+      "Integridade máxima": "3",
+      "Limite seguro": "Repuxo",
+      "Condição": "Selado",
+      "Funções": "Regulador, Condução",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Peça de marfim fossilizado em forma de vértebra, com encaixes gastos de uma antiga tala.",
+      "Uso e compatibilidades": "Prender a apoio partido por 1 Impulso mantém sua função estrutural ordinária por dez minutos; não suporta carga maior que o original. Conduz Arranco e Casca Muda.",
+      "Limites, contenção, restauro e dispersão": "Retirar a peça devolve a instabilidade. Restauro: reconstruir a tala de referência. Dispersa em pó calcário."
+    }
+  },
+  {
+    "id": "F003",
+    "name": "Respirador Branco",
+    "fields": {
+      "Descrição": "Por trás da cerâmica branca, o ar encontra um caminho que não deveria existir naquele ambiente. O respirador faz lembrar que a vida depende de uma relação delicada entre o dentro e o fora.",
+      "Registro nominal": "Cura e oficinas clínicas do Viridário",
+      "Assinatura": "Medo · Eclis",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Expressão própria, Condução",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Máscara de cerâmica porosa com válvulas de bronze, antiga peça de enfermaria.",
+      "Uso e compatibilidades": "Vestir e ativar por 1 Impulso, 2 PE, fornece ar respirável por três rodadas ou um minuto em fumaça ou água; uma vez/cena, não filtra toxinas já absorvidas. Condutor de Aclima e Pulmão Duplo somente se houver compatibilidade composta diagnosticada.",
+      "Limites, contenção, restauro e dispersão": "Não funciona sem vedação; goteja condensação mesmo no seco. Restauro: limpar válvulas e completar um ciclo de respiração voluntária. Ao dispersar, a máscara perde imediatamente o ar produzido."
+    }
+  },
+  {
+    "id": "F004",
+    "name": "Taça de Prova",
+    "fields": {
+      "Descrição": "A superfície áspera da taça parece observar aquilo que nela se deposita. Seu silêncio é útil ao mercador cauteloso e ao cuidador que precisa reconhecer um perigo real.",
+      "Registro nominal": "Portos e circulação mercantil tética",
+      "Assinatura": "Medo · Eclis",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Indicador, Condução",
+      "Circulação": "Disputado",
+      "Suporte e procedência": "Taça de bronze fina com interior áspero, proveniente de antigo refeitório.",
+      "Uso e compatibilidades": "Uma gota de bebida depositada torna visível a presença de toxina ordinária se contiver um vestígio reconhecível; não identifica substância desconhecida. Conduz Talho Rubro e Brasa Interna quando empunhada por canalizador.",
+      "Limites, contenção, restauro e dispersão": "Beber da taça não concede alimento ou cura. Para restaurar, lavar e reconstituir o revestimento; dispersa em gosto amargo e perde a leitura."
+    }
+  },
+  {
+    "id": "F005",
+    "name": "Luva de Enxerto",
+    "fields": {
+      "Descrição": "Os filamentos da luva se acomodam ao mundo que a mão encontra. Seu trabalho não é vencer a matéria, mas oferecer ao corpo uma forma provisória de conviver com ela.",
+      "Registro nominal": "Cura e oficinas clínicas do Viridário",
+      "Assinatura": "Medo · Eclis",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Condutor especializado, Acesso",
+      "Circulação": "Disputado",
+      "Suporte e procedência": "Luva de couro cinzento com fios metálicos que mudam de tensão conforme o material tocado, originalmente ferramenta de resgate.",
+      "Uso e compatibilidades": "Conduz Tramas de adaptação Eclis. Uma vez/cena, ao tecer Djed ou Pele de Igapó, pode acrescentar um segundo disposto tocado na mesma ativação: paga +2 PE, ocupa +1 de Composição e mantém ambos com +1 PE/janela. Exige capacidade, aprendizado e permissões; não duplica proteção sobre o mesmo alvo.",
+      "Limites, contenção, restauro e dispersão": "Não pode operar sem Selagem concluída sem perder 1 Integridade por ativação instável. Restauro: recompor o couro em contato com a matéria que o deformou. A dispersão devolve a adaptação aos estados naturais."
+    }
+  },
+  {
+    "id": "F006",
+    "name": "Febrímetro",
+    "fields": {
+      "Descrição": "O líquido leitoso conserva um calor que o vidro parece incapaz de transmitir. A peça aproxima a febre da precisão de um instrumento, embora nunca a torne inofensiva.",
+      "Registro nominal": "Cura e oficinas clínicas do Viridário",
+      "Assinatura": "Medo · Eclis",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Condutor especializado, Interferência",
+      "Circulação": "Interdito",
+      "Suporte e procedência": "Frasco de vidro leitoso lacrado com termômetro interno que não toca o líquido, de coleção médica interditada.",
+      "Uso e compatibilidades": "Conduz Brasa Interna e outras Tramas térmicas Eclis. Uma vez/cena, pode acrescentar 1d4 Calor a Brasa Interna ao pagar +2 PE e 1 Integridade, sem área adicional. Sem Selagem, exposição térmica instável provoca desgaste próprio sem duplicar a perda do mesmo evento.",
+      "Limites, contenção, restauro e dispersão": "A ruptura do vidro libera calor local suficiente para denunciar o suporte, não explosão automática. Restauro: recuperar o líquido restante e calibrar a vedação em Interlúdio."
+    }
+  },
+  {
+    "id": "F007",
+    "name": "Espelho de Registro",
+    "fields": {
+      "Descrição": "O espelho devolve um rosto e, junto dele, o peso de uma imagem anterior. Entre os dois reflexos pode surgir uma discrepância que o olhar comum deixaria passar.",
+      "Registro nominal": "Arquivo e estudiosos da Ordem",
+      "Assinatura": "Medo · Morae",
+      "Categoria": "I",
+      "Integridade": "3",
+      "Integridade máxima": "3",
+      "Limite seguro": "Repuxo",
+      "Condição": "Selado",
+      "Funções": "Indicador, Condução",
+      "Circulação": "Catalogado",
+      "Suporte e procedência": "Espelho de mão oval com dois cabos assimétricos, antigo objeto de sala de interrogatório.",
+      "Uso e compatibilidades": "Apresentar um nome e o rosto correspondente permite ver se há incompatibilidade com a imagem refletida previamente registrada no espelho; não certifica identidade real. Condutor de Semblante.",
+      "Limites, contenção, restauro e dispersão": "Se ninguém registrou o rosto, permanece opaco. Restauro: repolir a superfície e reconstruir a imagem de referência; ao dispersar, esquece os registros."
+    }
+  },
+  {
+    "id": "F008",
+    "name": "Meia-Face",
+    "fields": {
+      "Descrição": "A porcelana conserva a cadência de uma voz que um dia a ocupou. Sob a meia-face, quem a usa pode vestir um modo de falar sem deixar de ser quem é.",
+      "Registro nominal": "Apelido de uso cotidiano em Vethi Comum",
+      "Assinatura": "Medo · Morae",
+      "Categoria": "I",
+      "Integridade": "3",
+      "Integridade máxima": "3",
+      "Limite seguro": "Repuxo",
+      "Condição": "Selado",
+      "Funções": "Operador, Condução",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Meia máscara de porcelana com interior marcado pelo ritmo de uma respiração.",
+      "Uso e compatibilidades": "Vestir, 1 Impulso e 1 PE: reproduz uma única cadência de voz registrada por um minuto, uma vez/cena. Não altera o rosto ou vocabulário. Condutor de Semblante.",
+      "Limites, contenção, restauro e dispersão": "Se a voz for confrontada com conhecimento que o usuário não possui, a fraude pode ser percebida. Restauro: registrar voluntariamente uma nova voz; dispersa em silêncio."
+    }
+  },
+  {
+    "id": "F009",
+    "name": "Pente de Memória",
+    "fields": {
+      "Descrição": "Entre os dentes do pente repousa uma lembrança que não pertence à pessoa que o segura. O gesto íntimo de pentear os cabelos torna-se uma visita à memória alheia.",
+      "Registro nominal": "Apelido de uso cotidiano em Vethi Comum",
+      "Assinatura": "Medo · Morae",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Registrador, Acesso",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Pente de madeira negra com sete dentes e marcas de altura numa lateral; encontrado entre objetos domésticos de uma Dobra.",
+      "Uso e compatibilidades": "Uma pessoa disposta penteia o próprio cabelo por dez minutos; vê uma lembrança afetiva do antigo portador conservada no objeto, não uma lembrança própria. Uma consulta/cena. Condutor de Palimpsesto somente quando o conteúdo vier de registro efetivo; sobrecarga autorizada de II para Estiramento, perda 1 Integridade.",
+      "Limites, contenção, restauro e dispersão": "Não prova parentesco. Restauro: reconhecer a procedência por testemunho real; dispersa a lembrança preservada."
+    }
+  },
+  {
+    "id": "F010",
+    "name": "Caixa de Confissões",
+    "fields": {
+      "Descrição": "Ao abrir uma das divisões da caixa, uma voz reencontra o espaço que a ausência lhe tomou. As outras aguardam fechadas, como testemunhos que não devem falar todos ao mesmo tempo.",
+      "Registro nominal": "Vocabulário de serviço, liturgia e arquivo da Eclésia",
+      "Assinatura": "Medo · Morae",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Registrador, Condução",
+      "Circulação": "Disputado",
+      "Suporte e procedência": "Caixa musical de cobre sem engrenagem audível, com três compartimentos.",
+      "Uso e compatibilidades": "Ao abrir um compartimento, reproduz um dos três monólogos registrados; 1 Impulso, sem PE, uma vez por compartimento/cena. O registro não é oráculo. Conduz Clareira.",
+      "Limites, contenção, restauro e dispersão": "Abrir dois simultaneamente mistura as vozes e impede compreensão. Restauro: separar e identificar as vozes num Interlúdio; dispersa os registros."
+    }
+  },
+  {
+    "id": "F011",
+    "name": "Chapa Órfã",
+    "fields": {
+      "Descrição": "A imagem surge de lado, recusando a maneira habitual de olhar uma fotografia. A chapa preserva um rosto sem conseguir devolver-lhe a presença.",
+      "Registro nominal": "Arquivo e estudiosos da Ordem",
+      "Assinatura": "Medo · Morae",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Operador, Interferência",
+      "Circulação": "Disputado",
+      "Suporte e procedência": "Placa fotográfica em moldura de latão, com uma figura que só surge de lado.",
+      "Uso e compatibilidades": "Encostar uma imagem real de alguém a ela e ativar por 2 Impulsos, 4 PE, Enlace Nexo + Canalização DT11: cria uma sobreposição de rosto de até dez minutos para uma pessoa disposta. Não imita documentos nem Vínculos; inspeção direta contraditória desfaz. Exige acesso a Medo e conhecimento do gatilho do próprio Fragmento, não concede aprendizado de Trama. Ocupa 3 de Composição durante a ativação e libera ao fim, efeito determinado.",
+      "Limites, contenção, restauro e dispersão": "Não-selado: se observada além do prazo, a sobreposição pode tornar-se instável e perder 1 Integridade. Restauro: recuperar uma fotografia de origem; dispersa a imagem, não a pessoa."
+    }
+  },
+  {
+    "id": "F012",
+    "name": "Anel Fantasma",
+    "fields": {
+      "Descrição": "A cicatriz em relevo pulsa sobre a cerâmica como memória de uma ferida que não chegou a existir. O anel é a estranha prova material de uma sensação sem origem reconhecida.",
+      "Registro nominal": "Arquivo e estudiosos da Ordem",
+      "Assinatura": "Medo · Morae",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Condutor especializado, Interferência",
+      "Circulação": "Interdito",
+      "Suporte e procedência": "Anel de cerâmica com cicatriz em relevo, que pulsa sem ferida.",
+      "Uso e compatibilidades": "Conduz Mau-Olhado e Contracicatriz. Uma vez/cena, ao tecer Clareira, amplia o benefício a segundo disposto tocado, +2 PE, +1 Composição e +1 PE/janela; não melhora Prova de Firmeza contra Pavor.",
+      "Limites, contenção, restauro e dispersão": "Sem Selagem, uso instável provoca perda conforme Caderno. Restauro: confrontar a cicatriz preservada com evidência de sua inexistência; dispersa o relevo."
+    }
+  },
+  {
+    "id": "F013",
+    "name": "Agulha de Soleira",
+    "fields": {
+      "Descrição": "O ponteiro procura na parede uma soleira que já não se distingue. Às vezes, uma passagem esquecida deixa na matéria uma direção mais duradoura que sua forma.",
+      "Registro nominal": "Seladores e Operantes de campo, Ordem do Véu",
+      "Assinatura": "Medo · Thyren",
+      "Categoria": "I",
+      "Integridade": "3",
+      "Integridade máxima": "3",
+      "Limite seguro": "Repuxo",
+      "Condição": "Selado",
+      "Funções": "Indicador, Condução",
+      "Circulação": "Catalogado",
+      "Suporte e procedência": "Agulha de bússola alojada numa placa de madeira de batente.",
+      "Uso e compatibilidades": "Ao percorrer uma parede de cômodo, aponta para passagem antiga se seu contorno físico ou tessitural ainda estiver preservado. Condutor de Mão Furtiva e Vulto, quando relacionados a passagem.",
+      "Limites, contenção, restauro e dispersão": "Não abre a passagem. Restauro: montar em batente material e reencontrar o eixo; dispersa em agulha imóvel."
+    }
+  },
+  {
+    "id": "F014",
+    "name": "Chave de Sklep",
+    "fields": {
+      "Descrição": "Os dentes de ferro só se mostram diante do traçado que reconhecem. A chave não promete atravessar pedra: recorda um lugar que ainda cabe atrás dela.",
+      "Registro nominal": "Uso rethmarkense e ambientes subterrâneos/minerais",
+      "Assinatura": "Medo · Thyren",
+      "Categoria": "I",
+      "Integridade": "3",
+      "Integridade máxima": "3",
+      "Limite seguro": "Repuxo",
+      "Condição": "Selado",
+      "Funções": "Operador, Acesso",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Chave de ferro com dentes que só surgem diante de uma planta.",
+      "Uso e compatibilidades": "1 Impulso, sem PE: abre um nicho oculto de até 1 Espaço apenas se houver espaço material atrás da superfície e a chave reconheça o traçado original. Fecha após um minuto. Uma vez/cena.",
+      "Limites, contenção, restauro e dispersão": "Não atravessa parede maciça nem Selo. Restauro: reproduzir a planta original. Dispersa com o nicho de volta ao estado comum, objetos nele permanecem materialmente acessíveis."
+    }
+  },
+  {
+    "id": "F015",
+    "name": "Sinos Gêmeos",
+    "fields": {
+      "Descrição": "Os dois sinos conservam entre si uma relação que a distância não desata imediatamente. Um toque simples pode reencontrar o ouvido que lhe corresponde.",
+      "Registro nominal": "Portos e circulação mercantil tética",
+      "Assinatura": "Medo · Thyren",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Expressão própria, Preparação",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Pequeno sino de bronze com badalo preso por fio de seda; o segundo sino de um par está marcado com a mesma inscrição.",
+      "Uso e compatibilidades": "Ao tocar o primeiro, o segundo em alcance longo soa uma única vez, até três sinais por cena, sem PE. Pode operar sem canalizador; cada par é específico, não cria comunicação ilimitada.",
+      "Limites, contenção, restauro e dispersão": "Sem o par, toca apenas localmente. Restauro: sincronizar os dois na mesma sala; dispersão rompe a ligação."
+    }
+  },
+  {
+    "id": "F016",
+    "name": "Lamba Cinzento",
+    "fields": {
+      "Descrição": "A trama dupla do tecido parece procurar a mesma cor do lugar onde repousa. Dobrado sobre um objeto, oferece à sua presença um contorno menos fácil de distinguir.",
+      "Registro nominal": "Empréstimo malagasy de Kítomena, Lamba (tecido sagrado)",
+      "Assinatura": "Medo · Thyren",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Condutor, Operador",
+      "Circulação": "Disputado",
+      "Suporte e procedência": "Tecido acinzentado de trama dupla, costurado para ocultar uma janela de vigia.",
+      "Uso e compatibilidades": "Conduz Tramas de ocultação Thyren. Dobrado sobre objeto de até 1 Espaço, 1 Impulso e 1 PE torna-o difícil de distinguir até o próximo turno, Desproveito no Tento de Procurar sem contato direto; uma vez/cena.",
+      "Limites, contenção, restauro e dispersão": "Não torna portador invisível ou reinicia Sinal. Restauro: reparar a borda sem alterar sua dupla trama. Dispersa em tecido ordinário."
+    }
+  },
+  {
+    "id": "F017",
+    "name": "Vidraça Órfã",
+    "fields": {
+      "Descrição": "O vitral não guarda apenas a luz do presente. Suas placas conservam algo da abertura a que pertenceram, como uma janela que ainda se lembra de olhar para fora.",
+      "Registro nominal": "Seladores e Operantes de campo, Ordem do Véu",
+      "Assinatura": "Medo · Thyren",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Condutor especializado, Acesso",
+      "Circulação": "Disputado",
+      "Suporte e procedência": "Vitral de quatro placas incolores em moldura fixa; remanescente de um edifício perdido.",
+      "Uso e compatibilidades": "Ao conduzir Véu Mudo, pode cobrir um segundo disposto que permaneça junto à moldura, pagando +2 PE, +1 Composição e +1 PE/janela. Ambos se revelam se agirem ofensivamente; não cria mobilidade remota. Também exibe por um minuto vestígio visual de seu antigo exterior, sem Canalização.",
+      "Limites, contenção, restauro e dispersão": "Não-selado: mover a moldura durante uso instável desgasta a borda. Restauro: recolocar o vitral no eixo de seu vão; dispersa a vista antiga."
+    }
+  },
+  {
+    "id": "F018",
+    "name": "Vinterljus",
+    "fields": {
+      "Descrição": "A lanterna conduz a luz por caminhos que uma chama comum não escolheria. Seu nome guarda a lembrança do inverno, quando cada claridade pode decidir um percurso.",
+      "Registro nominal": "Uso nordhavnense e navegação fria",
+      "Assinatura": "Medo · Thyren",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Condutor especializado, Interferência",
+      "Circulação": "Interdito",
+      "Suporte e procedência": "Lanterna de ferro sem pavio, cuja luz dobra em volta de obstáculos.",
+      "Uso e compatibilidades": "Conduz Olho de Bruma, Apaga-Lume e Tramas de detecção Thyren. Uma vez/cena, uma Tecitura de Apaga-Lume pode distinguir até duas fontes luminosas que permanecem acesas, sem aumentar área ou reduzir sustentação.",
+      "Limites, contenção, restauro e dispersão": "Sem Selagem, a luz pode indicar o portador quando a borda falha. Restauro: orientar a lente para o posto de vigia original; dispersa em luz breve sem dano."
+    }
+  },
+  {
+    "id": "F019",
+    "name": "Balança de Ma'at",
+    "fields": {
+      "Descrição": "Os pratos da balança se inclinam diante de um critério que lhes foi confiado. Ma'at permanece como imagem de uma ordem que precisa ser medida, não como licença para julgar toda vida.",
+      "Registro nominal": "Empréstimo kemetino ou imagem do Vale do Netjer",
+      "Assinatura": "Medo · Zha’el",
+      "Categoria": "I",
+      "Integridade": "3",
+      "Integridade máxima": "3",
+      "Limite seguro": "Repuxo",
+      "Condição": "Selado",
+      "Funções": "Indicador, Condução",
+      "Circulação": "Catalogado",
+      "Suporte e procedência": "Balança de duas conchas com pesos inscritos por uma antiga norma abolida.",
+      "Uso e compatibilidades": "Pesando dois documentos, revela qual cumpre melhor o critério escrito nos pesos, se verificável. Não identifica culpado ou verdade moral. Condutor de Pejo.",
+      "Limites, contenção, restauro e dispersão": "Sem critério válido, não responde. Restauro: reconstruir um peso com texto correspondente; dispersa como balança comum."
+    }
+  },
+  {
+    "id": "F020",
+    "name": "Sal de Testemunha",
+    "fields": {
+      "Descrição": "Os cristais de sal encontram forma junto à interrupção de uma fala registrada. São sinais de uma lacuna, jamais a certeza de que a palavra ausente é culpada.",
+      "Registro nominal": "Vocabulário de serviço, liturgia e arquivo da Eclésia",
+      "Assinatura": "Medo · Zha’el",
+      "Categoria": "I",
+      "Integridade": "3",
+      "Integridade máxima": "3",
+      "Limite seguro": "Repuxo",
+      "Condição": "Selado",
+      "Funções": "Indicador, Interferência",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Pote de sal cinzento que forma cristais angulosos quando uma frase é omitida.",
+      "Uso e compatibilidades": "Dissolver pequena porção diante de testemunho voluntário revela apenas quando o interlocutor interrompe conscientemente uma declaração registrada, se houver relação reconhecível. Não lê mente, exige contexto concreto.",
+      "Limites, contenção, restauro e dispersão": "Não se pode usar sal retirado para duplicar o Fragmento. Restauro: recristalizar o restante na mesma vasilha; dispersa em sal ordinário."
+    }
+  },
+  {
+    "id": "F021",
+    "name": "Chancela Cinza",
+    "fields": {
+      "Descrição": "O carimbo conserva a forma de um reconhecimento anterior. Uma chancela diferente altera seu aspecto, lembrando que até a autorização depende de memória.",
+      "Registro nominal": "Arquivo e estudiosos da Ordem",
+      "Assinatura": "Medo · Zha’el",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Operador, Condução",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Carimbo de bronze com lacre permanente, proveniente de arquivo de acesso.",
+      "Uso e compatibilidades": "Carimbar autorização permite reconhecer o sinal que a própria peça registrou; um objeto marcado incompatível deixa lacre acinzentado. 1 Impulso, sem PE, até três registros por cena. Condutor de Estigma.",
+      "Limites, contenção, restauro e dispersão": "Não falsifica autoridade ou prova crime. Restauro: limpar matriz e recuperar a impressão original; dispersa em carimbo sem função."
+    }
+  },
+  {
+    "id": "F022",
+    "name": "Medalha de Vigília",
+    "fields": {
+      "Descrição": "O verso da medalha guarda mais marcas de uso que a face. Seu valor reside no gesto de auxílio que duas pessoas decidiram reconhecer.",
+      "Registro nominal": "Vocabulário de serviço, liturgia e arquivo da Eclésia",
+      "Assinatura": "Medo · Zha’el",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Vinculador, Condução",
+      "Circulação": "Disputado",
+      "Suporte e procedência": "Medalha de cobre com verso mais trabalhado que a face, de uma homenagem interrompida.",
+      "Uso e compatibilidades": "Duas pessoas dispostas tocam-na e escolhem um ato de auxílio observado. Durante a cena, indica quando uma delas pede ajuda; uma vez/cena, o outro recebe Proveito no Tento de Amparar relacionado. Não transfere dano automaticamente.",
+      "Limites, contenção, restauro e dispersão": "Não cria Vínculo nem obrigação. Restauro: testemunhar um ato concreto de ajuda; dispersa a marca."
+    }
+  },
+  {
+    "id": "F023",
+    "name": "Corda de Foro",
+    "fields": {
+      "Descrição": "Os nós da corda se acomodam ao desenho de um limite prometido. Cada passagem reconhecida deixa uma pequena diferença na tensão de suas fibras.",
+      "Registro nominal": "Vocabulário valdmerense de testemunho e arbitragem",
+      "Assinatura": "Medo · Zha’el",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Condutor especializado, Preparação",
+      "Circulação": "Disputado",
+      "Suporte e procedência": "Corda encerada de três fios, com nós que mudam posição diante de ordens repetidas.",
+      "Uso e compatibilidades": "Conduz Tramas de limite Zha’el. Uma vez/cena, Ronda pode registrar duas passagens distintas na mesma borda; não aumenta frequência de alerta nem área. A costura ainda ocupa e sustenta normalmente.",
+      "Limites, contenção, restauro e dispersão": "Sem Selagem, contradição entre os nós pode gerar ativação instável. Restauro: refazer cada nó na ordem registrada; dispersa em fibras."
+    }
+  },
+  {
+    "id": "F024",
+    "name": "Livro de Custas",
+    "fields": {
+      "Descrição": "As páginas do livro parecem pesar conforme os compromissos que carregam. Seu foro é estreito: só pode reconhecer aquilo que foi escrito e lhe é acessível.",
+      "Registro nominal": "Arquivo e estudiosos da Ordem",
+      "Assinatura": "Medo · Zha’el",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Regulador, Interferência",
+      "Circulação": "Interdito",
+      "Suporte e procedência": "Livro de couro rígido com páginas que pesam conforme termos escritos.",
+      "Uso e compatibilidades": "Durante dez minutos, registra até três compromissos consentidos e aponta se os termos escritos foram violados por fatos que o livro pode perceber. 2 Impulsos, 2 PE, uma vez/cena. Não inflige punição, não julga intenções, não controla pessoa.",
+      "Limites, contenção, restauro e dispersão": "Sem Selagem, termo contraditório pode apagar um registro e provocar desgaste. Restauro: conferir os termos diante de participantes; dispersa as marcas."
+    }
+  },
+  {
+    "id": "F025",
+    "name": "Relógio de Poeira",
+    "fields": {
+      "Descrição": "A poeira presa ao mostrador não mede horas. Ela distingue a ordem de vestígios que ainda permanecem na matéria.",
+      "Registro nominal": "Oficinas técnicas e tradição de precisão de Albrath/Grauth",
+      "Assinatura": "Conhecimento · Memória",
+      "Categoria": "I",
+      "Integridade": "3",
+      "Integridade máxima": "3",
+      "Limite seguro": "Repuxo",
+      "Condição": "Selado",
+      "Funções": "Indicador, Condução",
+      "Circulação": "Catalogado",
+      "Suporte e procedência": "Relógio de bolso sem ponteiros, com uma lâmina de poeira selada.",
+      "Uso e compatibilidades": "Encostar numa superfície indica se um vestígio recente é anterior ou posterior ao último registro conservado. Condutor de Estrato e Zeugen.",
+      "Limites, contenção, restauro e dispersão": "Não fornece data absoluta. Restauro: recalibrar com dois acontecimentos de ordem conhecida; dispersa como vidro embaçado."
+    }
+  },
+  {
+    "id": "F026",
+    "name": "Lente Estratal",
+    "fields": {
+      "Descrição": "A lente encontra a borda de uma forma antiga sob a superfície presente. A alteração aparece como estrato exposto, não como retorno do objeto ao passado.",
+      "Registro nominal": "Arquivo e estudiosos da Ordem",
+      "Assinatura": "Conhecimento · Memória",
+      "Categoria": "I",
+      "Integridade": "3",
+      "Integridade máxima": "3",
+      "Limite seguro": "Repuxo",
+      "Condição": "Selado",
+      "Funções": "Registrador, Condução",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Lente grossa com risco em espiral, antiga ferramenta de restaurador.",
+      "Uso e compatibilidades": "Ao olhar um objeto, mostra contorno material de alteração preservada, uma observação por objeto/cena. Condutor de Estrato.",
+      "Limites, contenção, restauro e dispersão": "Não restaura objeto nem revela autoria. Restauro: encaixar numa moldura de foco conhecido; dispersa o contorno."
+    }
+  },
+  {
+    "id": "F027",
+    "name": "Fita de Voz",
+    "fields": {
+      "Descrição": "As perfurações da fita guardam o ritmo de uma fala voluntária. Ao desenrolá-la, uma frase reencontra a breve forma que lhe foi confiada.",
+      "Registro nominal": "Escrita e registro, tradição de Daesung/Rede de Sinais",
+      "Assinatura": "Conhecimento · Memória",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Registrador, Preparação",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Fita de tecido encerado com pequenas perfurações que vibram.",
+      "Uso e compatibilidades": "Grava uma frase voluntária de até vinte palavras por toque; reproduz ao desenrolar, uma gravação por cena, até substituição. Não grava à distância.",
+      "Limites, contenção, restauro e dispersão": "Cortar a fita torna o registro fragmentário. Restauro: recompor o trecho material e registrar fala novamente; dispersa a última frase."
+    }
+  },
+  {
+    "id": "F028",
+    "name": "Caixa de Vista",
+    "fields": {
+      "Descrição": "O espelho da caixa recebe uma vista e a conserva depois que o acontecimento segue seu curso. O instante permanece como imagem, não como tempo aprisionado.",
+      "Registro nominal": "Oficinas técnicas e tradição de precisão de Albrath/Grauth",
+      "Assinatura": "Conhecimento · Memória",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Registrador, Expressão própria",
+      "Circulação": "Disputado",
+      "Suporte e procedência": "Caixa de madeira com tampa de espelho e fecho de duas posições.",
+      "Uso e compatibilidades": "Abrir diante de uma cena por 1 Impulso captura uma vista única e imóvel; fechar permite consultá-la por até um dia, sem PE, uma captura por dia. Não registra atrás de paredes ou muda o passado.",
+      "Limites, contenção, restauro e dispersão": "Captura posterior substitui a anterior. Restauro: reparar fecho e espelho; dispersa a vista."
+    }
+  },
+  {
+    "id": "F029",
+    "name": "Pedra de Rota",
+    "fields": {
+      "Descrição": "O seixo guarda anéis de desgaste que lembram as linhas de uma rota repetida. Seu percurso só pode acompanhar vestígios que o mundo ainda oferece.",
+      "Registro nominal": "Portos e circulação mercantil tética",
+      "Assinatura": "Conhecimento · Memória",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Condutor especializado, Acesso",
+      "Circulação": "Disputado",
+      "Suporte e procedência": "Seixo perfurado com anéis de desgaste, recuperado de rota interrompida.",
+      "Uso e compatibilidades": "Conduz Poeirário e Varredura. Uma vez/cena, uma leitura de Poeirário pode acompanhar um vestígio contínuo por duas faixas adjacentes, com +1 PE, sem revelar pistas ausentes.",
+      "Limites, contenção, restauro e dispersão": "Sem Selagem, caminho bifurcado pode tornar a resposta instável. Restauro: percorrer a rota preservada e marcar o retorno; dispersa o calor."
+    }
+  },
+  {
+    "id": "F030",
+    "name": "Retalho de Mão",
+    "fields": {
+      "Descrição": "Marcas de pressão reaparecem no tecido quando outra mão o toca. O retalho conserva um gesto de uso, como matéria que não esqueceu completamente quem a manuseou.",
+      "Registro nominal": "Apelido de uso cotidiano em Vethi Comum",
+      "Assinatura": "Conhecimento · Memória",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Condutor especializado, Preparação",
+      "Circulação": "Interdito",
+      "Suporte e procedência": "Retalho tecido em dois sentidos, com marcas de pressão que reaparecem sob toque.",
+      "Uso e compatibilidades": "Conduz Estampa, Refrão e Retábulo. Uma vez/cena, pode conservar o registro determinado por um dia em vez do prazo comum, +2 PE; o padrão libera Composição somente porque a gravação é autônoma.",
+      "Limites, contenção, restauro e dispersão": "Sem Selagem, exposição a gesto incompatível pode desgastar a borda. Restauro: reconstituir a sequência de mãos que o produziu; dispersa a gravação."
+    }
+  },
+  {
+    "id": "F031",
+    "name": "Régua Bifronte",
+    "fields": {
+      "Descrição": "As duas escalas da régua recusam-se a coincidir fora da medida que reconhecem. A diferença visível ajuda o artesão a descobrir o que a montagem esconderia.",
+      "Registro nominal": "Oficinas técnicas e tradição de precisão de Albrath/Grauth",
+      "Assinatura": "Conhecimento · Significância",
+      "Categoria": "I",
+      "Integridade": "3",
+      "Integridade máxima": "3",
+      "Limite seguro": "Repuxo",
+      "Condição": "Selado",
+      "Funções": "Indicador, Condução",
+      "Circulação": "Catalogado",
+      "Suporte e procedência": "Régua dobrável de latão com duas escalas que só coincidem numa medida.",
+      "Uso e compatibilidades": "Compara dois componentes que deveriam ter a mesma função dimensional: revela incompatibilidade material antes de integração, se mensurável. Conduz Justa-Mão.",
+      "Limites, contenção, restauro e dispersão": "Não substitui Gabarito quando há incerteza independente. Restauro: calibrar em referência estável; dispersa a segunda escala."
+    }
+  },
+  {
+    "id": "F032",
+    "name": "Pano de Reunião",
+    "fields": {
+      "Descrição": "O pano se torna sinal de reunião apenas para quem reconhece seu emblema. A comunidade dá sentido ao tecido, não o contrário.",
+      "Registro nominal": "Apelido de uso cotidiano em Vethi Comum",
+      "Assinatura": "Conhecimento · Significância",
+      "Categoria": "I",
+      "Integridade": "3",
+      "Integridade máxima": "3",
+      "Limite seguro": "Repuxo",
+      "Condição": "Selado",
+      "Funções": "Vinculador, Expressão própria",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Pequeno estandarte de tecido remendado, com brasão incompleto.",
+      "Uso e compatibilidades": "Erguido num abrigo real, identifica aos que reconhecem espontaneamente seu antigo grupo o local de reunião. Um disposto que o reconheça recebe Proveito no próximo Tento de localizar o abrigo na cena; não recruta ninguém.",
+      "Limites, contenção, restauro e dispersão": "Sem reconhecimento real, não funciona. Restauro: recompor o remendo com testemunho do grupo; dispersa o sinal."
+    }
+  },
+  {
+    "id": "F033",
+    "name": "Martelo de Escora",
+    "fields": {
+      "Descrição": "A cabeça oca do martelo guarda a relação entre uma peça e o trabalho que ela precisa realizar. O golpe oferece apoio à função sem refazer a matéria perdida.",
+      "Registro nominal": "Oficinas técnicas e tradição de precisão de Albrath/Grauth",
+      "Assinatura": "Conhecimento · Significância",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Operador, Condução",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Martelo de oficina com cabeça oca e inscrição sob o cabo.",
+      "Uso e compatibilidades": "1 Impulso, 2 PE: por uma cena faz um componente Danificado desempenhar função ordinária limitada, uma vez/cena, se a estrutura restante suportar. Condutor de Engenho e Escora.",
+      "Limites, contenção, restauro e dispersão": "Não repara de modo permanente nem afeta Fragmentos. Restauro: forjar uma cunha compatível e recalibrar a cabeça; dispersa a função temporária."
+    }
+  },
+  {
+    "id": "F034",
+    "name": "Aro do Baal",
+    "fields": {
+      "Descrição": "O aro de bronze não escolhe soberanos. Ele responde à direção para a qual as pessoas efetivamente voltam seus pedidos de decisão.",
+      "Registro nominal": "Empréstimo tyreniano Baal (senhor, chefe)",
+      "Assinatura": "Conhecimento · Significância",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Indicador, Condução",
+      "Circulação": "Disputado",
+      "Suporte e procedência": "Aro de bronze aberto atrás, com superfícies gastas por mãos distintas.",
+      "Uso e compatibilidades": "Aponta para uma pessoa a quem o grupo presente efetivamente dirige pedidos de decisão, se esse padrão existir; não concede autoridade. Condutor de Insígnia.",
+      "Limites, contenção, restauro e dispersão": "Grupo dividido produz resposta múltipla, não indicação arbitrária. Restauro: recuperar o relato da autoridade perdida; dispersa a indicação."
+    }
+  },
+  {
+    "id": "F035",
+    "name": "Chave-Mestra",
+    "fields": {
+      "Descrição": "Os dentes móveis da chave procuram a forma de uma fechadura compreendida. Sua precisão depende do acesso ao mecanismo, não do desejo de abrir qualquer porta.",
+      "Registro nominal": "Oficinas técnicas e tradição de precisão de Albrath/Grauth",
+      "Assinatura": "Conhecimento · Significância",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Condutor especializado, Acesso",
+      "Circulação": "Disputado",
+      "Suporte e procedência": "Peça de metal branco com dentes móveis, guardada em estojo de carpinteiro.",
+      "Uso e compatibilidades": "Conduz Mestre-Chave e Trinco quando houver mecanismo diagnosticado. Uma vez/cena, pode operar uma passagem comum de estrutura composta sem segunda rolagem se ambas as partes têm a mesma função e o mesmo acesso; +2 PE. Não ignora oposição independente.",
+      "Limites, contenção, restauro e dispersão": "Sem Selagem, uso em função contraditória é instável. Restauro: alinhar três fechaduras de referência; dispersa os dentes móveis."
+    }
+  },
+  {
+    "id": "F036",
+    "name": "Botão de Corpo",
+    "fields": {
+      "Descrição": "O botão conserva a imagem de um corpo institucional sem carregar toda a autoridade que o uniforme representa. O símbolo não basta para criar pertencimento.",
+      "Registro nominal": "Arquivo e estudiosos da Ordem",
+      "Assinatura": "Conhecimento · Significância",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Operador, Interferência",
+      "Circulação": "Interdito",
+      "Suporte e procedência": "Botão de prata com duas casas, proveniente de uniforme sem insígnia completa.",
+      "Uso e compatibilidades": "Vestir como acessório: 1 Impulso, 2 PE, até uma cena, produz a aparência do símbolo institucional já registrado. Proveito em apresentação somente se houver credencial material legítima; não altera reconhecimento de testemunhas, documentos ou autorização.",
+      "Limites, contenção, restauro e dispersão": "Sem Selagem, exposição a símbolo contraditório pode desgastar. Restauro: recompor o uniforme sem falsificar origem; dispersa o relevo."
+    }
+  },
+  {
+    "id": "F037",
+    "name": "Pena Cifrada",
+    "fields": {
+      "Descrição": "A tinta da pena parece ausente até encontrar quem reconhece o sinal. A palavra permanece no papel, aguardando uma maneira legítima de ser lida.",
+      "Registro nominal": "Escrita e registro, tradição de Daesung/Rede de Sinais",
+      "Assinatura": "Conhecimento · Linguagem",
+      "Categoria": "I",
+      "Integridade": "3",
+      "Integridade máxima": "3",
+      "Limite seguro": "Repuxo",
+      "Condição": "Selado",
+      "Funções": "Operador, Condução",
+      "Circulação": "Catalogado",
+      "Suporte e procedência": "Pena metálica que verte tinta transparente no verso do papel.",
+      "Uso e compatibilidades": "Escreve uma mensagem de até vinte palavras legível por quem reproduza um sinal acordado; dura um dia ou até apagar. Uma mensagem por cena, sem PE; não autentica a pessoa. Condutor de Cifra.",
+      "Limites, contenção, restauro e dispersão": "A tinta pode ser examinada por Canalização apropriada. Restauro: limpar o bico com solvente compatível; dispersa a escrita."
+    }
+  },
+  {
+    "id": "F038",
+    "name": "Glossário Mínimo",
+    "fields": {
+      "Descrição": "O pequeno glossário oferece uma equivalência por vez, como uma conversa entre idiomas reduzida ao essencial. O que não conhece permanece em branco.",
+      "Registro nominal": "Arquivo e estudiosos da Ordem",
+      "Assinatura": "Conhecimento · Linguagem",
+      "Categoria": "I",
+      "Integridade": "3",
+      "Integridade máxima": "3",
+      "Limite seguro": "Repuxo",
+      "Condição": "Selado",
+      "Funções": "Registrador, Condução",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Caderneta com uma palavra em cada uma das faces de um fólio dobrado.",
+      "Uso e compatibilidades": "Ao ouvir um termo registrado, apresenta equivalência literal em outro idioma conhecido pelo objeto. Não traduz frase inteira, contexto ou cifra. Condutor de Glosa.",
+      "Limites, contenção, restauro e dispersão": "Sem registro, nada aparece. Restauro: recompor a equivalência com falantes reais; dispersa as páginas escritas."
+    }
+  },
+  {
+    "id": "F039",
+    "name": "Sino de Senha",
+    "fields": {
+      "Descrição": "As duas línguas metálicas da campainha aguardam a sequência de palavras que lhes foi dada. O instrumento escuta uma senha, não a intenção de quem fala.",
+      "Registro nominal": "Seladores e Operantes de campo, Ordem do Véu",
+      "Assinatura": "Conhecimento · Linguagem",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Indicador, Autonomia",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Campainha de vidro com duas línguas de metal, de uma antiga sala de arquivo.",
+      "Uso e compatibilidades": "Registra uma frase de até cinco palavras; quando pronunciada em alcance curto, soa uma vez por rodada, enquanto posicionada. Não entende sinônimos nem pensamento. Preparação por 1 Impulso.",
+      "Limites, contenção, restauro e dispersão": "Pode ser abafada ou afastada. Restauro: reconstituir as línguas e o registro; dispersa em silêncio."
+    }
+  },
+  {
+    "id": "F040",
+    "name": "Rosário de Voz",
+    "fields": {
+      "Descrição": "As contas do cordão oferecem correspondências entre duas vozes. O sentido passa por suas pequenas marcas, enquanto as nuances ausentes permanecem sem tradução.",
+      "Registro nominal": "Vocabulário de serviço, liturgia e arquivo da Eclésia",
+      "Assinatura": "Conhecimento · Linguagem",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Vinculador, Condução",
+      "Circulação": "Disputado",
+      "Suporte e procedência": "Cordão de contas de madeira com cada conta gravada de modo diferente.",
+      "Uso e compatibilidades": "Dois dispostos seguram as pontas: por dez minutos, traduz literalmente frases curtas que tenham relação com idiomas registrados; nuance ausente permanece identificada como incerta. 1 Impulso, 2 PE, uma vez/cena. Condutor de Glosa.",
+      "Limites, contenção, restauro e dispersão": "Romper contato encerra. Restauro: regravar uma equivalência comprovada; dispersa a ligação."
+    }
+  },
+  {
+    "id": "F041",
+    "name": "Placa de Trinco",
+    "fields": {
+      "Descrição": "Os sulcos da placa terminam num fecho reconhecível. O desenho aproxima a instrução de fechamento da matéria que deve obedecê-la.",
+      "Registro nominal": "Oficinas técnicas e tradição de precisão de Albrath/Grauth",
+      "Assinatura": "Conhecimento · Linguagem",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Condutor especializado, Interferência",
+      "Circulação": "Disputado",
+      "Suporte e procedência": "Placa de cerâmica com sulcos que terminam em um fecho físico.",
+      "Uso e compatibilidades": "Conduz Ferrolho e Desmanche. Uma vez/cena, permite fechar uma passagem ordinária com Ferrolho e registrar um sinal de reabertura reconhecido, +1 PE; não altera DT de ruptura, não substitui Selagem.",
+      "Limites, contenção, restauro e dispersão": "Sem Selagem, comando contraditório gera instabilidade. Restauro: recompor o sulco e o fecho; dispersa a barreira."
+    }
+  },
+  {
+    "id": "F042",
+    "name": "Chancela Parcial",
+    "fields": {
+      "Descrição": "A inscrição interrompida do disco conserva apenas a parte de um nome que conseguiu permanecer. Seu valor está na relação verdadeira que esse fragmento pode ajudar a reconhecer.",
+      "Registro nominal": "Arquivo e estudiosos da Ordem",
+      "Assinatura": "Conhecimento · Linguagem",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Condutor especializado, Acesso",
+      "Circulação": "Interdito",
+      "Suporte e procedência": "Disco de prata com inscrição interrompida no centro.",
+      "Uso e compatibilidades": "Conduz Epíteto e Ferrolho quando a relação registrada for realmente a mesma. Uma vez/cena, após diagnóstico de nome e PC, conserva o sinal para a próxima intervenção de Selagem pertinente; Proveito no Tento, sem reduzir DT adicional nem fornecer Cômputo.",
+      "Limites, contenção, restauro e dispersão": "Sem Selagem, nome incompatível pode perder 1 Integridade. Restauro: localizar e registrar parte faltante; dispersa o sinal."
+    }
+  },
+  {
+    "id": "F043",
+    "name": "Menat de Reconhecimento",
+    "fields": {
+      "Descrição": "O medalhão recorda um toque voluntário que lhe foi confiado. A identidade preservada não depende inteiramente da aparência de quem retorna.",
+      "Registro nominal": "Empréstimo kemetino ou imagem do Vale do Netjer",
+      "Assinatura": "Conhecimento · Alma",
+      "Categoria": "I",
+      "Integridade": "3",
+      "Integridade máxima": "3",
+      "Limite seguro": "Repuxo",
+      "Condição": "Selado",
+      "Funções": "Indicador, Condução",
+      "Circulação": "Catalogado",
+      "Suporte e procedência": "Medalhão de duas chapas finas, interior com marca de impressão digital.",
+      "Uso e compatibilidades": "Registra um disposto por toque; a chapa vibra se ele a tocar novamente, independentemente de alteração exterior, se a relação de identidade persistir. Condutor de Fasa.",
+      "Limites, contenção, restauro e dispersão": "Não detecta impostores à distância. Restauro: repetir o registro voluntário. Dispersa a impressão."
+    }
+  },
+  {
+    "id": "F044",
+    "name": "Copos de Pulso",
+    "fields": {
+      "Descrição": "As bordas de cobre acompanham o ritmo de duas respirações. Entre os copos, o corpo de cada pessoa encontra o sinal de que o outro ainda está presente.",
+      "Registro nominal": "Cura e oficinas clínicas do Viridário",
+      "Assinatura": "Conhecimento · Alma",
+      "Categoria": "I",
+      "Integridade": "3",
+      "Integridade máxima": "3",
+      "Limite seguro": "Repuxo",
+      "Condição": "Selado",
+      "Funções": "Vinculador, Expressão própria",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Dois copos ligados por uma corrente curta, com bordas de cobre.",
+      "Uso e compatibilidades": "Dois dispostos bebem e seguram os copos: por um minuto, percebem o ritmo respiratório um do outro; uma vez/cena. Não transfere ar suficiente para respirar em meio hostil. Condutor de Fio de Ka.",
+      "Limites, contenção, restauro e dispersão": "Separação maior que a corrente encerra. Restauro: soldar a corrente e sincronizar respirações; dispersa o elo."
+    }
+  },
+  {
+    "id": "F045",
+    "name": "Boneca de Gesto",
+    "fields": {
+      "Descrição": "A figura de madeira repete um gesto que alguém decidiu deixar nela. Sua pequena articulação preserva movimento sem transformar lembrança em vida.",
+      "Registro nominal": "Apelido de uso cotidiano em Vethi Comum",
+      "Assinatura": "Conhecimento · Alma",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Registrador, Preparação",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Boneca articulada de madeira com uma pequena placa sob o peito.",
+      "Uso e compatibilidades": "Registra, por toque voluntário, um gesto de até dez segundos e o repete ao abrir a placa. Uma gravação por cena, sem PE; não anima em combate. Condutor de Testamento com sobrecarga autorizada de II para Estiramento, perda 1 Integridade.",
+      "Limites, contenção, restauro e dispersão": "Não reproduz identidade ou alma. Restauro: reparar articulação e repetir gesto; dispersa o registro."
+    }
+  },
+  {
+    "id": "F046",
+    "name": "Carretel de Volta",
+    "fields": {
+      "Descrição": "A linha do carretel procura a direção da outra ponta quando ambas se afastam. O vínculo oferece um rumo possível, sem prometer que o caminho será fácil.",
+      "Registro nominal": "Portos e circulação mercantil tética",
+      "Assinatura": "Conhecimento · Alma",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Condutor, Acesso",
+      "Circulação": "Disputado",
+      "Suporte e procedência": "Carretel de linha clara que se tensiona quando duas pontas se afastam.",
+      "Uso e compatibilidades": "Conduz Prumo de Volta e Paradeiro. Sem Canalização, as duas pontas dadas a dispostos indicam apenas direção aproximada entre eles em alcance médio por uma cena, 1 Impulso e 2 PE.",
+      "Limites, contenção, restauro e dispersão": "Não revela rota segura nem atravessa barreira. Restauro: reunir e rebobinar as pontas; dispersa a tensão."
+    }
+  },
+  {
+    "id": "F047",
+    "name": "Chave de Ka",
+    "fields": {
+      "Descrição": "As duas cavidades da chave parecem feitas para mãos que precisam reconhecer perspectivas distintas. O instrumento abre uma relação entre sentidos sem transferir a posse de um corpo.",
+      "Registro nominal": "Empréstimo kemetino ou imagem do Vale do Netjer",
+      "Assinatura": "Conhecimento · Alma",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Condutor especializado, Acesso",
+      "Circulação": "Disputado",
+      "Suporte e procedência": "Chave de osso liso com duas cavidades de dedo, objeto de pesquisa interditada.",
+      "Uso e compatibilidades": "Conduz Olhos de Outrem. Uma vez/cena, permite ao observador manter percepção do próprio corpo e do outro sem precisar ficar imóvel, mas recebe Desproveito em qualquer Tento que exija atenção exclusiva; +2 PE e +1 sustentação. Ambos precisam consentir.",
+      "Limites, contenção, restauro e dispersão": "Sem Selagem, troca involuntária de perspectiva gera instabilidade. Restauro: repetir a separação de perspectivas com os dois participantes; dispersa a ligação."
+    }
+  },
+  {
+    "id": "F048",
+    "name": "Anel de Chamada",
+    "fields": {
+      "Descrição": "As inscrições das faixas se voltam uma para a outra como nomes que procuram reconhecimento. O elo conserva sua referência enquanto a relação que o sustenta permanece possível.",
+      "Registro nominal": "Vocabulário de serviço, liturgia e arquivo da Eclésia",
+      "Assinatura": "Conhecimento · Alma",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Condutor especializado, Interferência",
+      "Circulação": "Interdito",
+      "Suporte e procedência": "Anel de duas faixas giratórias com inscrições voltadas uma para outra.",
+      "Uso e compatibilidades": "Conduz Ka Inteiro e Ponto Firme quando a relação de identidade for compatível. Uma vez/cena, prolonga uma sustentação após a saída do alvo do alcance curto até alcance médio, sem alterar o dado de Prova ou liberar Composição; paga manutenção normal.",
+      "Limites, contenção, restauro e dispersão": "Sem Selagem, contato com identificação contraditória pode desgastar. Restauro: reconhecer voluntariamente o nome registrado; dispersa a conexão."
+    }
+  },
+  {
+    "id": "F049",
+    "name": "Cronoscópio",
+    "fields": {
+      "Descrição": "Os círculos do mostrador acompanham a sequência de uma Costura, não a hora das pessoas. O cronoscópio torna visível o momento em que o padrão muda de estado.",
+      "Registro nominal": "Oficinas técnicas e tradição de precisão de Albrath/Grauth",
+      "Assinatura": "Tempo · Fluxo",
+      "Categoria": "I",
+      "Integridade": "3",
+      "Integridade máxima": "3",
+      "Limite seguro": "Repuxo",
+      "Condição": "Selado",
+      "Funções": "Indicador, Condução",
+      "Circulação": "Catalogado",
+      "Suporte e procedência": "Relógio de pulso com mostrador de círculos concêntricos que se movem fora da hora.",
+      "Uso e compatibilidades": "Indica se padrão visível está iniciando, mantido ou em Relaxamento quando a sequência é legível. Condutor de Kin.",
+      "Limites, contenção, restauro e dispersão": "Não mede PE ou prevê futuro. Restauro: observar uma ativação e encerramento reais; dispersa como mostrador imóvel."
+    }
+  },
+  {
+    "id": "F050",
+    "name": "Vidro de Pausa",
+    "fields": {
+      "Descrição": "A areia repousa num estreitamento do vidro como se a gravidade tivesse recebido uma pequena demora. A pausa oferecida à matéria é sempre provisória.",
+      "Registro nominal": "Oficinas técnicas e tradição de precisão de Albrath/Grauth",
+      "Assinatura": "Tempo · Fluxo",
+      "Categoria": "I",
+      "Integridade": "3",
+      "Integridade máxima": "3",
+      "Limite seguro": "Repuxo",
+      "Condição": "Selado",
+      "Funções": "Regulador, Condução",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Ampulheta com areia presa num ponto estreito do vidro.",
+      "Uso e compatibilidades": "Virar, 1 Impulso, conserva uma amostra inerte contra secagem por dez minutos, uma vez/cena; não congela seres ou ataques. Condutor de Kin.",
+      "Limites, contenção, restauro e dispersão": "Quebrar vidro encerra. Restauro: recompor vedação e posição da areia; dispersa em areia comum."
+    }
+  },
+  {
+    "id": "F051",
+    "name": "Pêndulo de Recuo",
+    "fields": {
+      "Descrição": "Os pesos do pêndulo procuram a posição que antecedeu um movimento. O mecanismo pode reencontrar um gesto, mas não aquilo que já consumiu ao executá-lo.",
+      "Registro nominal": "Oficinas técnicas e tradição de precisão de Albrath/Grauth",
+      "Assinatura": "Tempo · Fluxo",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Operador, Condução",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Pêndulo de oficina com contrapeso dividido em duas peças.",
+      "Uso e compatibilidades": "Ao tocar mecanismo não destruído, 1 Impulso, 2 PE, recoloca uma peça no último estado posicional, uma vez/cena. Condutor de Recuo de Peça.",
+      "Limites, contenção, restauro e dispersão": "Não recupera combustível, recursos, munição ou dano. Restauro: alinhar os dois pesos; dispersa o ritmo."
+    }
+  },
+  {
+    "id": "F052",
+    "name": "Cartas de Ida",
+    "fields": {
+      "Descrição": "As duas folhas conservam uma inscrição comum, capaz de transportar uma frase entre portadores. O nome de ida lembra que a mensagem segue uma direção, não volta ao passado.",
+      "Registro nominal": "Portos e circulação mercantil tética",
+      "Assinatura": "Tempo · Fluxo",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Preparação, Expressão própria",
+      "Circulação": "Disputado",
+      "Suporte e procedência": "Envelope de papel espesso e duas folhas numeradas por marcas idênticas.",
+      "Uso e compatibilidades": "Escrever uma frase numa folha faz a outra reproduzi-la após um minuto, em alcance longo; uma transmissão/cena, sem PE. O título deriva de uma antiga leitura equivocada: não envia informação ao passado.",
+      "Limites, contenção, restauro e dispersão": "Destruir uma folha impede o elo. Restauro: refazer ambas com papel da mesma origem; dispersa a escrita."
+    }
+  },
+  {
+    "id": "F053",
+    "name": "Corda de Freio",
+    "fields": {
+      "Descrição": "Os segmentos da corda vibram depois que o toque termina. Entre o impacto e sua consequência, o artefato conserva a possibilidade de uma breve desaceleração.",
+      "Registro nominal": "Oficinas técnicas e tradição de precisão de Albrath/Grauth",
+      "Assinatura": "Tempo · Fluxo",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Condutor especializado, Interferência",
+      "Circulação": "Disputado",
+      "Suporte e procedência": "Cordão de cânhamo com segmentos de metal que vibram após cessar o toque.",
+      "Uso e compatibilidades": "Conduz Freio e Moratória. Uma vez/cena, Freio pode proteger um segundo disposto atingido pela mesma fonte: +2 PE, +1 Composição temporária, redução de 1d4 no segundo; usa a mesma Resposta, não protege duas vezes o primeiro.",
+      "Limites, contenção, restauro e dispersão": "Sem Selagem, colisão fora do limite pode desgastar. Restauro: alinhar os segmentos ao absorver um impacto ordinário controlado; dispersa a vibração."
+    }
+  },
+  {
+    "id": "F054",
+    "name": "Placa Repetidora",
+    "fields": {
+      "Descrição": "Os dentes da placa guardam o desenho de um ciclo que pode repetir-se. A matéria continua exigindo energia, componentes e condições para cada volta.",
+      "Registro nominal": "Oficinas técnicas e tradição de precisão de Albrath/Grauth",
+      "Assinatura": "Tempo · Fluxo",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Condutor especializado, Regulação",
+      "Circulação": "Interdito",
+      "Suporte e procedência": "Placa dentada de relógio industrial, com três marcas de ciclo.",
+      "Uso e compatibilidades": "Conduz Repetidor. Uma vez/cena, permite comandar dois mecanismos idênticos e adjacentes por uma Tecitura: +2 PE, +1 Composição, +1 manutenção. Cada mecanismo ainda requer seus insumos e ciclo real.",
+      "Limites, contenção, restauro e dispersão": "Sem Selagem, assincronia pode gerar desgaste; restauro mediante sincronização dos mecanismos. Dispersa em dentes imóveis."
+    }
+  },
+  {
+    "id": "F055",
+    "name": "Sino de Fresta",
+    "fields": {
+      "Descrição": "A abertura do sino ocupa o lugar em que deveria haver um badalo. Sua resposta indica uma mudança de limite que o som comum não saberia reconhecer.",
+      "Registro nominal": "Seladores e Operantes de campo, Ordem do Véu",
+      "Assinatura": "Medo · Primeiro",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Indicador, Condução",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Sino de metal opaco com uma abertura no lugar do badalo.",
+      "Uso e compatibilidades": "Primeiro/Medo: ao tocar próximo de margem de Dobra, revela mudança reconhecível de distinção entre dois lados. Condutor de Espectro, quando o mesmo limite for tocado.",
+      "Limites, contenção, restauro e dispersão": "Não abre Furo ou identifica PC sozinho. Restauro: restabelecer o contorno da abertura; dispersa em som baixo."
+    }
+  },
+  {
+    "id": "F056",
+    "name": "Copo de Espectro",
+    "fields": {
+      "Descrição": "A depressão interna do copo sugere um espaço que os dedos não conseguem alcançar. Junto a uma margem existente, a peça ajuda a olhar para aquilo que permanece do outro lado.",
+      "Registro nominal": "Arquivo e estudiosos da Ordem",
+      "Assinatura": "Medo · Primeiro",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Condutor especializado, Acesso",
+      "Circulação": "Interdito",
+      "Suporte e procedência": "Copo de quartzo com depressão interna impossível de tocar pela abertura.",
+      "Uso e compatibilidades": "Primeiro/Medo: conduz Fresta. Uma vez/cena, pode manter a janela sensorial por até dez minutos em vez de um, +2 PE, sem abrir passagem. A mesma Dobra precisa existir.",
+      "Limites, contenção, restauro e dispersão": "Sem Selagem, olhar por margem instável pode desgastar. Restauro: recompor a borda mediante diagnóstico; dispersa a imagem, sem ampliar a Dobra."
+    }
+  },
+  {
+    "id": "F057",
+    "name": "Folha Desnome",
+    "fields": {
+      "Descrição": "A inscrição perde legibilidade quando a folha se dobra. O nome permanece guardado no suporte, não é apagado da pessoa que o carrega.",
+      "Registro nominal": "Arquivo e estudiosos da Ordem",
+      "Assinatura": "Medo · Primeiro",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Operador, Condução",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Lâmina de pergaminho cinzento com texto que se apaga quando dobrado.",
+      "Uso e compatibilidades": "Primeiro/Medo: escrever uma designação já registrada, dobrar por 1 Impulso, 2 PE; a folha esconde essa designação de leitura comum por dez minutos, uma vez/cena. Condutor de Desnome com sobrecarga autorizada de II para Estiramento, perda 1 Integridade.",
+      "Limites, contenção, restauro e dispersão": "Não apaga identidade ou lembrança externa. Restauro: recuperar a inscrição original; dispersa a ocultação."
+    }
+  },
+  {
+    "id": "F058",
+    "name": "Compasso de Vão",
+    "fields": {
+      "Descrição": "O compasso só encontra movimento quando reconhece os apoios de sua geometria. Sua precisão existe na relação entre as margens que pretende unir.",
+      "Registro nominal": "Oficinas técnicas e tradição de precisão de Albrath/Grauth",
+      "Assinatura": "Conhecimento · Chama Fria",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Condutor especializado, Condução",
+      "Circulação": "Interdito",
+      "Suporte e procedência": "Compasso de aço claro com articulação que permanece imóvel até reconhecer apoio.",
+      "Uso e compatibilidades": "Chama Fria/Conhecimento: conduz Esquadro e Vão de Fio. Uma vez/cena, amplia a ponte desta última para quatro seres simultâneos se houver vão curto e apoios estáveis: +2 PE, +1 Composição, +1 PE/janela.",
+      "Limites, contenção, restauro e dispersão": "Sem Selagem, base instável desgasta o padrão. Restauro: calibrar sobre apoios conhecidos; dispersa a ponte, após aviso perceptível de perda."
+    }
+  },
+  {
+    "id": "F059",
+    "name": "Prisma de Premissas",
+    "fields": {
+      "Descrição": "As faces gravadas do prisma separam linhas que pareciam uma única conclusão. Uma lacuna entre elas permanece visível, em vez de receber uma premissa inventada.",
+      "Registro nominal": "Arquivo e estudiosos da Ordem",
+      "Assinatura": "Conhecimento · Chama Fria",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Indicador, Condução",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Prisma de vidro com três faces internas gravadas de forma assimétrica.",
+      "Uso e compatibilidades": "Chama Fria/Conhecimento: separa uma conclusão documentada em até três premissas expressamente fornecidas. Conduz Armação e Klarheit com sobrecarga autorizada de II para Estiramento, perda 1 Integridade; não certifica verdade.",
+      "Limites, contenção, restauro e dispersão": "Premissa ausente produz lacuna visível. Restauro: recompor uma demonstração verificável; dispersa as linhas."
+    }
+  },
+  {
+    "id": "F060",
+    "name": "Dente Karakuri",
+    "fields": {
+      "Descrição": "Um dente da engrenagem recusa o ritmo de todos os outros. O mecanismo recorda que a ordem de um movimento pode ser reorganizada sem transformar toda força em ação gratuita.",
+      "Registro nominal": "Empréstimo de Yamashiro-go e tradição artesanal",
+      "Assinatura": "Conhecimento · Chama Fria",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Condutor especializado, Interferência",
+      "Circulação": "Interdito",
+      "Suporte e procedência": "Engrenagem de bronze e aço com um dente que não acompanha o giro.",
+      "Uso e compatibilidades": "Chama Fria/Conhecimento: conduz Cristal de Pressão. Uma vez/cena, +2 PE e 1 Integridade permite aumentar seu dano de 3d6 para 3d8 Impacto, mesmo alvo, mesma Guarda. Não gera ações ou dano recorrente.",
+      "Limites, contenção, restauro e dispersão": "Sem Selagem, sincronização incompatível pode desgastar sem duplicar o custo do incidente. Restauro: calibrar o dente faltante com o mecanismo original; dispersa a pressão."
+    }
+  },
+  {
+    "id": "F061",
+    "name": "Vaso Bifásico",
+    "fields": {
+      "Descrição": "As cavidades do vaso conservam uma pequena alternância de condições. O vegetal permanece dependente do solo e da água que sustentam sua forma.",
+      "Registro nominal": "Cura e oficinas clínicas do Viridário",
+      "Assinatura": "Tempo/Fluxo e Medo/Eclis",
+      "Categoria": "I",
+      "Integridade": "3",
+      "Integridade máxima": "3",
+      "Limite seguro": "Repuxo",
+      "Condição": "Selado",
+      "Funções": "Regulador, Condução",
+      "Circulação": "Catalogado",
+      "Suporte e procedência": "Vaso de cerâmica com duas cavidades e uma planta cujo crescimento alterna entre elas.",
+      "Uso e compatibilidades": "Tempo/Fluxo e Medo/Eclis: uma amostra vegetal viva pode manter a umidade ordinária por uma cena enquanto no vaso, sem acelerar colheita nem criar matéria. Condução apenas para Kin quando usada como componente físico compatível.",
+      "Limites, contenção, restauro e dispersão": "Não produz alimento ilimitado. Restauro: recompor solo e irrigação; dispersa a adaptação."
+    }
+  },
+  {
+    "id": "F062",
+    "name": "Placa Tátil",
+    "fields": {
+      "Descrição": "A placa flexível recebe a textura como pele que recorda um contato. A impressão pode ser compartilhada sem carregar a consciência daquilo que a produziu.",
+      "Registro nominal": "Cura e oficinas clínicas do Viridário",
+      "Assinatura": "Conhecimento/Memória e Medo/Eclis",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Registrador, Preparação",
+      "Circulação": "Disputado",
+      "Suporte e procedência": "Placa flexível de material orgânico artificial, preservada entre vidros.",
+      "Uso e compatibilidades": "Conhecimento/Memória e Medo/Eclis: pressionar superfície material durante 1 Impulso registra uma textura; pode ser tocada por outra pessoa por uma cena. Um registro por cena, sem PE, sem copiar ferimentos ou dados.",
+      "Limites, contenção, restauro e dispersão": "Não conserva consciência. Restauro: recompor a camada orgânica e repetir uma textura; dispersa a impressão."
+    }
+  },
+  {
+    "id": "F063",
+    "name": "Carta de Foro",
+    "fields": {
+      "Descrição": "O papel escuro guarda uma condição que pede leitura voluntária. Sua pressão nasce da relação escrita, não de uma autoridade capaz de condenar qualquer pessoa.",
+      "Registro nominal": "Vocabulário valdmerense de testemunho e arbitragem",
+      "Assinatura": "Medo/Zha’el e Conhecimento/Linguagem",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Operador, Interferência",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Carta em papel de fibras negras, dobrada com lacre sem brasão.",
+      "Uso e compatibilidades": "Medo/Zha’el e Conhecimento/Linguagem: leitura voluntária apresenta uma condição escrita a ser verificada. Caso o leitor não a cumpra e falhe Prova de Firmeza DT17 após leitura, recebe Desproveito no próximo Tento de defender a afirmação nesta cena. Uma ativação/cena; rasgar ou fechar evita leitura.",
+      "Limites, contenção, restauro e dispersão": "Não pune quem não leu nem prova culpa. Restauro: recompor texto e lacre; dispersa o efeito."
+    }
+  },
+  {
+    "id": "F064",
+    "name": "Espelho Omissor",
+    "fields": {
+      "Descrição": "O espelho parece perder por um instante aquilo que deveria devolver. Sua borda incompleta oferece à ocultação uma maneira particular de contornar o reflexo.",
+      "Registro nominal": "Arquivo e estudiosos da Ordem",
+      "Assinatura": "Medo/Thyren e Conhecimento/Memória",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Condutor especializado, Interferência",
+      "Circulação": "Interdito",
+      "Suporte e procedência": "Espelho quadrado sem mercúrio em uma das bordas, que conserva um reflexo por segundos.",
+      "Uso e compatibilidades": "Medo/Thyren e Conhecimento/Memória: conduz Véu Mudo ou Varredura somente se a Assinatura composta for acessível. Uma vez/cena, oculta também o reflexo do alvo enquanto a Trama durar, +1 PE; contato, som e outras pistas permanecem.",
+      "Limites, contenção, restauro e dispersão": "Não-selado: reflexos contraditórios podem provocar desgaste. Restauro: refazer a borda refletora com a imagem de referência; dispersa a imagem."
+    }
+  },
+  {
+    "id": "F065",
+    "name": "Rosa sem Norte",
+    "fields": {
+      "Descrição": "O traçado da rosa procura uma rua que não aparece por inteiro no mapa presente. Seu norte é uma relação preservada com um caminho que ainda pode ser percorrido.",
+      "Registro nominal": "Apelido cartográfico em Vethi Comum, entre navegadores e cartógrafos",
+      "Assinatura": "Conhecimento/Significância e Tempo/Fluxo",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Indicador, Acesso",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Disco de latão com oito direções e traços de uma cidade em baixo relevo.",
+      "Uso e compatibilidades": "Conhecimento/Significância e Tempo/Fluxo: orienta até trecho de rua ausente quando ainda houver rota material, Proveito no próximo Tento de Navegação pertinente por cena. Sem Canalização, não atravessa barreiras.",
+      "Limites, contenção, restauro e dispersão": "Não aponta para lugares sem vestígio. Restauro: percorrer um trecho real da cartografia; dispersa o traçado."
+    }
+  },
+  {
+    "id": "F066",
+    "name": "Cicatrógrafo",
+    "fields": {
+      "Descrição": "O braço de cerâmica segue os contornos de uma ferida enquanto a lente procura sua forma. O papel recebe uma leitura do corpo, não uma história inventada para explicar a dor.",
+      "Registro nominal": "Cura e oficinas clínicas do Viridário",
+      "Assinatura": "Medo/Eclis e Conhecimento/Linguagem",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Condutor especializado, Acesso",
+      "Circulação": "Interdito",
+      "Suporte e procedência": "Mecanismo de bancada com lente, braço de cerâmica e rolo de papel.",
+      "Uso e compatibilidades": "Medo/Eclis e Conhecimento/Linguagem: identifica tipo material de ferida observável em dez minutos, sem inventar causa. Conduz Sutura Verde: uma vez por Interlúdio, ao curar um alvo ainda elegível, +2 PE e 1 Integridade acrescenta 1d4 PV restaurados, sem repetir cura no mesmo alvo.",
+      "Limites, contenção, restauro e dispersão": "Não-selado: incompatibilidade entre tecido e descrição gera desgaste. Restauro: calibrar com uma amostra inerte e diagnóstico verificado; dispersa a escrita."
+    }
+  },
+  {
+    "id": "F067",
+    "name": "Sino de Retorno",
+    "fields": {
+      "Descrição": "Os nomes inscritos no sino dão sentido ao seu chamado. Quando uma presença reconhece o vínculo, o metal oferece o sinal de retorno.",
+      "Registro nominal": "Vocabulário de serviço, liturgia e arquivo da Eclésia",
+      "Assinatura": "Conhecimento/Alma e Significância",
+      "Categoria": "I",
+      "Integridade": "3",
+      "Integridade máxima": "3",
+      "Limite seguro": "Repuxo",
+      "Condição": "Selado",
+      "Funções": "Vinculador, Indicador",
+      "Circulação": "Catalogado",
+      "Suporte e procedência": "Sino pequeno, com inscrições de nomes em vez de ornamentos.",
+      "Uso e compatibilidades": "Conhecimento/Alma e Significância: soa uma vez quando alguém previamente registrado entra no alcance curto da peça, se reconhecer voluntariamente seu vínculo. Não identifica traidor nem obriga retorno.",
+      "Limites, contenção, restauro e dispersão": "Pode ser silenciado. Restauro: recuperar a inscrição e reconhecer o vínculo; dispersa o som."
+    }
+  },
+  {
+    "id": "F068",
+    "name": "Fivela de Jura",
+    "fields": {
+      "Descrição": "As duas metades da fivela se reencontram como lembrança material de uma promessa. Sua função é devolver o termo reconhecido, não obrigar alguém a cumpri-lo.",
+      "Registro nominal": "Vocabulário de serviço, liturgia e arquivo da Eclésia",
+      "Assinatura": "Medo/Zha’el e Conhecimento/Alma",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Preparação, Vinculador",
+      "Circulação": "Disputado",
+      "Suporte e procedência": "Fivela de cobre dividida em duas metades que se fecham sem fecho visível.",
+      "Uso e compatibilidades": "Medo/Zha’el e Conhecimento/Alma: dois dispostos registram um termo concreto; ao reencontrar-se, a fivela reproduz o termo, uma vez/cena, sem PE. Conduz Jurafios se ambos os polos forem permitidos.",
+      "Limites, contenção, restauro e dispersão": "Não obriga cumprir. Restauro: reuni-la e reafirmar voluntariamente o termo; dispersa a voz."
+    }
+  },
+  {
+    "id": "F069",
+    "name": "Óculo Duplo",
+    "fields": {
+      "Descrição": "A linha divisória do óculo torna visível a diferença entre uma expressão presente e um registro anterior. A divergência pode ser vista sem ser imediatamente explicada.",
+      "Registro nominal": "Oficinas técnicas e tradição de precisão de Albrath/Grauth",
+      "Assinatura": "Medo/Morae e Conhecimento/Memória",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Indicador, Condução",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Monóculo com duas lentes em ângulos diferentes e uma linha divisória móvel.",
+      "Uso e compatibilidades": "Medo/Morae e Conhecimento/Memória: compara expressão visível com registro previamente dado; evidencia uma discrepância observável. Condutor de Contracicatriz, quando ambos padrões realmente acessíveis.",
+      "Limites, contenção, restauro e dispersão": "Não detecta mentira ou identidade metafísica. Restauro: alinhar lentes com registro reconhecido; dispersa a divisão."
+    }
+  },
+  {
+    "id": "F070",
+    "name": "Agulha de Resto",
+    "fields": {
+      "Descrição": "O anel que gira junto ao olho da agulha guarda a referência de um nó. Parte do trabalho de Selagem pode permanecer enquanto seu suporte legítimo ainda admite recuperação.",
+      "Registro nominal": "Seladores e Operantes de campo, Ordem do Véu",
+      "Assinatura": "Conhecimento/Linguagem e Tempo/Fluxo",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Condutor especializado, Preparação",
+      "Circulação": "Interdito",
+      "Suporte e procedência": "Agulha longa de prata fosca com um anel giratório em torno do olho.",
+      "Uso e compatibilidades": "Conhecimento/Linguagem e Tempo/Fluxo: após Diagnóstico e Acesso, opera como condutor para um Cômputo de Selagem de mesma Assinatura somente quando a intervenção usar Canalização compatível. Uma vez por operação, conserva até 3 de progresso que uma perda de suporte não essencial removeria, se o suporte puder ser recuperado; gasta 1 Integridade. Não acrescenta progresso, não trabalha dormindo ou substitui Fixação.",
+      "Limites, contenção, restauro e dispersão": "Sem Selagem, alteração do suporte pode desgastar. Restauro: reconstituir o anel e o nó de referência; dispersa o registro de progresso preservado."
+    }
+  },
+  {
+    "id": "F071",
+    "name": "Óbolo Vago",
+    "fields": {
+      "Descrição": "A margem incompleta da moeda guarda o contorno de um destinatário. O compromisso só volta a ter nome se sua relação ainda existir.",
+      "Registro nominal": "Portos e circulação mercantil tética",
+      "Assinatura": "Medo/Zha’el e Conhecimento/Significância",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Indicador, Condução",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Moeda de cobre com anverso gasto e uma margem gravada de forma incompleta.",
+      "Uso e compatibilidades": "Medo/Zha’el e Conhecimento/Significância: apresenta sinais de quem está registrado como destinatário de um compromisso quando a relação ainda existir; não cria dívida, prova culpa ou revela localização. Condutor de Penhor.",
+      "Limites, contenção, restauro e dispersão": "Sem destinatário reconhecível, não responde. Restauro: recuperar o registro material do termo; dispersa a inscrição."
+    }
+  },
+  {
+    "id": "F072",
+    "name": "Portas de Neptantla",
+    "fields": {
+      "Descrição": "As pequenas portas conservam entre si a forma de uma travessia. A moldura só oferece passagem quando as duas margens reais podem sustentá-la.",
+      "Registro nominal": "Empréstimo náhuatl de Huexotl, Neptantla (entre-mundos)",
+      "Assinatura": "Medo/Thyren e Tempo/Fluxo",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Condutor especializado, Expressão própria",
+      "Circulação": "Interdito",
+      "Suporte e procedência": "Moldura de madeira e metal, com folha em miniatura que se abre apenas junto de um batente real.",
+      "Uso e compatibilidades": "Medo/Thyren e Tempo/Fluxo: duas molduras emparelhadas e Fixadas em batentes reais, dentro de alcance longo, abrem passagem momentânea para até duas pessoas dispostas. Exige 2 Impulsos, 6 PE, Enlace DT11 de Nexo + Canalização, Composição3, ambas acessíveis e espaço livre; uma ativação/cena por par. Nenhum ataque através da passagem. Fecha ao completar a travessia ou no fim do turno. O par constitui um único Fragmento com uma Integridade compartilhada, e a mesma frequência se aplica às duas molduras.",
+      "Limites, contenção, restauro e dispersão": "Não-selado: não operar sem diagnóstico e aviso de risco, 1 Integridade por instabilidade. Restauro: reconectar os batentes com percurso real e Fixação; dispersa fechando a passagem, ninguém inicia travessia sem abertura confirmada."
+    }
+  },
+  {
+    "id": "F073",
+    "name": "Pinha Baram",
+    "fields": {
+      "Descrição": "As escamas de bronze abrem-se como uma pinha que responde à pressão dos fios. O instrumento orienta a força disponível sem inventar matéria ou espaço.",
+      "Registro nominal": "Empréstimo daesungo de Baram (vento)",
+      "Assinatura": "Medo · Primeiro",
+      "Categoria": "I",
+      "Integridade": "3",
+      "Integridade máxima": "3",
+      "Limite seguro": "Repuxo",
+      "Condição": "Selado",
+      "Funções": "Condutor",
+      "Circulação": "Catalogado",
+      "Suporte e procedência": "Pequena pinha de bronze, com escamas que se abrem conforme a pressão dos Fios; instrumento portátil de um antigo mestre de campo.",
+      "Uso e compatibilidades": "Conduz Baram, Mão Furtiva e Laçada de Ar nas intensidades seguras, exceto a sobrecarga autorizada de Laçada de Ar. Uma vez/cena, Baram pode mover um objeto de até 2 Espaços pela rota livre, em vez de 1, mediante +1 PE. Laçada de Ar exige sobrecarga autorizada e perde 1 Integridade.",
+      "Limites, contenção, restauro e dispersão": "Escamas travam ao enfrentar pressão contraditória; parar antes de fechar a mão. Restauro: realinhar escamas sob carga ordinária. Dispersa em pinha metálica imóvel."
+    }
+  },
+  {
+    "id": "F074",
+    "name": "Nó de Vidro",
+    "fields": {
+      "Descrição": "Os três filamentos do vidro convergem para a pequena esfera. Sua geometria ajuda a estender por um instante uma proteção até outra pessoa.",
+      "Registro nominal": "Oficinas técnicas e tradição de precisão de Albrath/Grauth",
+      "Assinatura": "Conhecimento · Chama Fria",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Condutor especializado",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Esfera de vidro do tamanho de uma noz, perfurada por três filamentos brancos; antiga ferramenta de defesa.",
+      "Uso e compatibilidades": "Conduz Skjold e Armação. Uma vez/cena, ao usar Skjold, pode proteger outro disposto em alcance curto em vez de adjacente, +1 PE; continua uma Resposta, um alvo e teto de Guarda.",
+      "Limites, contenção, restauro e dispersão": "Rachadura torna impossível orientar o feixe. Restauro: recuperar a continuidade dos três filamentos no mesmo suporte. Dispersa em luz difusa."
+    }
+  },
+  {
+    "id": "F075",
+    "name": "Aro de Maré",
+    "fields": {
+      "Descrição": "Os anéis do bracelete seguem ritmos contrários como correntes que se encontram. O fluxo de uma mesma água pode receber dois destinos sem aumentar seu volume.",
+      "Registro nominal": "Uso nordhavnense e navegação fria",
+      "Assinatura": "Tempo · Fluxo",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Condutor especializado",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Bracelete de cobre e pedra azul, com dois anéis concêntricos que se movem em sentidos opostos.",
+      "Uso e compatibilidades": "Conduz Simbi e Lednik. Uma vez/cena, a Trama Simbi pode dividir a mesma água entre duas calhas curtas contíguas, +1 PE, +1 Composição e +1 sustentação. O volume total não aumenta. Não produz água.",
+      "Limites, contenção, restauro e dispersão": "A água retorna por gravidade ao Relaxar. Restauro: orientar anéis em fluxo controlado. Dispersa a divisão."
+    }
+  },
+  {
+    "id": "F076",
+    "name": "Sete Arcos",
+    "fields": {
+      "Descrição": "Os arcos de pedra e metal conservam a escala de um trabalho que exige muitas mãos. Entre os postos, a proteção depende da continuidade que cada operador decide sustentar.",
+      "Registro nominal": "Seladores e Operantes de campo, Ordem do Véu",
+      "Assinatura": "Conhecimento · Chama Fria e Alma",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Selado, Fixação estrutural",
+      "Funções": "Grande condutor",
+      "Circulação": "Singular",
+      "Suporte e procedência": "Estrutura fixa de sete arcos de metal e pedra, com assento central e três postos periféricos. A forma sugere trabalho de oficina coletiva anterior à tradição atual; procedência definitiva em aberto.",
+      "Uso e compatibilidades": "Uma vez por operação/cena, três canalizadores dispostos, todos com acesso às Naturezas pertinentes, ativam juntos por 2 Impulsos e 6 PE cada; cada um comporta Composição3. Um líder que conhece Chángchéng resolve DT11 (benefício de condução só para seu custo inicial, se compatível; custo coletivo dos outros permanece). Cria uma muralha de três segmentos, cada qual comporta até três pessoas, Guarda13 e abertura por agressão que cause 8 de dano ou mais em incidência. Cada operador sustenta seu segmento pagando 3 PE/janela e mantém ocupação3. Segmentos são separáveis e terminam se seu operador Relaxa; nenhum ganha ações extras. A ampliação custa 1 Integridade no início, mesmo se falhar.",
+      "Limites, contenção, restauro e dispersão": "A estrutura exige os três postos, três apoios íntegros e espaço livre; não pode ser transportada. Interferência num apoio compromete só seu segmento se a separação permanecer válida. Restauro: reconstruir um arco de referência e verificar os três postos; dispersa a muralha com aviso perceptível."
+    }
+  },
+  {
+    "id": "F077",
+    "name": "Eixo de Estela",
+    "fields": {
+      "Descrição": "Os aros de cobre se elevam como instrumento feito para medir a distância entre o solo e o céu. A tormenta só encontra ali um caminho quando sua força já está realmente presente.",
+      "Registro nominal": "Observatórios de Qalat, vocabulário celeste",
+      "Assinatura": "Tempo · Fluxo e Conhecimento · Chama Fria",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Não-selado, contido",
+      "Funções": "Grande condutor",
+      "Circulação": "Interdito",
+      "Suporte e procedência": "Fuso vertical de cerâmica vitrificada, três aros de cobre presos por cabos a uma fundação de pedra; parece um observatório meteorológico incompleto.",
+      "Uso e compatibilidades": "Uma vez/cena, três canalizadores dispostos, cada um paga 6 PE, 2 Impulsos e ocupa Composição3 durante a ativação; o líder conhece Arco Celeste e todos satisfazem suas permissões e acesso. Exige tempestade ou fonte elétrica extraordinariamente suficiente, rota de descarga diagnosticada e área delimitada. O líder faz Enlace DT11 contra cada Guarda pertinente de até oito alvos numa área grande, incluindo aliados presentes; 2d10 Eletricidade por alvo atingido, em vez de 3d8 em um. Se houver mais de oito pessoas na região, só pode escolher setor contíguo que comporte até oito, não selecionar adversários arbitrariamente. Um resultado compartilhado; 2 Integridade no início, inclusive na falha. Somente o líder pode receber benefício ordinário do condutor quando compatível; os outros mantêm seus custos. Encerra imediatamente; não cria tempestade, novo Impulso, dano periódico ou segunda incidência.",
+      "Limites, contenção, restauro e dispersão": "Uso sem diagnóstico é proibido; Refluxo crítico: 1d8 PI em cada operador e Pulso anunciado da fonte existente; não adicionar dano ambiental arbitrário. Restauro: alinhar cabos com fonte inerte e recuperar vitrificação; dispersa em descarga perceptível apenas no suporte, sem dano automático."
+    }
+  },
+  {
+    "id": "F078",
+    "name": "Roda do Netjer",
+    "fields": {
+      "Descrição": "A roda maciça permanece junto aos canais como parte da própria engenharia da água. Sua Costura amplia a capacidade de desvio sem abolir o curso natural do rio.",
+      "Registro nominal": "Empréstimo kemetino ou imagem do Vale do Netjer",
+      "Assinatura": "Tempo · Fluxo e Conhecimento · Significância",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Selado, Fixação estrutural",
+      "Funções": "Grande condutor",
+      "Circulação": "Singular",
+      "Suporte e procedência": "Roda maciça de pedra porosa com seis raios e canais de bronze, instalada no encontro de dois cursos de água.",
+      "Uso e compatibilidades": "Três operadores dispostos com acesso às Naturezas e Composição2 cada, um deles conhece Simbi; cada qual paga 4 PE e 2 Impulsos. Um Enlace do líder DT9 (apenas ele pode receber benefício padrão). Mantém por uma janela de dez minutos um desvio de curso de água em até três canais materiais preparados, limitado à capacidade real dos canais; cada operador sustenta 2 PE/janela e ocupa 2. Um uso por Interlúdio, gasta 1 Integridade ao iniciar. Não congela inundação, não cria água, não converte corrente em ataque gratuito.",
+      "Limites, contenção, restauro e dispersão": "Sem comportas e canais suficientes, não opera; se um operador Relaxa, seu canal fecha de forma controlada, outros permanecem se viáveis. Restauro: restabelecer o perfil dos canais e testar fluxo ordinário. Dispersa, retomando curso natural após fechamento seguro."
+    }
+  },
+  {
+    "id": "F079",
+    "name": "Lume de Bolso",
+    "fields": {
+      "Descrição": "A pequena lâmpada oferece claridade sem chama consumindo seu pavio de vidro. Seu valor é tão cotidiano quanto a necessidade humana de enxergar depois do anoitecer.",
+      "Registro nominal": "Portos e circulação mercantil tética",
+      "Assinatura": "Conhecimento · Chama Fria",
+      "Categoria": "I",
+      "Integridade": "3",
+      "Integridade máxima": "3",
+      "Limite seguro": "Repuxo",
+      "Condição": "Selado",
+      "Funções": "Expressão própria, Autonomia",
+      "Circulação": "Catalogado",
+      "Suporte e procedência": "Lâmpada de porcelana com reservatório seco e pavio de vidro que não queima.",
+      "Uso e compatibilidades": "Girar o anel externo acende uma luz estável por até uma cena, iluminação de área pequena, sem Canalização ou PE. Fechar o anel apaga; três acendimentos por dia. Não aquece nem cega.",
+      "Limites, contenção, restauro e dispersão": "Quebrar lente desativa. Restauro: recompor a lente com a mesma curvatura. Dispersa sem luz."
+    }
+  },
+  {
+    "id": "F080",
+    "name": "Kaitiaki",
+    "fields": {
+      "Descrição": "A estatueta guarda o batente com olhos voltados à única passagem que reconhece. Seu aviso é o gesto de um instrumento atento, não a decisão de um guardião consciente.",
+      "Registro nominal": "Empréstimo de Aotearoa, Kaitiaki (guardião)",
+      "Assinatura": "Conhecimento · Significância",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Autonomia, Indicador",
+      "Circulação": "Catalogado",
+      "Suporte e procedência": "Figura de pedra clara com olhos de metal e base dentada, feita para ficar voltada a um batente.",
+      "Uso e compatibilidades": "Posicionar por 1 Impulso, registrar até três sinais materiais reconhecíveis. Durante uma cena, a primeira passagem por rodada sem sinal registrado faz a figura virar e tocar sua base, audível em alcance curto. Sem Canalização; uma instalação/cena. Não paralisa ou julga intrusos.",
+      "Limites, contenção, restauro e dispersão": "A figura só detecta a linha física diante dela; pode ser encoberta ou removida. Restauro: recuperar encaixe da base e registrar os sinais. Dispersa imóvel."
+    }
+  },
+  {
+    "id": "F081",
+    "name": "Âmbares de Sinal",
+    "fields": {
+      "Descrição": "As placas de âmbar compartilham uma inscrição que se completa quando estão juntas. Separadas, conservam um modo discreto de transportar a palavra escolhida pelos portadores.",
+      "Registro nominal": "Escrita e registro, tradição de Daesung/Rede de Sinais",
+      "Assinatura": "Conhecimento · Linguagem e Alma",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Expressão própria, Preparação",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Par de placas de âmbar, cada uma com três sulcos, unidas por uma mesma inscrição quando justapostas.",
+      "Uso e compatibilidades": "Dois portadores dispostos tocam um sulco: transmite uma frase voluntária curta à outra placa em alcance longo, três mensagens por cena por par, sem Canalização. Só funciona quando a segunda placa é tocada para receber; aguarda até o fim da cena.",
+      "Limites, contenção, restauro e dispersão": "Não transmite pensamento ou localização. Restauro: reunir as placas e sincronizar marcas. Dispersa rompendo o canal."
+    }
+  },
+  {
+    "id": "F082",
+    "name": "Biombo de Washi",
+    "fields": {
+      "Descrição": "O biombo cria um recinto onde uma lembrança pode reaparecer como imagem simbólica. Seus espelhos oferecem confronto interior, não uma janela infalível para a verdade.",
+      "Registro nominal": "Empréstimo de Yamashiro-go e tradição artesanal",
+      "Assinatura": "Medo · Morae e Conhecimento · Memória",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Selado",
+      "Funções": "Expressão própria, Preparação",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Biombo de papel espesso e três espelhos, usado como instrumento de exercício contemplativo.",
+      "Uso e compatibilidades": "Um disposto entra, fecha o biombo e escolhe uma lembrança que deseja confrontar. Após dez minutos, vê uma cena onírica que a reorganiza simbolicamente; não é fato ou previsão. Uma sessão por Interlúdio, 2 PE do usuário, sem Canalização; pode sair ao abrir o biombo. Se continuar diante de lembrança traumática, Prova de Firmeza DT17; falha 1d4 PI e encerra, êxito permite registrar uma hipótese própria.",
+      "Limites, contenção, restauro e dispersão": "Não exige exposição de memória a outros. Restauro: alinhar espelhos e recompor o papel com apoio do usuário disposto. Dispersa devolvendo a percepção comum."
+    }
+  },
+  {
+    "id": "F083",
+    "name": "Fivela de Corte",
+    "fields": {
+      "Descrição": "Os fios enrijecidos da fivela sugerem o ponto em que uma trama pode ser contrariada. O instrumento oferece ao operador uma pequena abertura para desfazer uma expressão dirigida contra si.",
+      "Registro nominal": "Seladores e Operantes de campo, Ordem do Véu",
+      "Assinatura": "Conhecimento · Linguagem",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Interferência, Expressão própria",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Fivela de aço branco sem fecho, mas com dois fios enrijecidos entrelaçados.",
+      "Uso e compatibilidades": "Uma vez/cena, em Resposta a Trama de Repuxo percebida dirigida ao portador, pode gastar 2 PE e ocupar 1 de Composição durante a Resposta e realizar Enlace Nexo + Canalização DT7, igualando também o Enlace original (ou DT técnica efetiva, se não houve rolagem original) para cortar efeito sobre si. Se não sabe Canalização, pode apenas usar a fivela para reconhecer o ponto de interferência, sem cortar. Não afeta Tração, Estiramento, Selo ou outros alvos. A fivela executa sua contracostura própria, não ensina Cisalha e não aplica desconto de condutor.",
+      "Limites, contenção, restauro e dispersão": "Não concede Resposta adicional. Restauro: recompor os dois fios com padrão diagnosticado. Dispersa soltando o nó."
+    }
+  },
+  {
+    "id": "F084",
+    "name": "Bacia de Meduna",
+    "fields": {
+      "Descrição": "Os canais de prata levam a água ao centro da bacia, como linhas que acompanham o trabalho de um cuidador. A peça ajuda a compreender a ferida sem reivindicar para si a cura.",
+      "Registro nominal": "Uso verdaniano, região do Meduna e igapós",
+      "Assinatura": "Medo · Eclis e Conhecimento · Alma",
+      "Categoria": "II",
+      "Integridade": "6",
+      "Integridade máxima": "6",
+      "Limite seguro": "Tração",
+      "Condição": "Selado",
+      "Funções": "Expressão própria, Condução",
+      "Circulação": "Restrito",
+      "Suporte e procedência": "Bacia de prata com pequenas canais concêntricos que conduzem água ao centro, proveniente de espaço de Cuidado.",
+      "Uso e compatibilidades": "Uma vez por alvo entre Interlúdios, um disposto pode usar a bacia durante Cuidado real por dez minutos; o cuidador obtém Proveito no Tento de diagnóstico de lesão material e pode usar a bacia como condutor de Sutura Verde se tiver acesso à Trama e ambas as permissões. Não restaura PV por si e não contorna o limite de cura compartilhado.",
+      "Limites, contenção, restauro e dispersão": "Exige água limpa, recipiente íntegro e Cuidado adequado. Restauro: polir canais e reconstruir circulação com água limpa. Dispersa em bacia ordinária."
+    }
+  },
+  {
+    "id": "F085",
+    "name": "Coroa de Agulhas",
+    "fields": {
+      "Descrição": "As nove agulhas da coroa curvam-se para fora quando recebem a Costura. Sua forma guarda a oposição de dois polos, permitindo que uma agressão encontre concentração ou divisão à custa de um esforço excepcional.",
+      "Registro nominal": "Seladores e Operantes de campo, Ordem do Véu",
+      "Assinatura": "Medo · Primeiro e Conhecimento · Chama Fria",
+      "Categoria": "III",
+      "Integridade": "10",
+      "Integridade máxima": "10",
+      "Limite seguro": "Estiramento",
+      "Condição": "Selado",
+      "Funções": "Grande condutor portátil, Condução, Interferência",
+      "Circulação": "Singular",
+      "Suporte e procedência": "aro flexível de nove agulhas de metal branco e escuro, que se curvam para fora quando a Costura passa por elas. A peça não possui inscrições conhecidas; antigos registros de uma oficina de Selagem descrevem um instrumento capaz de sustentar duas bordas em oposição. A atribuição histórica é hipótese, não fato estabelecido.",
+      "Uso e compatibilidades": "conduz uma Trama agressiva de Estiramento, com Assinatura compatível de Primeiro ou Chama Fria e alvo único, incluindo Desfiadura ou Cristal de Pressão. Uma vez por Interlúdio, antes da Tração, o canalizador que conhece a Trama e tem acesso a ambos os polos escolhe uma expansão: concentrar o padrão e substituir seus dados de dano por 3d10 do subtipo original, mantendo uma ação de 1 Impulso e um alvo; ou bifurcar a trama para até dois alvos distintos em alcance e visíveis, 2d8 do subtipo original por alvo, 2 Impulsos e +1 de Composição. Em ambas, paga +2 PE de ativação (sobre o custo normal após o maior desconto legítimo), 2 Integridade e usa um Enlace compartilhado contra cada Guarda. Nenhuma expansão altera a DT técnica, a manutenção, a Defesa, a Têmpera ou a permissão de M12. Não pode combinar esta amplificação com outra, nem aplicar a efeito recorrente ou de área. A amplificação encerra com a Trama.",
+      "Limites, contenção, restauro e dispersão": "a oposição dos dois polos precisa ser suportável no Equilíbrio do usuário; o Coroa de Agulhas não concede exceção axial. Uma falha crítica além do Refluxo já descrito não duplica perda de Integridade, mas o operador pode sofrer exposição axial anunciada distinta. Remover o aro encerra a condução. Restauro: recompor uma das agulhas no alinhamento recíproco de ambas as Naturezas durante Interlúdio, uma unidade por manutenção legítima. Ao dispersar, as agulhas tornam-se inertes; não gera ataque automático."
+    }
+  }
+]
