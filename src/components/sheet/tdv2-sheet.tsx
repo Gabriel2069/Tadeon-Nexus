@@ -1,3 +1,4 @@
+import { TdvManualComposition } from "./tdv2-manual-composition";
 import { acquireLavor } from "@/lib/tdv2";
 import { lavorRecordId } from "@/lib/tdv-lavor-catalog";
 import { TdvLavorTree } from "./tdv-lavor-tree";
@@ -224,7 +225,6 @@ export function Tdv2Sheet({
     [careAction, setCareAction] = useState("");
   const stats = constitution(c),
     disabled = !canEdit || Boolean(initialDraft);
-  const [intensityCost, setIntensityCost] = useState(1);
   const consolidated = c.foundation?.revision === "TDV-2026-11-23";
   const investmentGrade =
     kind === "Matriz"
@@ -512,9 +512,9 @@ export function Tdv2Sheet({
                     <div className="tdv-atrito-thread">
                       <output className="tdv-atrito-reading" aria-live="polite"><strong>{c.face.friction ?? 0}</strong> / 3 pontos</output>
                       <div className="tdv-friction-weave" aria-hidden="true">{[1,2,3].map(n=><i key={n} data-filled={n <= (c.face.friction ?? 0)}><span className="tdv-official-sign" style={{maskImage:"url(/icons/fio-mestre/ruptura.svg)"}} /><b>{n}</b></i>)}</div>
-                      <input aria-label="Pontos de Atrito" type="range" min={0} max={3} step={1} value={c.face.friction ?? 0} disabled={disabled} onChange={event=>face("friction",Number(event.target.value))}/>
+                      <input aria-label="Pontos de Atrito" type="range" min={0} max={3} step={1} value={c.face.friction ?? 0} disabled={disabled || !isMaster} onChange={event=>face("friction",Number(event.target.value))}/>
                     </div>
-                    <button type="button" aria-label="Ganhar um ponto de Atrito" disabled={disabled || c.face.friction===3} onClick={()=>face("friction",(c.face.friction ?? 0)+1)}>+</button></div>
+                    <button type="button" aria-label="Ganhar um ponto de Atrito" disabled={disabled || c.face.friction===3 || c.scene.frictionEarned} onClick={()=>onChange({...c, face:{...c.face, friction:(c.face.friction ?? 0)+1}, scene:{...c.scene, frictionEarned:true}})}>+</button></div>
                   <div><h4>Incidências de Atrito</h4>
                     <ul className="tdv-incidence-slots" aria-label="Quatro Incidências do Limite">
                       {Array.from({length:4}, (_, i) => <li key={i} data-chosen={Boolean(c.face.incidences?.[i])}>
@@ -531,7 +531,7 @@ export function Tdv2Sheet({
                     </TdvAction>
                   </div>
                 </div>
-                <small>Registre até 1 ponto por cena por falha com risco real em uma Incidência. Antes de um Enlace, cada ponto gasto acrescenta +1.</small>
+                <small>{c.scene.frictionEarned ? "Ganho desta cena já registrado. " : ""}Registre manualmente até 1 ponto por cena por falha com risco real em uma Incidência. Antes de um Enlace, cada ponto gasto acrescenta +1. {(c.face.incidences?.length ?? 0) !== 4 ? "Complete as quatro Incidências." : ""}</small>
               </Section>}
           {consolidated ? null : personaExtra}
         <Section variant="folio" id="tdv-vinculos" title="Vínculos">
@@ -1058,28 +1058,7 @@ export function Tdv2Sheet({
           ["sec-armas", "Armas"], ["sec-inv", "Inventário"], ["tdv-permanencias", "Continuidade"],
         ]} />
         {consolidated && <Section variant="folio" id="tdv-composicao" title="Composição de Nexo">
-          <div className="tdv-compose" data-overflow={intensityCost > stats.matrices.Nexo + 1}>
-            <div role="group" aria-label="Intensidade">
-              {(["Repuxo", "Tração", "Estiramento"] as const).map((label, i) => (
-                <button type="button" key={label} aria-label={label} aria-pressed={intensityCost === i + 1}
-                  data-exceeds={i + 1 > stats.matrices.Nexo + 1} onClick={() => setIntensityCost(i + 1)}>
-                  <span className="tdv-compose-knot" aria-hidden="true">
-                    <i className="tdv-official-sign" style={{ maskImage: `url(/icons/fio-mestre/${["fio", "malha", "dobra"][i]}.svg)` }} />
-                  </span>
-                  <strong>{label}</strong>
-                  <span className="tdv-compose-cost">{i + 1} {i === 0 ? "espaço" : "espaços"}</span>
-                </button>
-              ))}
-            </div>
-            <output aria-live="polite">
-              <strong className="tdv-compose-capacity-label">Capacidade de Nexo</strong>
-              <span className="tdv-compose-reading"><b>{intensityCost}</b><span> / {stats.matrices.Nexo + 1} espaços</span></span>
-              <span className="tdv-compose-weave" aria-hidden="true">
-                {Array.from({ length: stats.matrices.Nexo + 1 }, (_, i) => <i key={i} data-used={i < intensityCost} />)}
-              </span>
-              <small>{intensityCost > stats.matrices.Nexo + 1 ? "Excede a capacidade de Nexo" : "Ocupação de um padrão nessa intensidade"}</small>
-            </output>
-          </div>
+          <TdvManualComposition character={c} onChange={onChange} canEdit={canEdit} />
         </Section>}
         {!consolidated && presentation !== "game" && belongings}
         <TdvActiveExpressions character={c} onChange={onChange} canEdit={canEdit} />
@@ -1638,3 +1617,4 @@ export function Tdv2Sheet({
     </TdvSurfaceContext.Provider>
   );
 }
+

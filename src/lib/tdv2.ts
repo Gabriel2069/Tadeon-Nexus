@@ -141,6 +141,7 @@ export const activeExpressionSchema = z.object({
   name: text,
   target: text,
   state: z.enum(["Em curso", "Sustentada", "Relaxada", "Interrompida"]),
+  composition: z.number().int().min(0).max(6).optional(),
   sustainPE: z.number().int().min(0).max(1000),
   sustainPI: z.number().int().min(0).max(1000),
   lastWindow: text,
@@ -312,6 +313,7 @@ export const tdv2CharacterSchema = z
       forcedAtZero: z.boolean(),
       recoveryWindow: text,
       convictionInvoked: z.boolean().optional(),
+      frictionEarned: z.boolean().optional(),
       bondAdvanced: z.boolean().optional(),
       advancedLinkIds: z.array(z.string()).max(50).optional(),
       recoveryWindows: z.array(text).max(200).optional(),
@@ -1371,6 +1373,7 @@ export function endCharacterScene(c: TdvCharacter): TdvCharacter {
       shaken: [],
       forcedAtZero: false,
       convictionInvoked: false,
+      frictionEarned: false,
       bondAdvanced: false,
       advancedLinkIds: [],
       tests: [],
@@ -1878,6 +1881,7 @@ export const RECORD_FIELDS: Record<TdvRecord["kind"], string[]> = {
   ],
   Arma: [
     "Família",
+    "Modo",
     "Alcance",
     "Manejo",
     "Impacto",
@@ -1962,3 +1966,4 @@ export function probabilityProfile(
     total,
   };
 }
+

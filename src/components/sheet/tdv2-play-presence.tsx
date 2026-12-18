@@ -1,3 +1,4 @@
+import { axialReference } from "@/lib/tdv2-manual";
 import { FioIcon } from "./fio-icon";
 import { TdvCrisisTrackers } from "./tdv2-crisis-trackers";
 import { useId, useState } from "react";
@@ -120,6 +121,11 @@ export function TdvPlayPresence({
                   universal.
                 </p>
                 <p>A Tensão em ±4 move o Equilíbrio em 1 e volta a zero, sem excedente.</p>
+                {c.foundation?.revision === "TDV-2026-11-23" && <>
+                  <h4>Influências vigentes</h4>
+                  {axialReference(c.equilibrium).length ? <ul>{axialReference(c.equilibrium).map(note => <li key={note}>{note}</li>)}</ul> : <p>Sem influência axial automática.</p>}
+                  <p>Fluxo não recebe influência por presunção. Confira permissões e custos com a mesa; a ficha não aplica bônus de rolagem.</p>
+                </>}
                 <label htmlFor={id}>Ajustar Equilíbrio</label>
                 <input
                   id={id}
@@ -222,3 +228,4 @@ export function TdvPlayPresence({
     </section>
   );
 }
+

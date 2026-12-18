@@ -32,12 +32,13 @@ export function TdvCreationLoom({
   const skills = c.foundation
     ? !allocationErrors(c).some((e) => e.startsWith("Alinhavos"))
     : grades.filter((n) => n === 2).length === 2 && grades.filter((n) => n === 1).length === 4;
-  const face =
+  const incidencesComplete = c.foundation?.revision !== "TDV-2026-11-23" || c.face.incidences?.length === 4;
+  const face = incidencesComplete &&
     [c.face.origin, c.face.occupation, c.face.conviction, c.face.limit, c.face.anchor.detail].every(
       (v) => v.trim(),
     ) && c.face.links.some((l) => l.node.trim() && l.nature.trim());
   const steps = [
-    ["Feição", "pessoa", "pessoa", face, "Seis pilares e Âncora"],
+    ["Feição", "pessoa", "pessoa", face, incidencesComplete ? "Seis pilares e Âncora" : "Escolha as quatro Incidências do Limite"],
     [
       "Matrizes",
       "constituicao",
@@ -161,6 +162,7 @@ export function TdvCreationLoom({
             manifestada.
           </p>
           <ul>
+            {!incidencesComplete && <li>Feição: faltam Incidências do Limite. Complete na aba Feição antes de jogar.</li>}
             {errors.map((e) => (
               <li key={e}>{e}</li>
             ))}
@@ -227,3 +229,4 @@ export function TdvFamiliarities({
     </TdvAction>
   );
 }
+
