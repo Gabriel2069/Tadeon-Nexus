@@ -89,8 +89,31 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
   if (await pocket.isVisible()) {
     assert(!(await page.locator(".tdv-cockpit").isVisible()), "Reservas compactas ao abrir a ficha");
     await pocket.click();
-    await page.getByRole("button",{name:"Consultar Equilíbrio 0"}).waitFor({state:"visible"});
+    const equilibrium = page.getByRole("button",{name:"Consultar Equilíbrio 0"});
+    await equilibrium.waitFor({state:"visible"});
+    await equilibrium.click();
+    const axisMenu = page.locator(".tdv-domain-popup");
+    await axisMenu.waitFor({state:"visible"});
+    assert(await axisMenu.locator(".tdv-domain-axis-track > i").count() === 21, "Equilíbrio tem 21 posições axiais");
+    assert(await axisMenu.locator(".tdv-domain-marks > i").count() === 9, "Tensão tem um eixo independente");
+    await axisMenu.getByRole("heading",{name:"Humano Pleno",exact:true}).waitFor();
+    await page.keyboard.press("Escape");
+    await axisMenu.waitFor({state:"hidden"});
     await pocket.click();
+  }
+  const addCondition = page.getByRole("button",{name:"Condição",exact:true});
+  if (await addCondition.isVisible() && await addCondition.isEnabled()) {
+    const before = getRow().tdv2_data.conditions.length;
+    await addCondition.click();
+    const editor = page.locator(".tdv-condition-popup");
+    await editor.waitFor({state:"visible"});
+    await editor.getByRole("button",{name:/^Mental/}).click();
+    assert(await editor.locator(".tdv-condition-ladder button").count() === 4, "Três graus e Extremo separados");
+    await editor.getByRole("button",{name:/Fissurado/}).click();
+    assert(await editor.getByRole("button",{name:/Fissurado/}).getAttribute("aria-pressed") === "true", "Grau e ramo escolhidos");
+    await editor.getByRole("button",{name:"Cancelar",exact:true}).click();
+    await editor.waitFor({state:"hidden"});
+    assert(getRow().tdv2_data.conditions.length === before, "Cancelar não registra condição");
   }
   for (const [label, value] of [["Elemento","O cais"], ["Significado","O lugar de retorno"], ["Alcance","O cais e seus moradores"]]) {
     await page.getByRole("button", { name: "Editar " + label, exact:true }).click();

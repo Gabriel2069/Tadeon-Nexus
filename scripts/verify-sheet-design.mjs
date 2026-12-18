@@ -900,21 +900,41 @@ try {
       assert(await history.evaluate((e) => document.activeElement === e), "History returns focus");
       const organize = page.getByRole("button", { name: "Organizar inventário", exact: true });
       await organize.click();
-      await page.getByRole("dialog").waitFor();
-      await page
-        .locator(".tadeon-inventory-container-chip")
-        .filter({ hasText: "Bolsa de viagem" })
-        .waitFor();
+      const organizer = page.getByRole("dialog", { name: "Organização do inventário" });
+      await organizer.waitFor();
+      const bag = organizer.getByRole("button", { name: /^Bolsa de viagem/ });
+      await bag.waitFor();
+      const item = organizer.getByRole("combobox", { name: "Recipiente de Corda de linho" });
+      await item.waitFor();
+      const beforeFilter = rpcs.length;
+      await bag.click();
+      assert(await bag.getAttribute("aria-pressed") === "true", "Container selection");
+      assert(await item.count() === 0, "Empty container does not show unplaced items");
+      await organizer.getByRole("button", { name: /^Sem recipiente/ }).click();
+      await item.waitFor();
+      const search = organizer.getByRole("searchbox", { name: "Buscar itens do inventário" });
+      await search.fill("item inexistente");
+      assert(await item.count() === 0, "Inventory search filters the selected location");
+      await search.clear();
+      await item.waitFor();
+      assert(rpcs.length === beforeFilter, "Location navigation and search are read-only");
+      assert(await organizer.evaluate(e => e.scrollWidth <= e.clientWidth + 2), "Inventory dialog fits its viewport");
       if (state === "readonly") {
         assert(await name.isDisabled(), "Read-only identity");
         assert(
-          (await page.getByLabel("Nome do recipiente").count()) === 0,
+          (await organizer.getByLabel("Nome do recipiente").count()) === 0,
           "No read-only create control",
         );
         assert(
-          await page.getByLabel("Remover Bolsa de viagem").isDisabled(),
-          "Read-only container removal",
+          (await organizer.getByRole("button", { name: "Remover Bolsa de viagem" }).count()) === 0,
+          "No read-only container removal",
         );
+        assert(await item.isDisabled(), "Read-only placement");
+      } else {
+        await organizer.getByRole("button", { name: "Remover Bolsa de viagem" }).click();
+        await organizer.getByRole("button", { name: "Confirmar remoção" }).waitFor();
+        await organizer.getByRole("button", { name: "Cancelar", exact: true }).click();
+        assert(rpcs.length === beforeFilter, "Cancelling removal never writes");
       }
       if (process.env.NEXUS_SKIP_SCREENSHOTS !== "1")
         await page.screenshot({ path: `${output}/inventory-${state}-${width}.png` });

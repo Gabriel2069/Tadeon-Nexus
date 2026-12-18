@@ -64,6 +64,7 @@ export function SheetInventoryOrganizer(props: OrganizerProps) {
   return <InventoryOrganizer key={props.sheetId} {...props} />;
 }
 function InventoryOrganizer({ sheetId, canEdit, beforeOpen }: OrganizerProps) {
+  const trigger = useRef<HTMLButtonElement>(null);
   const active = useRef(true);
   const readVersion = useRef(0);
   const mutation = useRef(false);
@@ -210,9 +211,12 @@ function InventoryOrganizer({ sheetId, canEdit, beforeOpen }: OrganizerProps) {
   return (
     <>
       <Button
+        ref={trigger}
         size="sm"
         variant="ghost"
         className="tadeon-inventory-organize-button gap-1.5"
+        aria-haspopup="dialog"
+        aria-expanded={open}
         aria-label="Organizar inventário"
         onClick={async () => {
           if ((!beforeOpen || (await beforeOpen())) && active.current) { setQuery(""); setLocation("all"); setConfirmRemoval(null); setOpen(true); }
@@ -224,7 +228,13 @@ function InventoryOrganizer({ sheetId, canEdit, beforeOpen }: OrganizerProps) {
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="tdv-organizer-dialog max-h-[88dvh] max-w-3xl overflow-y-auto">
+        <DialogContent className="tdv-organizer-dialog max-h-[88dvh] max-w-3xl overflow-y-auto"
+          onCloseAutoFocus={event => {
+            if (trigger.current?.isConnected) {
+              event.preventDefault();
+              trigger.current.focus({ preventScroll: true });
+            }
+          }}>
           <DialogHeader>
             <DialogTitle>
               <span className="tdv-official-sign tdv-organizer-sign" style={{maskImage:"url(/icons/fio-mestre/malha.svg)"}} aria-hidden="true" />

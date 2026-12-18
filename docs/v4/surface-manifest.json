@@ -26755,7 +26755,7 @@
       ]
     },
     "src/components/sheet/sheet-inventory-organizer.tsx": {
-      "sha256": "f9dddda57b721b079d5626ad18720660c6ccd2f9e9a4f3c45ab553d898bd0e4c",
+      "sha256": "48217738d0326fb15043861ebc0576033d3d4fc2a7ddaaca11d307c0a6f8f517",
       "imports": [
         {
           "specifier": "@/components/ui/button",
@@ -26837,278 +26837,242 @@
         },
         {
           "component": "Button",
-          "line": 212
+          "line": 213
         },
         {
           "component": "span",
-          "line": 222
-        },
-        {
-          "component": "span",
-          "line": 223
-        },
-        {
-          "component": "Dialog",
           "line": 226
         },
         {
-          "component": "DialogContent",
+          "component": "span",
           "line": 227
         },
         {
-          "component": "DialogHeader",
-          "line": 228
-        },
-        {
-          "component": "DialogTitle",
-          "line": 229
-        },
-        {
-          "component": "span",
+          "component": "Dialog",
           "line": 230
         },
         {
-          "component": "DialogDescription",
-          "line": 233
+          "component": "DialogContent",
+          "line": 231
         },
         {
-          "component": "div",
-          "line": 237
-        },
-        {
-          "component": "Loader2",
+          "component": "DialogHeader",
           "line": 238
         },
         {
-          "component": "div",
-          "line": 241
+          "component": "DialogTitle",
+          "line": 239
         },
         {
-          "component": "p",
-          "line": 242
+          "component": "span",
+          "line": 240
         },
         {
-          "component": "Button",
-          "line": 242
-        },
-        {
-          "component": "div",
-          "line": 245
-        },
-        {
-          "component": "div",
-          "line": 246
+          "component": "DialogDescription",
+          "line": 243
         },
         {
           "component": "div",
           "line": 247
         },
         {
-          "component": "strong",
-          "line": 247
-        },
-        {
-          "component": "small",
-          "line": 247
-        },
-        {
-          "component": "div",
+          "component": "Loader2",
           "line": 248
-        },
-        {
-          "component": "strong",
-          "line": 248
-        },
-        {
-          "component": "small",
-          "line": 248
-        },
-        {
-          "component": "div",
-          "line": 249
-        },
-        {
-          "component": "strong",
-          "line": 249
-        },
-        {
-          "component": "small",
-          "line": 249
         },
         {
           "component": "div",
           "line": 251
         },
         {
-          "component": "section",
+          "component": "p",
           "line": 252
         },
         {
-          "component": "h3",
-          "line": 253
+          "component": "Button",
+          "line": 252
         },
         {
           "component": "div",
-          "line": 254
+          "line": 255
         },
         {
           "component": "div",
           "line": 256
         },
         {
-          "component": "button",
+          "component": "div",
           "line": 257
         },
         {
-          "component": "span",
-          "line": 259
-        },
-        {
-          "component": "span",
-          "line": 260
-        },
-        {
           "component": "strong",
-          "line": 260
+          "line": 257
         },
         {
           "component": "small",
-          "line": 260
-        },
-        {
-          "component": "b",
-          "line": 261
-        },
-        {
-          "component": "button",
-          "line": 264
-        },
-        {
-          "component": "Trash2",
-          "line": 266
+          "line": 257
         },
         {
           "component": "div",
-          "line": 273
+          "line": 258
         },
         {
           "component": "strong",
-          "line": 274
+          "line": 258
         },
         {
-          "component": "p",
-          "line": 275
+          "component": "small",
+          "line": 258
         },
         {
           "component": "div",
-          "line": 276
+          "line": 259
         },
         {
-          "component": "Button",
-          "line": 276
+          "component": "strong",
+          "line": 259
         },
         {
-          "component": "Button",
-          "line": 277
+          "component": "small",
+          "line": 259
         },
         {
-          "component": "details",
-          "line": 281
+          "component": "div",
+          "line": 261
         },
         {
-          "component": "summary",
-          "line": 282
+          "component": "section",
+          "line": 262
+        },
+        {
+          "component": "h3",
+          "line": 263
+        },
+        {
+          "component": "div",
+          "line": 264
+        },
+        {
+          "component": "div",
+          "line": 266
+        },
+        {
+          "component": "button",
+          "line": 267
         },
         {
           "component": "span",
-          "line": 282
+          "line": 269
+        },
+        {
+          "component": "span",
+          "line": 270
+        },
+        {
+          "component": "strong",
+          "line": 270
+        },
+        {
+          "component": "small",
+          "line": 270
+        },
+        {
+          "component": "b",
+          "line": 271
+        },
+        {
+          "component": "button",
+          "line": 274
+        },
+        {
+          "component": "Trash2",
+          "line": 276
         },
         {
           "component": "div",
           "line": 283
         },
         {
-          "component": "label",
+          "component": "strong",
           "line": 284
-        },
-        {
-          "component": "Input",
-          "line": 284
-        },
-        {
-          "component": "label",
-          "line": 286
-        },
-        {
-          "component": "select",
-          "line": 286
-        },
-        {
-          "component": "option",
-          "line": 287
-        },
-        {
-          "component": "option",
-          "line": 288
-        },
-        {
-          "component": "Button",
-          "line": 290
-        },
-        {
-          "component": "section",
-          "line": 295
-        },
-        {
-          "component": "div",
-          "line": 296
-        },
-        {
-          "component": "h3",
-          "line": 297
-        },
-        {
-          "component": "span",
-          "line": 298
-        },
-        {
-          "component": "Input",
-          "line": 300
         },
         {
           "component": "p",
-          "line": 301
+          "line": 285
         },
         {
           "component": "div",
-          "line": 303
+          "line": 286
         },
         {
-          "component": "h4",
-          "line": 304
+          "component": "Button",
+          "line": 286
         },
         {
-          "component": "small",
-          "line": 304
+          "component": "Button",
+          "line": 287
+        },
+        {
+          "component": "details",
+          "line": 291
+        },
+        {
+          "component": "summary",
+          "line": 292
+        },
+        {
+          "component": "span",
+          "line": 292
+        },
+        {
+          "component": "div",
+          "line": 293
+        },
+        {
+          "component": "label",
+          "line": 294
+        },
+        {
+          "component": "Input",
+          "line": 294
+        },
+        {
+          "component": "label",
+          "line": 296
+        },
+        {
+          "component": "select",
+          "line": 296
+        },
+        {
+          "component": "option",
+          "line": 297
+        },
+        {
+          "component": "option",
+          "line": 298
+        },
+        {
+          "component": "Button",
+          "line": 300
+        },
+        {
+          "component": "section",
+          "line": 305
         },
         {
           "component": "div",
           "line": 306
         },
         {
-          "component": "span",
+          "component": "h3",
           "line": 307
         },
         {
-          "component": "div",
+          "component": "span",
           "line": 308
         },
         {
-          "component": "strong",
-          "line": 309
-        },
-        {
-          "component": "small",
+          "component": "Input",
           "line": 310
         },
         {
@@ -27116,34 +27080,70 @@
           "line": 311
         },
         {
-          "component": "label",
+          "component": "div",
           "line": 313
         },
         {
-          "component": "select",
+          "component": "h4",
           "line": 314
         },
         {
-          "component": "option",
+          "component": "small",
+          "line": 314
+        },
+        {
+          "component": "div",
           "line": 316
         },
         {
-          "component": "option",
+          "component": "span",
           "line": 317
         },
         {
           "component": "div",
+          "line": 318
+        },
+        {
+          "component": "strong",
+          "line": 319
+        },
+        {
+          "component": "small",
+          "line": 320
+        },
+        {
+          "component": "p",
+          "line": 321
+        },
+        {
+          "component": "label",
+          "line": 323
+        },
+        {
+          "component": "select",
+          "line": 324
+        },
+        {
+          "component": "option",
           "line": 326
         },
         {
+          "component": "option",
+          "line": 327
+        },
+        {
+          "component": "div",
+          "line": 336
+        },
+        {
           "component": "Loader2",
-          "line": 326
+          "line": 336
         }
       ],
       "actions": [
         {
           "component": "Button",
-          "line": 217,
+          "line": 221,
           "event": "onClick",
           "expression": "{async () => { if ((!beforeOpen || (await beforeOpen())) && active.current) { setQuery(\"\"); setLocation(\"all\"); setConfirmRemoval(null); setOpen(true); } }}",
           "label": "\"Organizar inventário\"",
@@ -27151,15 +27151,23 @@
         },
         {
           "component": "Dialog",
-          "line": 226,
+          "line": 230,
           "event": "onOpenChange",
           "expression": "{setOpen}",
           "label": null,
           "certification": "source-only"
         },
         {
+          "component": "DialogContent",
+          "line": 232,
+          "event": "onCloseAutoFocus",
+          "expression": "{event => { if (trigger.current?.isConnected) { event.preventDefault(); trigger.current.focus({ preventScroll: true }); } }}",
+          "label": null,
+          "certification": "source-only"
+        },
+        {
           "component": "Button",
-          "line": 242,
+          "line": 252,
           "event": "onClick",
           "expression": "{() => void load()}",
           "label": null,
@@ -27167,7 +27175,7 @@
         },
         {
           "component": "button",
-          "line": 258,
+          "line": 268,
           "event": "onClick",
           "expression": "{() => setLocation(container.id)}",
           "label": null,
@@ -27175,7 +27183,7 @@
         },
         {
           "component": "button",
-          "line": 265,
+          "line": 275,
           "event": "onClick",
           "expression": "{() => setConfirmRemoval(container.id)}",
           "label": "{`Remover ${container.name}`}",
@@ -27183,7 +27191,7 @@
         },
         {
           "component": "Button",
-          "line": 276,
+          "line": 286,
           "event": "onClick",
           "expression": "{() => setConfirmRemoval(null)}",
           "label": null,
@@ -27191,7 +27199,7 @@
         },
         {
           "component": "Button",
-          "line": 277,
+          "line": 287,
           "event": "onClick",
           "expression": "{() => void deleteContainer(confirmRemoval)}",
           "label": null,
@@ -27199,7 +27207,7 @@
         },
         {
           "component": "Input",
-          "line": 284,
+          "line": 294,
           "event": "onChange",
           "expression": "{event => setNewName(event.target.value)}",
           "label": "\"Nome do recipiente\"",
@@ -27207,7 +27215,7 @@
         },
         {
           "component": "select",
-          "line": 286,
+          "line": 296,
           "event": "onChange",
           "expression": "{event => setParentId(event.target.value)}",
           "label": "\"Recipiente pai\"",
@@ -27215,7 +27223,7 @@
         },
         {
           "component": "Button",
-          "line": 290,
+          "line": 300,
           "event": "onClick",
           "expression": "{() => void createContainer()}",
           "label": null,
@@ -27223,7 +27231,7 @@
         },
         {
           "component": "Input",
-          "line": 300,
+          "line": 310,
           "event": "onChange",
           "expression": "{event => setQuery(event.target.value)}",
           "label": "\"Buscar itens do inventário\"",
@@ -27231,7 +27239,7 @@
         },
         {
           "component": "select",
-          "line": 314,
+          "line": 324,
           "event": "onChange",
           "expression": "{event => void placeItem(id,event.target.value)}",
           "label": "{`Recipiente de ${label}`}",
@@ -27242,49 +27250,49 @@
         {
           "operation": "rpc",
           "target": "get_sheet_inventory_organization",
-          "line": 97
+          "line": 98
         },
         {
           "operation": "rpc",
           "target": "create_sheet_inventory_container",
-          "line": 169
+          "line": 170
         },
         {
           "operation": "rpc",
           "target": "place_sheet_inventory_item",
-          "line": 182
+          "line": 183
         },
         {
           "operation": "rpc",
           "target": "delete_sheet_inventory_container",
-          "line": 199
+          "line": 200
         }
       ],
       "routes": [],
       "guards": [
         {
           "expression": "button disabled={locked}",
-          "line": 264
+          "line": 274
         },
         {
           "expression": "Button disabled={locked}",
-          "line": 277
+          "line": 287
         },
         {
           "expression": "Input disabled={locked}",
-          "line": 285
+          "line": 295
         },
         {
           "expression": "select disabled={locked}",
-          "line": 286
+          "line": 296
         },
         {
           "expression": "Button disabled={locked || !newName.trim()}",
-          "line": 290
+          "line": 300
         },
         {
           "expression": "select disabled={locked}",
-          "line": 314
+          "line": 324
         }
       ]
     },
