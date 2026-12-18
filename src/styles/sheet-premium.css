@@ -2656,7 +2656,7 @@
 .tdv-game-panel .tdv-defense > div > span { grid-column:1/-1; font-size:.65rem; }
 .tdv-game-defense .tdv-guard-command { min-height:34px; font-size:.78rem; }
 .tdv-game-repertoire { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.25rem; }
-.tdv-game-record-group { --record-ink:185 168 221; min-width:0; border:1px solid rgb(var(--record-ink) / 24%); border-radius:.65rem .25rem; background:linear-gradient(135deg,rgb(var(--record-ink) / 8%),#12171c); }
+.tdv-game-record-group { --record-ink:213 192 144; min-width:0; border:1px solid rgb(var(--record-ink) / 24%); border-radius:.65rem .25rem; background:linear-gradient(135deg,rgb(var(--record-ink) / 8%),#12171c); }
 .tdv-game-record-group[data-kind="Trama"] { --record-ink:191 158 211; }
 .tdv-game-record-group[data-kind="Fragmento"] { --record-ink:218 168 113; }
 .tdv-game-record-group[data-kind="Selo"] { --record-ink:132 193 205; }
@@ -2686,13 +2686,15 @@
 .tdv-game-toolbelt { grid-column:1/-1; display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:.25rem; padding:.25rem; border:1px solid #cdb88b30; border-radius:.85rem .3rem; background:linear-gradient(100deg,#24211f,#14191e); }
 .tdv-game-toolbelt button { display:flex; min-height:40px; min-width:0; align-items:center; justify-content:center; gap:.35rem; padding:.2rem; font:.76rem var(--font-inter); white-space:normal; text-align:center; }
 .tdv-game-toolbelt :is(svg,.tdv-game-sign) { width:1.25rem; height:1.25rem; flex:none; color:#cdb88b; }
-.tdv-game-panel :is(.tdv-game-record-rows button,.tdv-game-group-heading,.tdv-game-story,.tdv-game-link-shortcut,.tdv-game-continuity-row):hover { background-color:#e2d5b516; }
+.tdv-game-panel :is(.tdv-game-record-rows button,.tdv-game-group-heading,.tdv-game-story,.tdv-game-link-shortcut,.tdv-game-continuity-row) { transition:background-color 160ms ease,color 160ms ease; }
+@media (hover:hover) and (pointer:fine) { .tdv-game-panel :is(.tdv-game-record-rows button,.tdv-game-group-heading,.tdv-game-story,.tdv-game-link-shortcut,.tdv-game-continuity-row):hover { background-color:#e2d5b516; color:#f1e6d0; } }
+@media (prefers-reduced-motion:reduce) { .tdv-game-panel :is(.tdv-game-record-rows button,.tdv-game-group-heading,.tdv-game-story,.tdv-game-link-shortcut,.tdv-game-continuity-row) { transition:none; } }
 .tdv-game-panel button:focus-visible { outline:2px solid #d7c6a2; outline-offset:2px; }
 .tdv-game-tools-dialog { --tadeon-dialog-width:70rem; width:min(70rem,calc(100vw - 1.5rem)); max-width:70rem; }
 @media (min-height: 790px) {
   @container tdv-atlas (min-width: 1081px) {
-    .tdv-game-panel { max-height:calc(100dvh - var(--sheet-sticky-top,4rem) - var(--sheet-toolbar-height,0px) - 9rem); grid-template-rows:minmax(0,1fr) auto; }
-    .tdv-game-lane { max-height:100%; min-height:0; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#b8a78b55 transparent; }
+    .tdv-game-panel { max-height:calc(100dvh - var(--sheet-sticky-top,4rem) - var(--sheet-toolbar-height,0px) - 9rem); grid-template-rows:minmax(0,1fr) auto; align-items:stretch; }
+    .tdv-game-lane { max-height:100%; min-height:0; overflow-y:auto; scroll-padding-block:.5rem; scrollbar-width:thin; scrollbar-color:#b8a78b55 transparent; }
   }
 }
 @container tdv-atlas (max-width: 1080px) {
@@ -2710,7 +2712,9 @@
 }
 @media (pointer: coarse) {
   .tdv-game-profiles button { min-height:44px; }
-  .tdv-game-panel :is(.tdv-resource-step,.tdv-resource-value,.tdv-domain-tension button,.tdv-competency__die,.tdv-game-group-heading,.tdv-game-record-rows button,.tdv-game-toolbelt button,.tdv-game-story,.tdv-game-skills-toggle,.tdv-game-search input,.tdv-game-text-link,.tdv-game-cargo,.tdv-game-composition,.tdv-game-identity-shortcuts > button) { min-height:44px; }
+  .tdv-game-panel :is(.tdv-resource-step,.tdv-resource-value,.tdv-domain-tension button,.tdv-competency__die,.tdv-game-group-heading,.tdv-game-record-rows button,.tdv-game-toolbelt button,.tdv-game-story,.tdv-game-skills-toggle,.tdv-game-search input,.tdv-game-text-link,.tdv-game-cargo,.tdv-game-composition,.tdv-game-identity-shortcuts > button,.tdv-game-continuity-row,.tdv-game-equipment > header button,.tdv-game-defense .tdv-guard-command,.tdv-test-entry button,.tdv-scene-actions > button,.tdv-game-friction .tdv-context-action) { min-height:44px; }
+  .tdv-game-panel .tdv-game-skills .tdv-competency { grid-template-columns:minmax(0,1fr) 44px; }
+  .tdv-game-panel .tdv-competency__die { min-width:44px; }
 }
 .tdv-game-profiles { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
 .tdv-game-profiles button { min-height: 36px; padding: .25rem .65rem; border-bottom: 2px solid transparent; color: #bcb5a5; font: .9rem var(--font-inter); }

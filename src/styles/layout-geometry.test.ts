@@ -22,7 +22,7 @@ describe("responsive shell geometry", () => {
   });
 
   it("exposes compact sidebar state and keeps its controls above the edge detail", () => {
-    expect(appLayout).toContain('data-collapsed={collapsed ? "true" : "false"}');
+    expect(appLayout).toContain('data-collapsed={sidebarCollapsed ? "true" : "false"}');
     expect(appLayout).toContain("tadeon-sidebar__scroll");
     expect(appLayout).toContain("tadeon-sidebar-collapse");
     expect(styles).toContain('.tadeon-sidebar[data-collapsed="true"] .tadeon-sidebar__scroll');

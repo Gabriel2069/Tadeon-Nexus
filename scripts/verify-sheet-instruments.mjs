@@ -272,9 +272,24 @@ export async function verifyInstruments({
   await fit(popup);
   await geometry("instruments-equilibrium");
   await close(popup);
-  await page.getByRole("button", { name: "Modo de jogo", exact: true }).click();
+  const sidebar = page.locator("#tadeon-desktop-sidebar");
+  const sidebarPreference = await page.evaluate(() => localStorage.getItem("tadeon.sidebar.collapsed"));
+  const sidebarState = await sidebar.getAttribute("data-collapsed");
+  const gameButton = page.getByRole("button", { name: "Modo de jogo", exact: true });
+  await gameButton.click();
   assert((await page.locator(".tdv-game-panel").count()) === 1, "Game cockpit mounted");
   await settle();
+  if (width >= 768) {
+    await page.waitForFunction(() => document.querySelector("#tadeon-desktop-sidebar")?.getAttribute("data-collapsed") === "true");
+    await sidebar.getByRole("button", { name: "Expandir menu", exact: true }).click();
+    await page.waitForFunction(() => document.querySelector("#tadeon-desktop-sidebar")?.getAttribute("data-collapsed") === "false");
+    assert(await page.evaluate(() => localStorage.getItem("tadeon.sidebar.collapsed")) === sidebarPreference, "Game sidebar override must not change saved preference");
+    await page.getByRole("button", { name: "Ficha integral", exact: true }).click();
+    await page.waitForFunction(expected => document.querySelector("#tadeon-desktop-sidebar")?.getAttribute("data-collapsed") === expected, sidebarState);
+    await gameButton.click();
+    await page.waitForFunction(() => document.querySelector("#tadeon-desktop-sidebar")?.getAttribute("data-collapsed") === "true");
+    await settle();
+  }
   await resourceTargets();
   assert(
     (await page.locator(".tdv-game-skills .tdv-competency").count()) === 21,
