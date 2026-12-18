@@ -1,3 +1,4 @@
+import { useGameFocus } from "@/components/app-layout";
 import { TdvManualComposition } from "./tdv2-manual-composition";
 import { acquireLavor } from "@/lib/tdv2";
 import { lavorRecordId } from "@/lib/tdv-lavor-catalog";
@@ -133,6 +134,7 @@ export function Tdv2Sheet({
   isMaster,
   personaExtra,
   belongings,
+  inventoryOrganizer,
   narrative,
   preferenceKey,
 }: {
@@ -144,6 +146,7 @@ export function Tdv2Sheet({
   isMaster: boolean;
   personaExtra?: ReactNode;
   belongings?: ReactNode;
+  inventoryOrganizer?: ReactNode;
   narrative?: ReactNode;
   preferenceKey?: string;
 }) {
@@ -180,6 +183,7 @@ export function Tdv2Sheet({
     }
   });
   const [gameToolsOpen, setGameToolsOpen] = useState(false);
+  const [gameDestination, setGameDestination] = useState<string | undefined>();
   const [gameTab, setGameTab] = useState(
     gameProfile === "hibrido"
       ? "expressao"
@@ -272,6 +276,141 @@ export function Tdv2Sheet({
   const face = <K extends keyof TdvCharacter["face"]>(key: K, value: TdvCharacter["face"][K]) =>
     upd("face", { ...c.face, [key]: value });
   const activeTab = presentation === "game" ? gameTab : tab;
+  const station = presentation === "game" && !initialDraft;
+  useGameFocus(station && c.ready);
+  const openGameTool = (value: string, destination?: string) => {
+    setGameTab(value === "equipamento" ? "expressao" : value);
+    setGameDestination(destination);
+    setGameToolsOpen(true);
+  };
+  const presence = (
+    <TdvPlayPresence
+            name={name}
+            character={c}
+            onChange={onChange}
+            canEdit={canEdit && !initialDraft}
+            canAdjudicate={isMaster}
+            physical={presentation === "game" && gameProfile === "fisico"}
+            onInspectAnchor={station ? undefined : () => {
+              if (presentation === "game") {
+                openGameTool("pessoa", "tdv-ancora");
+              } else setTab("pessoa");
+            }}
+            onInspectState={() => {
+              if (presentation === "game") {
+                openGameTool("constituicao", "tdv-protecao");
+              } else setTab("constituicao");
+            }}
+          />
+  );
+  const frictionInstrument = (
+    <div className="tdv-friction-instrument">
+                  <div className="tdv-atrito"><button type="button" aria-label="Gastar um ponto de Atrito" disabled={disabled || !c.face.friction} onClick={()=>face("friction",(c.face.friction ?? 0)-1)}>−</button>
+                    <div className="tdv-atrito-thread">
+                      <output className="tdv-atrito-reading" aria-live="polite"><strong>{c.face.friction ?? 0}</strong> / 3 pontos</output>
+                      <div className="tdv-friction-weave" aria-hidden="true">{[1,2,3].map(n=><i key={n} data-filled={n <= (c.face.friction ?? 0)}><span className="tdv-official-sign" style={{maskImage:"url(/icons/fio-mestre/ruptura.svg)"}} /><b>{n}</b></i>)}</div>
+                      <input aria-label="Pontos de Atrito" type="range" min={0} max={3} step={1} value={c.face.friction ?? 0} disabled={disabled || !isMaster} onChange={event=>face("friction",Number(event.target.value))}/>
+                    </div>
+                    <button type="button" aria-label="Ganhar um ponto de Atrito" disabled={disabled || c.face.friction===3 || c.scene.frictionEarned} onClick={()=>onChange({...c, face:{...c.face, friction:(c.face.friction ?? 0)+1}, scene:{...c.scene, frictionEarned:true}})}>+</button></div>
+                  <div><h4>Incidências de Atrito</h4>
+                    <ul className="tdv-incidence-slots" aria-label="Quatro Incidências do Limite">
+                      {Array.from({length:4}, (_, i) => <li key={i} data-chosen={Boolean(c.face.incidences?.[i])}>
+                        {c.face.incidences?.[i] ?? <span aria-label="Incidência disponível">◇</span>}
+                      </li>)}
+                    </ul>
+                    <TdvAction title="Escolher Incidências" disabled={disabled}>
+                      <div className="tdv-grid">{ALINHAVOS.map(name => {
+                        const chosen = c.face.incidences ?? [];
+                        return <TdvCheck key={name} label={name} value={chosen.includes(name)}
+                          disabled={disabled || (!chosen.includes(name) && chosen.length >= 4)}
+                          onChange={checked => face("incidences", checked ? [...chosen,name] : chosen.filter(x=>x!==name))}/>;
+                      })}</div>
+                    </TdvAction>
+                  </div>
+                </div>
+  );
+  const sceneActions = (
+    <>
+      <TdvAction title="Consequência" className="tdv-consequence-dialog">
+            {!c.scene.tests?.length && <p className="tdv-empty-reading">Nenhum teste registrado nesta cena. Abra os dados opcionais para registrar uma resolução.</p>}
+            <TdvOutcome character={c} onChange={onChange} canEdit={canEdit} />
+            <Button variant="ghost" onClick={() => setRollChoice({ matrix: "Nexo" })}>
+              Abrir dados opcionais
+            </Button>
+          </TdvAction>
+          <TdvAction title="Recuperação e efeitos" className="tdv-recovery-dialog">
+            <Section variant="folio" id="tdv-cena" title="Continuidade da cena">
+              <p>
+                Matrizes Abaladas: {c.scene.shaken.join(", ") || "nenhuma"}. Forçar a 0 PE:{" "}
+                {c.scene.forcedAtZero ? "já utilizado" : "disponível, mediante contrapartida"}.
+              </p>
+              <Button
+                disabled={disabled}
+                variant="outline"
+                onClick={() => onChange(endCharacterScene(c))}
+              >
+                Encerrar cena e liberar efeitos de cena
+              </Button>
+              <p className="tdv-note">
+                Encerrar cena não recupera recursos, não remove Condições e não Reassenta a Âncora.
+              </p>
+            </Section>
+            <Section variant="folio" id="tdv-recuperacao" title="Recuperação">
+              {c.foundation ? (
+                <TdvFrontRecovery character={c} onChange={onChange} canEdit={!disabled} />
+              ) : (
+                <>
+                  <TdvSelect
+                    label="Profundidade da recuperação"
+                    value={recovery}
+                    options={["Pausa breve", "Repouso profundo", "Recuperação plena"]}
+                    onChange={setRecovery}
+                    disabled={disabled}
+                  />
+                  <TdvField
+                    label="Nova janela real de recuperação"
+                    value={window}
+                    onChange={setWindow}
+                    disabled={disabled}
+                  />
+                  <TdvCheck
+                    label="Houve cuidado corporal adequado"
+                    value={care}
+                    onChange={setCare}
+                    disabled={disabled}
+                  />
+                  <TdvCheck
+                    label="Houve reconstrução real da continuidade para PI pleno"
+                    value={rebuilt}
+                    onChange={setRebuilt}
+                    disabled={disabled}
+                  />
+                  <Button
+                    disabled={disabled || !c.ready}
+                    onClick={() =>
+                      run(() =>
+                        recover(
+                          c,
+                          recovery as "Pausa breve" | "Repouso profundo" | "Recuperação plena",
+                          care,
+                          rebuilt,
+                          window,
+                        ),
+                      )
+                    }
+                  >
+                    Aplicar recuperação
+                  </Button>
+                  <p className="tdv-note">
+                    Repetir o mesmo intervalo não multiplica recuperação. Pausa: PE +2, PI +1, PV +2
+                    só com cuidado. Repouso: PE máximo, PI +3, PV +5 com cuidado ou +2 sem.
+                  </p>
+                </>
+              )}
+            </Section>
+          </TdvAction>
+    </>
+  );
   const sheetContents = (
     <Tabs
       className="tdv-sheet-tabs"
@@ -507,30 +646,7 @@ export function Tdv2Sheet({
           <div className="tdv-persona-column tdv-persona-column--relations">
               {consolidated && <Section variant="folio" id="tdv-atrito" title="Atrito">
 
-                <div className="tdv-friction-instrument">
-                  <div className="tdv-atrito"><button type="button" aria-label="Gastar um ponto de Atrito" disabled={disabled || !c.face.friction} onClick={()=>face("friction",(c.face.friction ?? 0)-1)}>−</button>
-                    <div className="tdv-atrito-thread">
-                      <output className="tdv-atrito-reading" aria-live="polite"><strong>{c.face.friction ?? 0}</strong> / 3 pontos</output>
-                      <div className="tdv-friction-weave" aria-hidden="true">{[1,2,3].map(n=><i key={n} data-filled={n <= (c.face.friction ?? 0)}><span className="tdv-official-sign" style={{maskImage:"url(/icons/fio-mestre/ruptura.svg)"}} /><b>{n}</b></i>)}</div>
-                      <input aria-label="Pontos de Atrito" type="range" min={0} max={3} step={1} value={c.face.friction ?? 0} disabled={disabled || !isMaster} onChange={event=>face("friction",Number(event.target.value))}/>
-                    </div>
-                    <button type="button" aria-label="Ganhar um ponto de Atrito" disabled={disabled || c.face.friction===3 || c.scene.frictionEarned} onClick={()=>onChange({...c, face:{...c.face, friction:(c.face.friction ?? 0)+1}, scene:{...c.scene, frictionEarned:true}})}>+</button></div>
-                  <div><h4>Incidências de Atrito</h4>
-                    <ul className="tdv-incidence-slots" aria-label="Quatro Incidências do Limite">
-                      {Array.from({length:4}, (_, i) => <li key={i} data-chosen={Boolean(c.face.incidences?.[i])}>
-                        {c.face.incidences?.[i] ?? <span aria-label="Incidência disponível">◇</span>}
-                      </li>)}
-                    </ul>
-                    <TdvAction title="Escolher Incidências" disabled={disabled}>
-                      <div className="tdv-grid">{ALINHAVOS.map(name => {
-                        const chosen = c.face.incidences ?? [];
-                        return <TdvCheck key={name} label={name} value={chosen.includes(name)}
-                          disabled={disabled || (!chosen.includes(name) && chosen.length >= 4)}
-                          onChange={checked => face("incidences", checked ? [...chosen,name] : chosen.filter(x=>x!==name))}/>;
-                      })}</div>
-                    </TdvAction>
-                  </div>
-                </div>
+                {frictionInstrument}
                 <small>{c.scene.frictionEarned ? "Ganho desta cena já registrado. " : ""}Registre manualmente até 1 ponto por cena por falha com risco real em uma Incidência. Antes de um Enlace, cada ponto gasto acrescenta +1. {(c.face.incidences?.length ?? 0) !== 4 ? "Complete as quatro Incidências." : ""}</small>
               </Section>}
           {consolidated ? null : personaExtra}
@@ -970,86 +1086,7 @@ export function Tdv2Sheet({
             </div>
           )}
         </Section>
-        <div id="tdv-motor" className="tdv-scene-actions">
-          <TdvAction title="Consequência" className="tdv-consequence-dialog">
-            {!c.scene.tests?.length && <p className="tdv-empty-reading">Nenhum teste registrado nesta cena. Abra os dados opcionais para registrar uma resolução.</p>}
-            <TdvOutcome character={c} onChange={onChange} canEdit={canEdit} />
-            <Button variant="ghost" onClick={() => setRollChoice({ matrix: "Nexo" })}>
-              Abrir dados opcionais
-            </Button>
-          </TdvAction>
-          <TdvAction title="Recuperação e efeitos" className="tdv-recovery-dialog">
-            <Section variant="folio" id="tdv-cena" title="Continuidade da cena">
-              <p>
-                Matrizes Abaladas: {c.scene.shaken.join(", ") || "nenhuma"}. Forçar a 0 PE:{" "}
-                {c.scene.forcedAtZero ? "já utilizado" : "disponível, mediante contrapartida"}.
-              </p>
-              <Button
-                disabled={disabled}
-                variant="outline"
-                onClick={() => onChange(endCharacterScene(c))}
-              >
-                Encerrar cena e liberar efeitos de cena
-              </Button>
-              <p className="tdv-note">
-                Encerrar cena não recupera recursos, não remove Condições e não Reassenta a Âncora.
-              </p>
-            </Section>
-            <Section variant="folio" id="tdv-recuperacao" title="Recuperação">
-              {c.foundation ? (
-                <TdvFrontRecovery character={c} onChange={onChange} canEdit={!disabled} />
-              ) : (
-                <>
-                  <TdvSelect
-                    label="Profundidade da recuperação"
-                    value={recovery}
-                    options={["Pausa breve", "Repouso profundo", "Recuperação plena"]}
-                    onChange={setRecovery}
-                    disabled={disabled}
-                  />
-                  <TdvField
-                    label="Nova janela real de recuperação"
-                    value={window}
-                    onChange={setWindow}
-                    disabled={disabled}
-                  />
-                  <TdvCheck
-                    label="Houve cuidado corporal adequado"
-                    value={care}
-                    onChange={setCare}
-                    disabled={disabled}
-                  />
-                  <TdvCheck
-                    label="Houve reconstrução real da continuidade para PI pleno"
-                    value={rebuilt}
-                    onChange={setRebuilt}
-                    disabled={disabled}
-                  />
-                  <Button
-                    disabled={disabled || !c.ready}
-                    onClick={() =>
-                      run(() =>
-                        recover(
-                          c,
-                          recovery as "Pausa breve" | "Repouso profundo" | "Recuperação plena",
-                          care,
-                          rebuilt,
-                          window,
-                        ),
-                      )
-                    }
-                  >
-                    Aplicar recuperação
-                  </Button>
-                  <p className="tdv-note">
-                    Repetir o mesmo intervalo não multiplica recuperação. Pausa: PE +2, PI +1, PV +2
-                    só com cuidado. Repouso: PE máximo, PI +3, PV +5 com cuidado ou +2 sem.
-                  </p>
-                </>
-              )}
-            </Section>
-          </TdvAction>
-        </div>
+        <div id="tdv-motor" className="tdv-scene-actions">{sceneActions}</div>
       </TabsContent>
       <TabsContent value="expressao" data-sheet-content>
         <FolioIndex label="Expressão" destinations={[
@@ -1369,26 +1406,7 @@ export function Tdv2Sheet({
               </div>
             </div>
           )}
-          <TdvPlayPresence
-            name={name}
-            character={c}
-            onChange={onChange}
-            canEdit={canEdit && !initialDraft}
-            canAdjudicate={isMaster}
-            physical={presentation === "game" && gameProfile === "fisico"}
-            onInspectAnchor={() => {
-              if (presentation === "game") {
-                setGameTab("pessoa");
-                setGameToolsOpen(true);
-              } else setTab("pessoa");
-            }}
-            onInspectState={() => {
-              if (presentation === "game") {
-                setGameTab("constituicao");
-                setGameToolsOpen(true);
-              } else setTab("constituicao");
-            }}
-          />
+          {!station && presence}
           {!c.ready && (
             <TdvCreationLoom
               character={c}
@@ -1408,13 +1426,25 @@ export function Tdv2Sheet({
                 onTranscend={develop}
                 latestRoll={latestRoll}
                 onRoll={setRollChoice}
-                onOpen={(value) => {
-                  setGameTab(value === "equipamento" ? "expressao" : value);
-                  setGameToolsOpen(true);
-                }}
+                presence={presence}
+                friction={consolidated ? frictionInstrument : undefined}
+                sceneActions={sceneActions}
+                inventoryOrganizer={inventoryOrganizer}
+                onOpen={openGameTool}
               />
               <Dialog open={gameToolsOpen} onOpenChange={setGameToolsOpen}>
-                <DialogContent className="tdv-game-tools-dialog">
+                <DialogContent className="tdv-game-tools-dialog" onOpenAutoFocus={event => {
+                  if (!gameDestination) return;
+                  const dialog = event.target instanceof HTMLElement ? event.target : null;
+                  const target = dialog?.querySelector<HTMLElement>("#" + gameDestination);
+                  if (!target) return;
+                  const folded = target.closest('[data-collapsed="true"]');
+                  folded?.querySelector<HTMLButtonElement>('[data-sheet-fold-trigger]')?.click();
+                  const heading = target.querySelector<HTMLElement>("h2,h3,summary,button") ?? target;
+                  event.preventDefault();
+                  heading.focus({ preventScroll: true });
+                  heading.scrollIntoView({ block: "start" });
+                }}>
                   <DialogHeader>
                     <DialogTitle>Instrumentos da personagem</DialogTitle>
                     <DialogDescription>Detalhes e operações da ficha integral.</DialogDescription>

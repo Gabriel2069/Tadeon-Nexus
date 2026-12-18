@@ -275,6 +275,8 @@ export async function verifyInteractive({
     (await page.locator(".tdv-sheet-tabs").count()) === 0,
     "No integral card stack in cockpit",
   );
+  assert((await page.locator(".tdv-game-skills .tdv-competency").count()) === 21, "Entire skill field visible initially");
+  await page.getByRole("button", { name: "Só treinados", exact: true }).click();
   assert(
     (await page.locator(".tdv-game-skills .tdv-competency").count()) === 6,
     "Trained skills prioritized",
@@ -399,3 +401,4 @@ export async function verifyInteractive({
   if (role === "espectador") assert(writes.length === 0, "Readonly no writes");
   await context.close();
 }
+
