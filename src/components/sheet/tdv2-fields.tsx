@@ -1,7 +1,7 @@
 import { FioIcon } from "./fio-icon";
 import { TdvSurfaceContext } from "./tdv2-surface-context";
 import { useContext, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { MaterialToneContext } from "@/lib/use-material-light";
+import { MaterialToneContext, useMaterialScope } from "@/lib/use-material-light";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -95,6 +95,9 @@ export function TdvAction({
 }) {
   const folio = useContext(TdvSurfaceContext),
     key = title.toLocaleLowerCase("pt-BR");
+  const scope = useMaterialScope();
+  const materialPigment = useContext(MaterialToneContext);
+  const master = scope?.startsWith("master-");
   const trigger = useRef<HTMLButtonElement>(null);
   const [tone, setTone] = useState("");
   const operation = key.includes("explorar os próximos marcos") || key.includes("comparar com o caderno") ? "projection"
@@ -106,7 +109,7 @@ export function TdvAction({
     projection: "226 191 126", reinforcement: "199 172 120",
     correction: "199 142 132", practice: "166 185 139", conversion: "181 166 206",
   };
-  const pigment = (operation && operationTone[operation]) || tone ||
+  const pigment = (operation && operationTone[operation]) || tone || (master ? materialPigment : "") ||
     ({ pessoa: "153 190 164", constituicao: "208 151 139", expressao: "182 163 209", percurso: "216 188 132" } as Record<string,string>)[folio] || "190 177 141";
   const sign = key.includes("vínculo")
     ? "malha"
@@ -125,7 +128,7 @@ export function TdvAction({
     <Dialog onOpenChange={(open) => {
       if (!open || !trigger.current) return;
       const styles = getComputedStyle(trigger.current);
-      setTone((styles.getPropertyValue("--record-rgb") || styles.getPropertyValue("--section-rgb") || styles.getPropertyValue("--folio-rgb")).trim());
+      setTone((styles.getPropertyValue("--record-rgb") || styles.getPropertyValue("--section-rgb") || styles.getPropertyValue("--folio-rgb") || (master ? styles.getPropertyValue("--material-rgb") : "")).trim());
     }}>
       <DialogTrigger asChild>
         <Button ref={trigger} variant="outline" disabled={disabled} className="tdv-context-action">
@@ -139,7 +142,7 @@ export function TdvAction({
             <span className="tdv-official-sign tdv-operation-sign" style={{maskImage:`url(/icons/fio-mestre/${sign}.svg)`}} aria-hidden="true" />
             {title}
           </DialogTitle>
-          <DialogDescription className="sr-only">{title} nesta personagem.</DialogDescription>
+          <DialogDescription className="sr-only">{title} {master ? "na condução da campanha." : "nesta personagem."}</DialogDescription>
         </DialogHeader>
         <MaterialToneContext.Provider value={pigment}>
           <div className="tdv-operation-body">{children}</div>

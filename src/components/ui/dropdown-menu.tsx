@@ -1,12 +1,13 @@
 "use client";
 
+
 import { usePopupPortalContainer } from "@/components/ui/route-popup-frame";
 
 import * as React from "react";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { Check, ChevronRight, Circle } from "lucide-react";
 
-import { useMaterialToneStyle } from "@/lib/use-material-light";
+import { useMaterialScope, useMaterialToneStyle } from "@/lib/use-material-light";
 import { cn } from "@/lib/utils";
 import { createPopupRoot } from "@/components/ui/popup-presence";
 
@@ -70,10 +71,12 @@ const DropdownMenuSubContent = React.forwardRef<
     ref,
   ) => {
     const materialStyle = useMaterialToneStyle();
+    const materialScope = useMaterialScope();
     return (
       <DropdownMenuPrimitive.SubContent
         ref={ref}
         data-slot="dropdown-menu-sub-content"
+        data-material-scope={materialScope}
         data-motion-surface="popup"
         style={{ ...materialStyle, ...style }}
         collisionPadding={collisionPadding}
@@ -109,6 +112,7 @@ const DropdownMenuContent = React.forwardRef<
     ref,
   ) => {
     const materialStyle = useMaterialToneStyle();
+    const materialScope = useMaterialScope();
     const portalContainer = usePopupPortalContainer();
     const present = useDropdownMenuPresence(props.forceMount);
     if (!present) return null;
@@ -117,6 +121,7 @@ const DropdownMenuContent = React.forwardRef<
         <DropdownMenuPrimitive.Content
           ref={ref}
           data-slot="dropdown-menu-content"
+          data-material-scope={materialScope}
           data-motion-surface="popup"
           style={{ ...materialStyle, ...style }}
           sideOffset={sideOffset}

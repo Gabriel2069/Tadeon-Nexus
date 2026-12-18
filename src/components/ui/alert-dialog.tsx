@@ -1,3 +1,4 @@
+import { useMaterialScope } from "@/lib/use-material-light";
 import * as React from "react";
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
 
@@ -41,6 +42,7 @@ const AlertDialogContent = React.forwardRef<
 >(({ className, style, ...props }, ref) => {
   const present = useAlertDialogPresence(props.forceMount);
   const routeFrame = useRoutePopupFrame(ref);
+  const materialScope = useMaterialScope();
   if (!present) return null;
   return (
     <AlertDialogPortal container={routeFrame.portalContainer}>
@@ -49,6 +51,7 @@ const AlertDialogContent = React.forwardRef<
         <AlertDialogPrimitive.Content
           ref={routeFrame.contentRef}
           data-slot="alert-dialog-content"
+          data-material-scope={materialScope}
           data-motion-surface="popup"
           data-popup-contained="true"
           data-route-bounded={routeFrame.boundary ? "true" : undefined}

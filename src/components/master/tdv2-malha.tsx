@@ -28,7 +28,7 @@ export function TdvMalha({
     onChange({ ...o, malha: { ...malha, ...patch } });
   const shadow = malha.shadow;
   return (
-    <>
+    <div className="tdv-master-branch" data-branch={malha.branch}>
       <TdvSelect
         label="Ramificação em foco"
         value={malha.branch}
@@ -281,6 +281,7 @@ export function TdvMalha({
           </>
         )}
       </TdvAction>
-    </>
+    </div>
   );
 }
+

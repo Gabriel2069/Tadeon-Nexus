@@ -78,3 +78,9 @@ export const MaterialToneContext = createContext("217 215 164");
 export function useMaterialToneStyle(): CSSProperties {
   return { "--material-rgb": useContext(MaterialToneContext) } as CSSProperties;
 }
+
+/** Optional instrument identity; portals inherit it without global DOM state. */
+export const MaterialScopeContext = createContext<string | undefined>(undefined);
+export function useMaterialScope() {
+  return useContext(MaterialScopeContext);
+}

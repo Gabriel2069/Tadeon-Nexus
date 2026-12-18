@@ -349,7 +349,7 @@ export function AssetLibraryPanel({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="tadeon-asset-library space-y-5">
       <section className="tadeon-surface relative overflow-hidden rounded-2xl p-5 md:p-6">
         <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
           <div>
@@ -404,7 +404,7 @@ export function AssetLibraryPanel({
           const activeBytes = summary?.activeBytes ?? 0;
           const maxBytes = summary?.maxTotalBytes ?? 0;
           return (
-            <Card key={itemProvider} className="p-4">
+            <Card key={itemProvider} className="p-4" data-asset-provider={itemProvider}>
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider">

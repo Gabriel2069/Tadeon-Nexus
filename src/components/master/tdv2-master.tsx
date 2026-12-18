@@ -1,3 +1,5 @@
+import { MasterAppearance } from "./master-appearance";
+import { masterAppearance } from "./master-tone";
 import { FioIcon } from "@/components/sheet/fio-icon";
 import { TdvArsenal } from "@/components/sheet/tdv-arsenal";
 import { tabletopPersistenceService } from "@/lib/tabletop/tabletop-persistence-service";
@@ -426,7 +428,9 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
     }
   };
   return (
+    <MasterAppearance tool={tab}>
     <div
+      {...masterAppearance(tab)}
       data-page-layout={embedded ? undefined : true}
       className={
         embedded ? "tadeon-tdv2-master" : "tadeon-page tadeon-master-panel tadeon-tdv2-master"
@@ -886,9 +890,13 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
               ))}
             </div>
             {s.opposition.map((record, index) => (
-              <TdvDisclosure key={record.id} initiallyOpen={!record.name}>
+              <TdvDisclosure key={record.id} initiallyOpen={!record.name} className="tdv-master-opposition-record">
                 <summary>
-                  {record.kind} · {record.name || `Presença ${index + 1}`}
+                  <span className="tdv-master-opposition-heading" data-kind={record.kind}>
+                    <FioIcon name={record.kind === "Ameaça" ? "Pressão" : "Guarda"} />
+                    <span>{record.kind} · {record.name || `Presença ${index + 1}`}</span>
+                    {record.kind === "Ameaça" && <strong>{record.magnitude}/4</strong>}
+                  </span>
                 </summary>
                 <TdvField
                   label={`Identidade da presença ${index + 1}`}
@@ -1213,6 +1221,7 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
         </AlertDialogContent>
       </AlertDialog>
     </div>
+    </MasterAppearance>
   );
 }
 function OppositionMotor() {

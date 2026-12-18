@@ -1,3 +1,6 @@
+import { MasterAppearance } from "@/components/master/master-appearance";
+import { masterAppearance } from "@/components/master/master-tone";
+import { FioIcon } from "@/components/sheet/fio-icon";
 import {
   Tdv2CampaignPresences,
   Tdv2EncounterPlan,
@@ -642,7 +645,8 @@ function MasterWorkspace() {
   }
 
   return (
-    <div data-page-layout className="tadeon-page tadeon-master-workspace tadeon-route-master">
+    <MasterAppearance tool={activeTab}>
+    <div data-page-layout className="tadeon-page tadeon-master-workspace tadeon-route-master" {...masterAppearance(activeTab)}>
       <AlertDialog
         open={blocker.status === "blocked"}
         onOpenChange={(open) => {
@@ -893,6 +897,7 @@ function MasterWorkspace() {
         </TabsContent>
       </Tabs>
     </div>
+    </MasterAppearance>
   );
 }
 
@@ -1293,7 +1298,7 @@ function InitiativePanel({ s, upd }: PanelProps) {
   const clear = () => upd("initiative_order", []);
 
   return (
-    <Card className="p-4">
+    <Card className="tadeon-master-initiative p-4">
       <div className="tadeon-initiative-form">
         <div className="tadeon-initiative-form__name">
           <Label className="text-xs" htmlFor={`${fieldId}-name`}>
@@ -1339,33 +1344,36 @@ function InitiativePanel({ s, upd }: PanelProps) {
           sorted.map((e, idx) => (
             <div
               key={e.id}
-              className={`flex items-center gap-2 p-2 rounded-lg ${
-                idx === 0 ? "bg-primary/15 border border-primary/40" : "bg-secondary/40"
-              }`}
+              className="tadeon-master-initiative-row"
+              data-first={idx === 0}
+              data-side={e.isPlayer ? "player" : "npc"}
             >
-              <span className="font-cinzel font-bold w-8 text-center text-primary">{idx + 1}º</span>
+              <span className="tadeon-master-initiative-order">{idx + 1}º</span>
               <Input
                 value={e.name}
                 onChange={(ev) => update(e.id, { name: ev.target.value })}
-                className="h-8 flex-1"
+                className="h-8 min-w-0"
+                aria-label={`Nome de ${e.name || "participante"}`}
               />
               <Input
                 type="number"
                 value={e.init}
                 onChange={(ev) => update(e.id, { init: Number(ev.target.value) })}
-                className="h-8 w-16 text-center"
+                aria-label={`Iniciativa de ${e.name || "participante"}`}
+                className="h-8 min-w-0 text-center"
               />
               <Input
                 type="number"
                 value={e.pv}
                 onChange={(ev) => update(e.id, { pv: Number(ev.target.value) })}
-                className="h-8 w-16 text-center"
+                className="h-8 min-w-0 text-center"
+                aria-label={`PV de ${e.name || "participante"}`}
                 placeholder="PV"
               />
               <span
                 className={`text-[10px] px-1.5 py-0.5 rounded ${e.isPlayer ? "bg-emerald-500/20 text-emerald-400" : "bg-red-500/20 text-red-400"}`}
               >
-                {e.isPlayer ? "J" : "N"}
+                {e.isPlayer ? "J" : "N"}<span className="sr-only">{e.isPlayer ? "ogador" : "PC"}</span>
               </span>
               <Button
                 size="sm"
@@ -1718,6 +1726,7 @@ function PinnedPanel({
               <Card
                 key={sh.id}
                 className="tadeon-master-sheet-card tadeon-interactive-card tadeon-surface rounded-2xl border-primary/20 bg-card/70 p-4"
+                data-edition={sh.rules_version === 2 ? "tdv2" : "legacy"}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
@@ -1774,7 +1783,7 @@ function PinnedPanel({
                     <span>Equilíbrio</span>
                     <span>{eq > 0 ? `+${eq}` : eq}</span>
                   </div>
-                  <div className="relative h-1.5 bg-secondary rounded-full overflow-hidden">
+                  <div className="tadeon-master-equilibrium-track relative overflow-hidden">
                     <div
                       className="absolute inset-0"
                       style={{
@@ -1784,7 +1793,7 @@ function PinnedPanel({
                       }}
                     />
                     <div
-                      className="absolute top-0 bottom-0 w-0.5 bg-foreground/70"
+                      className="tadeon-master-equilibrium-marker"
                       style={{ left: `calc(${eqPct}% - 1px)` }}
                     />
                   </div>
@@ -1799,10 +1808,10 @@ function PinnedPanel({
                     <span>{sh.rules_version === 2 ? "Desenvolvimento" : "Exposição"}</span>
                     <span>{sh.exposure ?? 0}/100</span>
                   </div>
-                  <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
+                  <div className="tadeon-master-metric-rail">
                     <div
-                      className="h-full bg-gradient-to-r from-yellow-500 to-orange-500"
-                      style={{ width: `${sh.exposure ?? 0}%` }}
+                      className="tadeon-master-development-fill"
+                      style={{ width: `${Math.max(0, Math.min(100, sh.exposure ?? 0))}%` }}
                     />
                   </div>
                 </div>
@@ -1811,8 +1820,8 @@ function PinnedPanel({
                     ? ["Ímpeto", "Cadência", "Nexo", "Lastro"]
                     : ["COR", "MEN", "INS", "PRE", "ERU"]
                   ).map((a) => (
-                    <div key={a} className="rounded bg-secondary/40 p-1">
-                      <div className="text-muted-foreground">{a}</div>
+                    <div key={a} className="rounded bg-secondary/40 p-1" data-matrix={a}>
+                      <div className="text-muted-foreground">{sh.rules_version === 2 && <FioIcon name={a} />}{a}</div>
                       <div className="font-bold text-sm">{sh.attributes?.[a] ?? 0}</div>
                     </div>
                   ))}
@@ -1827,8 +1836,8 @@ function PinnedPanel({
 }
 function Mini({ label, v, color }: { label: string; v: number; color: string }) {
   return (
-    <div className="bg-secondary/40 rounded p-1">
-      <div className={`text-[10px] font-bold ${color}`}>{label}</div>
+    <div className="tadeon-master-comparison-resource rounded p-1" data-resource={label}>
+      <div className={`text-[10px] font-bold ${color}`}>{label === "PV" && <FioIcon name="Vitalidade" />}{label === "PI" && <FioIcon name="Inteireza" />}{label === "PE" && <FioIcon name="Esforço" />}{label}</div>
       <div className="font-bold">{v}</div>
     </div>
   );
@@ -1895,7 +1904,7 @@ function NotesPanel({ s, upd }: PanelProps) {
           </div>
           <div className="tadeon-master-notes__metrics">
             {noteMetrics.map((metric) => (
-              <span key={metric.label}>
+              <span key={metric.label} data-note={metric.label}>
                 <small>{metric.label}</small>
                 <strong>{metric.value}</strong>
               </span>
@@ -1907,6 +1916,7 @@ function NotesPanel({ s, upd }: PanelProps) {
       <div className="tadeon-master-notes__grid">
         <Card
           className="tadeon-master-note-card p-4"
+          data-note="Iniciativa"
           style={{ "--note-index": 0 } as React.CSSProperties}
         >
           <div className="tadeon-master-note-card__heading">
@@ -1936,6 +1946,7 @@ function NotesPanel({ s, upd }: PanelProps) {
         </Card>
         <Card
           className="tadeon-master-note-card p-4"
+          data-note="Lembretes"
           style={{ "--note-index": 1 } as React.CSSProperties}
         >
           <div className="tadeon-master-note-card__heading">
@@ -1965,6 +1976,7 @@ function NotesPanel({ s, upd }: PanelProps) {
         </Card>
         <Card
           className="tadeon-master-note-card tadeon-master-note-card--reference p-4"
+          data-note="Referências"
           style={{ "--note-index": 2 } as React.CSSProperties}
         >
           <div className="tadeon-master-note-card__heading">

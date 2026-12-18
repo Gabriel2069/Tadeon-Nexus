@@ -1,5 +1,7 @@
 "use client";
 
+import { useMaterialScope } from "@/lib/use-material-light";
+
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
@@ -46,6 +48,7 @@ const DialogContent = React.forwardRef<
 >(({ className, children, style, onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
   const present = useDialogPresence(props.forceMount);
   const routeFrame = useRoutePopupFrame(ref);
+  const materialScope = useMaterialScope();
   const returnFocusRef = React.useRef<HTMLElement | null>(null);
   if (!present) return null;
   return (
@@ -55,6 +58,7 @@ const DialogContent = React.forwardRef<
         <DialogPrimitive.Content
           ref={routeFrame.contentRef}
           data-slot="dialog-content"
+          data-material-scope={materialScope}
           data-motion-surface="popup"
           data-popup-contained="true"
           data-route-bounded={routeFrame.boundary ? "true" : undefined}

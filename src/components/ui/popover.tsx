@@ -1,3 +1,4 @@
+import { useMaterialScope } from "@/lib/use-material-light";
 import * as React from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 
@@ -43,12 +44,14 @@ const PopoverContent = React.forwardRef<
   ) => {
     const present = usePopoverPresence(props.forceMount);
     const routeFrame = useRoutePopupFrame(ref);
+    const materialScope = useMaterialScope();
     if (!present) return null;
     return (
       <PopoverPrimitive.Portal container={routeFrame.portalContainer}>
         <PopoverPrimitive.Content
           ref={routeFrame.contentRef}
           data-slot="popover-content"
+          data-material-scope={materialScope}
           data-motion-surface="popup"
           align={align}
           sideOffset={sideOffset}

@@ -63,6 +63,7 @@ const settings = {
   updated_at: "2026-11-01T00:00:00Z",
   id: "00000000-0000-4000-8000-000000000099",
   key: "global",
+  campaign_id: "00000000-0000-4000-8000-000000000095",
   campaign_title: "O arquivo dos fios esquecidos",
   campaign_phase: "Localizar a Âncora antes do próximo limiar",
   scenes_detailed: [
@@ -77,7 +78,12 @@ const settings = {
   investigation_clues: [
     { id: "clue-a", title: "O fio de marfim", guaranteed: true, discovered: false },
   ],
-  threats: [],
+  tdv2_state: {
+    version: 2, title: "Cena de prova", objective: "", oppositionGoal: "", endCondition: "", position: "", urgency: "", rest: "", round: 1,
+    pressures: [], participants: [], opposition: [], investigation: { question: "", hypothesis: "", contradiction: "", intervention: "", clues: [] }, seals: [], notes: "",
+    operations: ["Ocultação", "Infiltração"].map((branch, index) => ({ id: "operation-" + index, kind: "Malha", name: branch + " de prova", objective: "", dt: 12, pressureId: "", malha: { branch, fields: {} }, stages: [{ id: "stage-" + index, name: "Acesso", done: false, evidence: "" }], history: [] })),
+  },
+  threats: [{ id: "threat-a", name: "Ameaça de prova", magnitude: 1, tdv2: { kind: "Ameaça", magnitude: 2, fields: { "Intenção": "Impedir passagem" } } }],
   folds: [],
   interludes: [],
 };
@@ -167,7 +173,13 @@ try {
         body = [{ id: userId, email: user.email, full_name: "Tadeu de exemplo" }];
       else if (url.pathname.includes("/user_roles")) body = [{ user_id: userId, role: "mestre" }];
       else if (url.pathname.includes("/feature_flags"))
-        body = [{ key: "nexus_knowledge_enabled", enabled: true }];
+        body = [{ key: "nexus_knowledge_enabled", enabled: true }, { key: "nexus_assets_v2_enabled", enabled: true }];
+      else if (url.pathname.endsWith("/campaigns"))
+        body = [{ id: stored.campaign_id, workspace_id: "00000000-0000-4000-8000-000000000096" }];
+      else if (url.pathname.endsWith("/assets"))
+        body = [{ id: "00000000-0000-4000-8000-000000000097", workspace_id: "00000000-0000-4000-8000-000000000096", campaign_id: stored.campaign_id, display_name: "Mapa de prova.pdf", original_name: "Mapa de prova.pdf", provider: "supabase", mime_type: "application/pdf", extension: "pdf", size_bytes: 2048, bucket: "nexus-assets", object_key: "fixture/mapa.pdf", visibility: "private", status: "ready", created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z", deleted_at: null }];
+      else if (url.pathname.endsWith("/asset_workspace_quotas"))
+        body = [{ provider: "supabase", max_total_bytes: 1048576, max_file_size_bytes: 1048576 }];
       else if (url.pathname.includes("/character_sheets"))
         body = [
           ...sheets,
@@ -327,6 +339,7 @@ try {
       continue;
     }
     const area = async (tab) => {
+      if (tab === "assets") await page.locator('[data-master-tab="assets"]').waitFor({ state: "attached" });
       if (width < 1100)
         await page
           .getByRole("combobox", { name: "Ir para uma ferramenta do mestre" })
@@ -338,12 +351,19 @@ try {
           document.querySelector(`[data-master-tab="${tab}"][data-state="active"]`),
         tab,
       );
+      await page.locator(`.tadeon-master-workspace[data-material-scope="master-${tab}"]`).waitFor();
       assert(
         tab === "dashboard"
           ? !new URL(page.url()).searchParams.has("tab")
           : new URL(page.url()).searchParams.get("tab") === tab,
         "URL follows selected tool",
       );
+    };
+    const checkPopup = async (popup, tool) => {
+      await popup.waitFor();
+      assert(await popup.getAttribute("data-material-scope") === "master-" + tool, "Portal retains active instrument: " + tool);
+      const pigment = await popup.evaluate((node) => getComputedStyle(node).getPropertyValue("--master-tool-ink").trim());
+      assert(pigment.length > 0, "Portal inherits instrument pigment");
     };
     const title = page.getByLabel("Campanha", { exact: true });
     if (width === 320 || width >= 1100) {
@@ -413,6 +433,7 @@ try {
       "session",
       "scenes",
       "initiative",
+      "rules",
       "npcs-v2",
       "threats",
       "investigation",
@@ -420,17 +441,86 @@ try {
       "folds",
       "balance",
       "catalog",
+      "assets",
       "pinned",
       "notes",
       "data",
     ]) {
       await area(tab);
-      await geometry("master-" + tab, ["session", "scenes", "notes", "data"].includes(tab));
+      if (tab === "session") {
+        await page.getByRole("combobox", { name: "Cena em foco" }).click();
+        await checkPopup(page.locator('[data-slot="select-content"]:visible'), "session");
+        await page.keyboard.press("Escape");
+      } else if (tab === "rules") {
+        const rules = page.locator(".tadeon-tdv2-master");
+        await rules.waitFor();
+        for (const [label, tool] of [
+          ["Resolução e operações", "procedures"],
+          ["Pessoas e ameaças", "world"],
+          ["Investigação e Selagem", "investigation"],
+          ["Referência", "reference"],
+          ["Arquivos e miniaturas", "assets"],
+          ["Cena e rodada", "scene"],
+        ]) {
+          const trigger = rules.getByRole("tab", { name: label, exact: true });
+          await trigger.waitFor();
+          await trigger.click();
+          await page.locator(`.tadeon-tdv2-master[data-material-scope="master-${tool}"]`).waitFor();
+          if (tool === "procedures") {
+            for (const [branch, titles] of [
+              ["Ocultação", ["Sombra e Esconderijos · privado", "Compasso de Urgência · opcional"]],
+              ["Infiltração", ["Cadeia de Credenciais"]],
+            ]) {
+              const operation = rules.locator(".tdv-master-operation").filter({ hasText: branch + " de prova" });
+              await operation.locator("summary").first().click();
+              for (const title of titles) {
+                await operation.getByRole("button", { name: title, exact: true }).click();
+                const popup = page.getByRole("dialog", { name: title, exact: true });
+                await checkPopup(popup, "procedures");
+                await page.keyboard.press("Escape");
+                await popup.waitFor({ state: "hidden" });
+              }
+            }
+          }
+          await geometry("master-rule-" + tool, false);
+        }
+      } else if (tab === "npcs-v2") {
+        await page.getByRole("button", { name: "Editar NPC A guardiã" }).click();
+        const npc = page.getByRole("dialog");
+        await checkPopup(npc, tab);
+        await page.keyboard.press("Escape");
+        await npc.waitFor({ state: "hidden" });
+      } else if (tab === "threats") {
+        await page.getByRole("button", { name: "Editar ameaça Ameaça de prova" }).click();
+        const threat = page.getByRole("dialog");
+        await checkPopup(threat, tab);
+        await page.keyboard.press("Escape");
+        await threat.waitFor({ state: "hidden" });
+      } else if (tab === "catalog") {
+        await page.getByRole("button", { name: "Adicionar", exact: true }).first().click();
+        const catalog = page.getByRole("dialog");
+        await checkPopup(catalog, tab);
+        await page.keyboard.press("Escape");
+        await catalog.waitFor({ state: "hidden" });
+      } else if (tab === "assets") {
+        await page.getByRole("combobox", { name: "Filtrar por formato" }).click();
+        await checkPopup(page.locator('[data-slot="select-content"]:visible'), tab);
+        await page.keyboard.press("Escape");
+        await page.getByRole("button", { name: "Ações de Mapa de prova.pdf" }).click();
+        const menu = page.getByRole("menu");
+        await checkPopup(menu, tab);
+        await menu.getByRole("menuitem", { name: "Renomear" }).click();
+        const rename = page.getByRole("dialog", { name: "Renomear arquivo" });
+        await checkPopup(rename, tab);
+        await page.keyboard.press("Escape");
+        await rename.waitFor({ state: "hidden" });
+      }
+      await geometry("master-" + tab, ["session", "scenes", "notes", "data", "assets"].includes(tab));
     }
     await area("scenes");
     await page.getByRole("button", { name: "Nova Cena", exact: true }).click();
     const editor = page.getByRole("dialog");
-    await editor.waitFor();
+    await checkPopup(editor, "scenes");
     await editor
       .getByLabel("Título", { exact: true })
       .fill("Uma cena com título longo para conferir leitura e continuidade");
@@ -459,7 +549,7 @@ try {
             .getByRole("link", { name: "Dashboard", exact: true });
     await destination.click();
     const review = page.getByRole("alertdialog");
-    await review.waitFor();
+    await checkPopup(review, "dashboard");
     await page.waitForFunction(
       () => document.querySelector('[role="alertdialog"]')?.contains(document.activeElement),
       undefined,
@@ -525,6 +615,22 @@ try {
     assert(stored.campaign_title === "Edição salva na primeira janela", "Conflict preserves the winning write");
     assert(Object.keys(writes.at(-1)).join() === "campaign_title", "Only the edited column is submitted");
     results.push({ width, label: "master-two-window-conflict", captured: false });
+    await other.close();
+    // Current-edition presence dialogs use the same context without sharing legacy fields.
+    await page.goto(`http://127.0.0.1:${port}/master-panel?tab=npcs-v2`);
+    await page.getByRole("searchbox", { name: "Buscar presença" }).fill("guardia");
+    await page.getByRole("button", { name: "Editar A guardiã", exact: true }).click();
+    const currentNpc = page.getByRole("dialog");
+    await checkPopup(currentNpc, "npcs-v2");
+    await page.keyboard.press("Escape");
+    await currentNpc.waitFor({ state: "hidden" });
+    await area("threats");
+    await page.getByRole("button", { name: "Editar Ameaça de prova", exact: true }).click();
+    const currentThreat = page.getByRole("dialog");
+    await checkPopup(currentThreat, "threats");
+    await page.keyboard.press("Escape");
+    await currentThreat.waitFor({ state: "hidden" });
+    await geometry("master-current-presences");
     assert(!errors.length, errors.join("\n"));
     await context.close();
   }

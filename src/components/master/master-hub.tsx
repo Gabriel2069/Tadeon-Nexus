@@ -342,7 +342,8 @@ export function NpcHub({
               role="button"
               tabIndex={0}
               aria-label={`Editar NPC ${npc.name}`}
-              className="cursor-pointer p-4 transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[var(--ease-out)] hover:border-primary/50 active:scale-[.99]"
+              className="tadeon-master-legacy-npc cursor-pointer p-4 transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[var(--ease-out)] hover:border-primary/50 active:scale-[.99]"
+              data-npc-state={npc.state}
               onClick={() => setOpenId(npc.id)}
               onKeyDown={(event) => {
                 if (event.key === "Enter" || event.key === " ") {
@@ -388,7 +389,7 @@ export function NpcHub({
           open={Boolean(active)}
           onOpenChange={(open) => !open && setOpenId(null)}
         >
-          <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
+          <DialogContent className="tadeon-master-legacy-npc-dialog max-h-[90vh] max-w-4xl overflow-y-auto" data-npc-state={active.state}>
             <DialogHeader>
               <DialogTitle className="font-cinzel">{active.name}</DialogTitle>
             </DialogHeader>
@@ -673,8 +674,18 @@ export function ThreatHub({
             return (
               <Card
                 key={threat.id}
-                className={`cursor-pointer p-4 hover:border-primary/50 ${invalid ? "border-destructive/60" : ""}`}
+                className={`tadeon-master-legacy-threat cursor-pointer p-4 hover:border-primary/50 ${invalid ? "border-destructive/60" : ""}`}
+                role="button"
+                tabIndex={0}
+                aria-label={`Editar ameaça ${threat.name}`}
+                data-invalid={invalid}
                 onClick={() => setOpenId(threat.id)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setOpenId(threat.id);
+                  }
+                }}
               >
                 <div className="flex justify-between gap-2">
                   <div>
@@ -718,7 +729,7 @@ export function ThreatHub({
               open={Boolean(active)}
               onOpenChange={(open) => !open && setOpenId(null)}
             >
-              <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
+              <DialogContent className="tadeon-master-legacy-threat-dialog max-h-[90vh] max-w-4xl overflow-y-auto" data-invalid={!valid}>
                 <DialogHeader>
                   <DialogTitle className="font-cinzel">
                     {active.name}
