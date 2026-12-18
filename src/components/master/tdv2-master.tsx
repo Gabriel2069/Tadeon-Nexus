@@ -1,3 +1,5 @@
+import { TdvPresenceFields, TdvPresenceScale } from "./tdv2-presence-fields";
+import { MOLDS, presenceMold, selectPresenceMold } from "@/lib/tdv2-presence";
 import { MasterAppearance } from "./master-appearance";
 import { masterAppearance } from "./master-tone";
 import { FioIcon } from "@/components/sheet/fio-icon";
@@ -52,7 +54,6 @@ import {
   type TdvCharacter,
 } from "@/lib/tdv2";
 import {
-  OPPOSITION_FIELDS,
   newOpposition,
   newTdvMaster,
   nextRound, advancePhase,
@@ -873,19 +874,18 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
         <TabsContent value="world" data-sheet-content>
           <Section id="tdv-master-opposition" title="Estado suficiente da oposição">
             <p className="tdv-note">
-              Figurante, Adversário e Ameaça representam quantidades de estado. Magnitude 0–4 indica
-              escala; não calcula bônus, pontos ou equivalência de grupo.
+              Os quatro Moldes organizam a Anatomia da Presença. Ameaças usam Magnitude I a XX, PP e Entalhes; Enredamento I a V é independente.
             </p>
             <div className="tdv-actions">
-              {(["Figurante", "Adversário", "Ameaça"] as const).map((kind) => (
+              {MOLDS.map((kind) => (
                 <Button
                   key={kind}
                   variant="outline"
                   onClick={() =>
-                    update({ ...s, opposition: [...s.opposition, newOpposition(kind)] })
+                    update({ ...s, opposition: [...s.opposition, selectPresenceMold(newOpposition(kind === "Ameaça" ? "Ameaça" : kind === "Incidental" ? "Figurante" : "Adversário"), kind)] })
                   }
                 >
-                  Novo {kind}
+                  {kind === "Ameaça" ? "Nova" : "Novo"} {kind}
                 </Button>
               ))}
             </div>
@@ -894,8 +894,8 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
                 <summary>
                   <span className="tdv-master-opposition-heading" data-kind={record.kind}>
                     <FioIcon name={record.kind === "Ameaça" ? "Pressão" : "Guarda"} />
-                    <span>{record.kind} · {record.name || `Presença ${index + 1}`}</span>
-                    {record.kind === "Ameaça" && <strong>{record.magnitude}/4</strong>}
+                    <span>{presenceMold(record) ?? "Molde a revisar"} · {record.name || `Presença ${index + 1}`}</span>
+                    <TdvPresenceScale record={record} />
                   </span>
                 </summary>
                 <TdvField
@@ -911,47 +911,9 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
                     })
                   }
                 />
-                {record.kind === "Ameaça" && (
-                  <TdvSelect
-                    label={`Magnitude de ${record.name || "ameaça"}`}
-                    value={String(record.magnitude)}
-                    options={["0", "1", "2", "3", "4"]}
-                    onChange={(v) =>
-                      update({
-                        ...s,
-                        opposition: s.opposition.map((x) =>
-                          x.id === record.id ? { ...x, magnitude: Number(v) } : x,
-                        ),
-                      })
-                    }
-                  />
-                )}
-                <div className="tdv-grid">
-                  {OPPOSITION_FIELDS.filter(
-                    (key) =>
-                      record.kind !== "Figurante" ||
-                      [
-                        "Intenção",
-                        "Capacidade relevante",
-                        "Consequência típica",
-                        "Notas privadas",
-                      ].includes(key),
-                  ).map((key) => (
-                    <TdvField
-                      key={key}
-                      label={`${key} · presença ${index + 1}`}
-                      value={record.fields[key] || ""}
-                      onChange={(v) =>
-                        update({
-                          ...s,
-                          opposition: s.opposition.map((x) =>
-                            x.id === record.id ? { ...x, fields: { ...x.fields, [key]: v } } : x,
-                          ),
-                        })
-                      }
-                    />
-                  ))}
-                </div>
+                <TdvPresenceFields record={record} onChange={(next) => update({
+                  ...s, opposition: s.opposition.map(x => x.id === record.id ? next : x),
+                })} />
                 <Button
                   variant="ghost"
                   onClick={() =>
@@ -1176,7 +1138,7 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
                 </div>
               ))}
             </dl>
-            <p>Magnitudes: 0 Local · 1 Confronto · 2 Frente · 3 Cena · 4 Estrutural.</p>
+            <p>Magnitude I a XX define o orçamento de construção da Ameaça. Enredamento I a V expressa a complexidade da resolução.</p>
             <p>
               Margens: 0–3 Êxito · 4–7 Elevado · 8+ Excepcional · −1/−2 Quase · −3/−5 Consequência ·
               −6 ou menos Severa.

@@ -11,8 +11,9 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { TdvField, TdvSelect } from "@/components/sheet/tdv2-fields";
-import { OPPOSITION_FIELDS } from "@/lib/tdv2-master";
+import { TdvField } from "@/components/sheet/tdv2-fields";
+import { TdvPresenceFields, TdvPresenceScale } from "./tdv2-presence-fields";
+import { presenceMold, selectPresenceMold } from "@/lib/tdv2-presence";
 import type { MasterNpc, MasterThreat } from "@/lib/master-data";
 export interface CampaignRules {
   kind: "Figurante" | "Adversário" | "Ameaça";
@@ -49,7 +50,7 @@ export function Tdv2CampaignPresences<T extends Presence>({
     rules = active ? draft(active, threat) : null;
   const [query, setQuery] = useState("");
   const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
-  const filtered = items.filter((item) => normalize(item.name + " " + draft(item, threat).kind).includes(normalize(query.trim())));
+  const filtered = items.filter((item) => normalize(item.name + " " + (presenceMold(draft(item, threat)) ?? draft(item, threat).kind)).includes(normalize(query.trim())));
   const patch = (change: Partial<T>) =>
     onChange(items.map((i) => (i.id === id ? { ...i, ...change } : i)));
   return (
@@ -61,7 +62,7 @@ export function Tdv2CampaignPresences<T extends Presence>({
         <Button
           onClick={() => {
             const item = create();
-            onChange([...items, item]);
+            onChange([...items, { ...item, tdv2: selectPresenceMold(draft(item, threat), threat ? "Ameaça" : "Incidental") }]);
             setId(item.id);
           }}
         >
@@ -70,7 +71,7 @@ export function Tdv2CampaignPresences<T extends Presence>({
       </div>
       <p className="tdv-note">
         Presenças, vínculos com cenas e registros existentes permanecem. Defina capacidades e
-        consequências pela intervenção; Magnitude não compra orçamento, dano ou bônus.
+        consequências pela intervenção. A Magnitude I a XX determina PP, Guarda e Entalhes de construção; Enredamento é independente.
       </p>
       {items.length > 0 && (
         <div className="tdv-master-presence-search">
@@ -88,15 +89,10 @@ export function Tdv2CampaignPresences<T extends Presence>({
                 <FioIcon name={r.kind === "Ameaça" ? "Pressão" : "Guarda"} />
                 <div>
                   <h3 className="font-cinzel text-lg">{item.name || "Presença sem nome"}</h3>
-                  <small>{r.kind}</small>
+                  <small>{presenceMold(r) ?? "Molde a revisar"}</small>
                 </div>
               </div>
-              {r.kind === "Ameaça" && r.magnitude !== undefined ? (
-                <div className="tdv-master-presence-scale">
-                  <span>Magnitude <strong>{r.magnitude}</strong></span>
-                  <div aria-hidden="true">{[1, 2, 3, 4].map((level) => <span key={level} data-filled={level <= (r.magnitude ?? 0)} />)}</div>
-                </div>
-              ) : <p className="tdv-note">Capacidades {r.kind === "Ameaça" ? "em revisão" : "por intervenção"}</p>}
+              <TdvPresenceScale record={r} />
               {r.fields.Intenção && <p className="tdv-note tdv-master-presence-intent">{r.fields.Intenção}</p>}
               <Button variant="outline" onClick={() => setId(item.id)}>
                 Editar {item.name}
@@ -121,42 +117,7 @@ export function Tdv2CampaignPresences<T extends Presence>({
               short
               onChange={(name) => patch({ name } as Partial<T>)}
             />
-            <div className="tdv-grid">
-              <TdvSelect
-                label="Tipo de presença"
-                value={rules.kind}
-                options={["Figurante", "Adversário", "Ameaça"]}
-                onChange={(kind) =>
-                  patch({ tdv2: { ...rules, kind: kind as CampaignRules["kind"] } } as Partial<T>)
-                }
-              />
-              {rules.kind === "Ameaça" && (
-                <TdvSelect
-                  label="Magnitude TdV II"
-                  value={rules.magnitude === undefined ? "Definir escala" : String(rules.magnitude)}
-                  options={["Definir escala", "0", "1", "2", "3", "4"]}
-                  onChange={(v) =>
-                    patch({
-                      tdv2: { ...rules, magnitude: v === "Definir escala" ? undefined : Number(v) },
-                    } as Partial<T>)
-                  }
-                />
-              )}
-            </div>
-            <div className="tdv-grid">
-              {OPPOSITION_FIELDS.map((field) => (
-                <TdvField
-                  key={field}
-                  label={field}
-                  value={rules.fields[field] ?? ""}
-                  onChange={(value) =>
-                    patch({
-                      tdv2: { ...rules, fields: { ...rules.fields, [field]: value } },
-                    } as Partial<T>)
-                  }
-                />
-              ))}
-            </div>
+            <TdvPresenceFields record={rules} onChange={tdv2 => patch({ tdv2 } as Partial<T>)} />
             <Button
               variant="destructive"
               onClick={() => {

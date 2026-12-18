@@ -40,3 +40,22 @@ Fonte: [extração integral](rules/tdv-ii-v2.md), procedência em [tdv-ii-migrat
 ## Evidência
 
 Os contadores, fontes de publicação e limitações são registrados em [tdv-ii-validation.json](tdv-ii-validation.json). Fixtures autenticadas exercitam a interface sem escrever em personagens reais; PostgreSQL isolado verifica as migrações e as fronteiras modeladas de permissão. NEX-009/010/011 mantêm seu escopo de uso real, dispositivos físicos e restauração.
+
+
+## Auditoria da edição vigente · 18/12/2026
+
+Fonte primária: [Caderno de Regras, v1.5](https://docs.google.com/document/d/1JE6QI7h9gJ7V7nh54byYTyDOriatkGNve0cxRqi0wGE/edit), última modificação observada 30/11/2026 11:38:47 UTC. Seções I–IX vigentes; X é arquivo histórico. A seção VIII substitui menções anteriores de calibração futura. O quadro acima descreve a edição de 26/10 e deve ser lido como histórico quando divergir.
+
+| Área | Comparação com o Caderno vigente |
+| --- | --- |
+| I · Constituição | Matrizes, 21 Alinhavos, reservas, Defesas, Carga e 100 PU seguem o cálculo de novembro; quatro Incidências exigidas na conclusão da interface de criação. Âncora atual não tem desgaste nem Reassentamento. |
+| II · Motor | Leituras, Forçar, Prova de Defesa e resolução por dados ficam fora do pedido. Não foi acrescentado mecanismo de rolagem. |
+| III · Malha | Quatro etapas da rodada, Impulsos, Resposta, Pressão e Preparo preservados; ferramentas de resolução por dados existentes não alteradas. |
+| IV · Continuidade | Ramos e Extremos, Frentes de Recuperação, Marcas e Assombrado. Zeragem de PV sem ameaça real não apresenta contador ordinário de Morte. |
+| V · Ramificações | Onze Ramificações no registro de procedimentos; seus registros permanecem manuais. Não certifica todos os efeitos especializados de teste. |
+| VI · Expressão | Atlas comum por PU; Transcendentes na mesma coleção de Lavores, com transformação, requisitos, expressão, preço e sinal sem compra; repertório de 72 ainda aguarda crivo autoral. Tramas/Fragmentos, Selos, Composição e continuidade mantidos. Reputação da edição antiga preservada como registro histórico, sem novas aquisições. |
+| VII · Presenças | Incidental, Sintético, Desenvolvido e Ameaça no elenco e na oposição. Dados anteriores não são convertidos arbitrariamente. Sintético: 7 Aptidões, Matrizes, Passadas, Defesas, reservas, Reforços e referência de Lavores. Desenvolvido referencia o dossiê integral, sem cópia de recursos. |
+| VIII · Calibração | Ameaça: Magnitude I–XX, 15 Pendores, 4 Potências, 8 Vetores, PP/Guarda/ET, Enredamento I–V, Assombro, Têmperas, Vulnerabilidades, PC e Ruptura. Contabiliza Fios, compras de PP/Guarda e Assombro; outras propriedades e seus ET permanecem registro conferido pelo Mestre. Ruptura reconhecida por PC independente reduz PP e Guarda, sem rolagem. Têmperas e Expressões afetadas são anotadas de acordo com o Caderno. |
+| IX · Encontros | Traçado existente e três eixos de preparação preservados. Sem equivalência por Rank/soma de Magnitudes. |
+
+Limites: não migrar personagens nem reclassificar presenças reais em massa; não converter a escala antiga 0–4 em Magnitude I–XX. Campos de edição antiga ficam preservados. Moldes Desenvolvidos usam uma referência textual ao dossiê; não há uma ligação relacional nova. A auditoria não comprova playtest, todos os efeitos dos catálogos, contas reais, ou publicação. Testes de comportamento acrescentados em `src/lib/tdv2-presence.test.ts`; fixture do mestre amplia verificação de Moldes e Magnitude XX. 

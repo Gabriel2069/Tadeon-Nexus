@@ -176,7 +176,7 @@ export function TdvGamePanel({
           <button className="tdv-game-text-link" type="button" onClick={() => onOpen("pessoa", "tdv-atrito")}>{c.scene.frictionEarned ? "Ganho desta cena registrado" : "Consultar regra de Atrito"}</button>
         </section>}
         <div className="tdv-game-identity-shortcuts">
-          <button type="button" className="tdv-anchor-shortcut" aria-label="Consultar Âncora" data-shaken={c.face.anchor.shaken} onClick={() => onOpen("pessoa", "tdv-ancora")}>
+          <button type="button" className="tdv-anchor-shortcut" aria-label="Consultar Âncora" data-shaken={!consolidated && c.face.anchor.shaken} onClick={() => onOpen("pessoa", "tdv-ancora")}>
             <span className="tdv-official-sign" style={{maskImage:"url(/icons/fio-mestre/ancora.svg)"}} aria-hidden="true" /><span>Âncora</span><strong>{consolidated ? c.face.anchor.element || "Por definir" : c.face.anchor.shaken ? "Abalada" : c.face.anchor.pillar}</strong>
           </button>
           <button type="button" className="tdv-game-link-shortcut" onClick={() => onOpen("pessoa", "tdv-vinculos")}><span>Vínculos</span><strong>{links.length}</strong></button>

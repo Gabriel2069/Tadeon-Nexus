@@ -169,8 +169,7 @@ export function TdvFrontRecovery({ character: c, onChange, canEdit }: Props) {
         Aplicar recuperação
       </Button>
       <p className="tdv-note">
-        Recuperação não remove Condições, Marcas ou Âncora Abalada. A mesma janela não pode ser
-        reaplicada.
+        Recuperação não remove Condições ou Marcas automaticamente.{c.foundation?.revision !== NOVEMBER_REVISION && " Também não Reassenta a Âncora."} A mesma janela não pode ser reaplicada.
       </p>
     </>
   );

@@ -1,3 +1,4 @@
+import { isRecognizedTranscendent } from "./tdv2-manual";
 import {
   constitution,
   invest,
@@ -403,6 +404,7 @@ export function incorporateLavor(c: TdvCharacter, id: string, cost: 4 | 6, reaso
   };
 }
 export function lavorIncorporated(c: TdvCharacter, record: TdvRecord) {
+  if (c.foundation?.revision === "TDV-2026-11-23" && isRecognizedTranscendent(record)) return true;
   return c.investments.some(
     (i) =>
       i.kind === "Lavor" &&
@@ -439,7 +441,7 @@ export function prepareExpression(c: TdvCharacter, s: ExpressionUse) {
       throw new Error("Expressão não encontrada.");
     required(r.name, "Nomeie a expressão.");
     if (r.kind === "Lavor" && !lavorIncorporated(c, r))
-      throw new Error("O Lavor ainda é rascunho: incorpore a prática mediante PU antes de usá-la.");
+      throw new Error("O Lavor ainda é rascunho: reconheça sua aquisição conforme o Caderno antes de usá-lo.");
     return r;
   });
   if (records.length > 1) {

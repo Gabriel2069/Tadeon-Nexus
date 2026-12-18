@@ -1,13 +1,14 @@
 import { TdvPhenomenaCatalog } from "./tdv2-phenomena-catalog";
-import { fragmentIntegrity, changeFragmentIntegrity } from "@/lib/tdv2-manual";
+import { fragmentIntegrity, changeFragmentIntegrity, isRecognizedTranscendent, registerTranscendent } from "@/lib/tdv2-manual";
 import arsenalV15 from "@/data/tdv-arsenal-v15.json";
 import { TdvArsenal } from "./tdv-arsenal";
 import { SelectionPlate } from "@/components/selection-plate";
+import { toast } from "sonner";
 import { Fragment, useState, useRef, type ReactNode } from "react";
 import { DialogClose } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { TdvRecordActions } from "./tdv2-procedures";
-import { TdvAction } from "./tdv2-fields";
+import { TdvAction, TdvField } from "./tdv2-fields";
 import { Section } from "./sheet-ui";
 import { AddItemDialog } from "./add-item-dialog";
 import { SheetInventoryOrganizer } from "./sheet-inventory-organizer";
@@ -205,6 +206,21 @@ export function Tdv2Belongings({
   );
 }
 
+function TdvTranscendentRegistration({character:c,onChange,canEdit}:{character:TdvCharacter;onChange:(next:TdvCharacter)=>void;canEdit:boolean}) {
+  const [name,setName]=useState("");
+  const [fields,setFields]=useState<Record<string,string>>({});
+  const keys=["Vertente","Tipo","Requisitos","Origem e acontecimento","Gatilho","Gesto","Expressão","Custo","Duração e alcance","Frequência","Preço/limite","Sinal","Exceção extraordinária"];
+  return <TdvAction title="Reconhecer Transcendente" disabled={!canEdit||!c.ready}>
+    <p className="tdv-note">Lavores comuns são adquiridos pelas Árvores em Transformação. Transcendentes são reconhecidos por transformação constitutiva, sem PU e sem unlock automático por Patamar.</p>
+    <TdvField label="Nome do Transcendente" short value={name} onChange={setName} />
+    <div className="tdv-grid">{keys.map(key=><TdvField key={key} label={key} value={fields[key]??""} onChange={value=>setFields(old=>({...old,[key]:value}))} />)}</div>
+    <Button disabled={!name.trim() || !["Vertente","Requisitos","Origem e acontecimento","Expressão","Preço/limite"].every(key=>fields[key]?.trim())} onClick={()=>{
+      try { onChange(registerTranscendent(c,name,fields)); setName(""); setFields({}); toast.success("Transformação registrada no repertório."); }
+      catch(error){toast.error((error as Error).message);}
+    }}>Registrar transformação reconhecida</Button>
+  </TdvAction>;
+}
+
 const cadernoCampos: Partial<Record<TdvRecord["kind"], Record<string, string[]>>> = {
   Lavor: {
     "Aquisição": ["Árvore", "Profundidade", "Vertente", "Tipo", "Requisitos", "Aptidão funcional", "Origem e acontecimento"],
@@ -244,6 +260,7 @@ export function TdvRecordCollection({
   const phenomenonRail = useRef<HTMLDivElement>(null);
   const [phenomenon, setPhenomenon] = useState<"Trama" | "Fragmento" | "Selo">("Trama");
   const [editingRecords, setEditingRecords] = useState<Record<string, boolean>>({});
+  const consolidated = c.foundation?.revision === "TDV-2026-11-23";
   const gruposDeCampos = (kind: TdvRecord["kind"]) => {
     const groups = cadernoCampos[kind];
     if (!groups) return { "": RECORD_FIELDS[kind] };
@@ -285,7 +302,8 @@ export function TdvRecordCollection({
               <div className="tdv-actions">
                 {c.foundation?.revision === "TDV-2026-11-23" && group.id === "tramas-fragmentos" && phenomenon !== "Selo" &&
                   <TdvPhenomenaCatalog key={phenomenon} kind={phenomenon} character={c} onChange={onChange} canEdit={canEdit} />}
-                {canEdit && group.kinds.map((kind) => (
+                {consolidated && group.id === "tdv-lavores" && <TdvTranscendentRegistration character={c} onChange={onChange} canEdit={canEdit} />}
+                {canEdit && group.kinds.filter(kind=>!consolidated || !["Lavor","Reputação"].includes(kind)).map((kind) => (
                   <AddItemDialog<Record<string, string>>
                     key={kind}
                     title={`Adicionar ${kind}`}
@@ -380,12 +398,12 @@ export function TdvRecordCollection({
                   key={record.id} id={"record-" + record.id} tabIndex={-1}
                 >
                   <header className="tdv-record-heading">
-                    <span>{record.kind}</span>
+                    <span>{consolidated && record.kind === "Reputação" ? "Reputação · histórico" : consolidated && isRecognizedTranscendent(record) ? "Lavor · Transcendente" : record.kind}</span>
                     {["Lavor", "Trama", "Fragmento", "Selo"].includes(record.kind) && (
                       <Button
                         className="tdv-expression-quick"
                         variant="ghost"
-                        disabled={!canEdit || !c.ready}
+                        disabled={!canEdit || !c.ready || (consolidated && record.kind === "Lavor" && !record.id.startsWith("atlas:") && !isRecognizedTranscendent(record))}
                         onClick={() => onUse(record.id)}
                       >
                         Usar {record.name || record.kind}
@@ -396,7 +414,7 @@ export function TdvRecordCollection({
                     label="Nome"
                     short
                     value={record.name}
-                    disabled={!canEdit || record.id.startsWith("atlas:")}
+                    disabled={!canEdit || record.id.startsWith("atlas:") || (consolidated && record.kind === "Reputação")}
                     onChange={(name) => patch({ ...record, name })}
                   />
                   {Object.entries(gruposDeCampos(record.kind)).concat(
@@ -411,7 +429,7 @@ export function TdvRecordCollection({
                           key={field}
                           label={field}
                           value={record.fields[field] ?? ""}
-                          disabled={!canEdit || (record.kind === "Fragmento" && Boolean(fragmentIntegrity(record)) && ["Integridade", "Integridade máxima"].includes(field)) || ["Catálogo", "Edição"].includes(field)}
+                          disabled={!canEdit || (consolidated && record.kind === "Reputação") || field === "Aquisição" || (record.kind === "Fragmento" && Boolean(fragmentIntegrity(record)) && ["Integridade", "Integridade máxima"].includes(field)) || ["Catálogo", "Edição"].includes(field)}
                           onChange={(value) =>
                             patch({ ...record, fields: { ...record.fields, [field]: value } })
                           }
@@ -422,7 +440,7 @@ export function TdvRecordCollection({
                   {record.kind === "Fragmento" && c.foundation?.revision === "TDV-2026-11-23" &&
                     <TdvFragmentIntegrity record={record} canEdit={canEdit} onChange={patch} />}
                   <div className="tdv-record-actions">
-                    {canEdit && (
+                    {canEdit && !(consolidated && record.kind === "Reputação") && (
                       <Button
                         variant="ghost"
                         onClick={() =>
@@ -435,12 +453,12 @@ export function TdvRecordCollection({
                         {editingRecords[record.id] ? "Concluir edição" : "Editar estrutura"}
                       </Button>
                     )}
-                    <TdvRecordActions
+                    {!(consolidated && record.kind === "Reputação") && <TdvRecordActions
                       character={c}
                       record={record}
                       canEdit={canEdit}
                       onChange={onChange}
-                    />
+                    />}
                     <TdvAction title="Gerenciar">
                       <p>Remover este registro não devolve PU nem remove aquisições do percurso.</p>
                       <Button

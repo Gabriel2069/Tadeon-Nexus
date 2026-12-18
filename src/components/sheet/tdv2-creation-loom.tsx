@@ -98,7 +98,7 @@ export function TdvCreationLoom({
         </div>
         <Button
           aria-label="Concluir criação TdV II"
-          disabled={!canEdit || errors.length > 0}
+          disabled={!canEdit || errors.length > 0 || !incidencesComplete}
           onClick={() => onChange(finishCreation(c))}
         >
           Concluir
