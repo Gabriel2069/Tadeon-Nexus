@@ -17,6 +17,38 @@ import {
 import { toast } from "sonner";
 const reserveNames = {pv: "Vitalidade", pi: "Inteireza", pe: "Esforço"} as const;
 
+const axialNames = [
+  "Inverso Puro", "Dissolução Instintiva", "Visceral Profundo", "Corpo Dominante",
+  "Instinto Sobreposto", "Ponto de Inflexão", "Inclinação ao Medo", "Levemente Visceral",
+  "Sensação Leve", "Toque de Instinto", "Humano Pleno", "Toque de Razão", "Clareza Leve",
+  "Levemente Racional", "Inclinação Racional", "Ponto de Inflexão", "Razão Sobreposta",
+  "Mente Dominante", "Abstração Profunda", "Dissolução Racional", "Chama Pura",
+] as const;
+const signed = (value: number) => value > 0 ? `+${value}` : String(value);
+const pole = (value: number) => value < -2 ? "medo" : value > 2 ? "conhecimento" : "centro";
+function EquilibriumAxis({ value, expanded = false }: { value: number; expanded?: boolean }) {
+  return <div className="tdv-domain-axis" data-expanded={expanded || undefined} role="img"
+    aria-label={`${equilibriumBand(value)}: ${signed(value)} de −10 a +10`}>
+    <div className="tdv-domain-axis-track" aria-hidden="true">
+      {Array.from({ length: 21 }, (_, index) => index - 10).map(n => (
+        <i key={n} data-pole={pole(n)} data-prevalent={Math.abs(n) >= 7}
+          data-current={n === value} data-milestone={n === 0 || Math.abs(n) === 5 || Math.abs(n) === 10} />
+      ))}
+      <span className="tdv-domain-pin" style={{left:`${(value + 10.5) / 21 * 100}%`}} />
+    </div>
+    {expanded && <div className="tdv-domain-axis-numbers" aria-hidden="true"><span>−10</span><span>−5</span><span>0</span><span>+5</span><span>+10</span></div>}
+  </div>;
+}
+function TensionMarks({ value }: { value: number }) {
+  return <span className="tdv-domain-marks" aria-hidden="true">
+    {[-4,-3,-2,-1,0,1,2,3,4].map(n => <i key={n}
+      data-threshold={Math.abs(n) === 4} data-center={n === 0}
+      data-lit={n === 0 ? value === 0 : Math.abs(n) !== 4 && Math.sign(n) === Math.sign(value) && Math.abs(n) <= Math.abs(value)}
+      data-side={n < 0 ? "medo" : n > 0 ? "conhecimento" : "centro"} />)}
+  </span>;
+}
+
+
 export function TdvPlayPresence({
   name,
   character: c,
@@ -90,101 +122,69 @@ export function TdvPlayPresence({
             </div>
           ))}
         </div>
-        <div id="tdv-equilibrio" className="tdv-domain-instrument">
+        <div id="tdv-equilibrio" className="tdv-domain-instrument" data-pole={pole(c.equilibrium)}>
           <header>
-            <h2>Equilíbrio</h2>
+            <div className="tdv-domain-title">
+              <h2>Equilíbrio</h2>
+              <small>{c.equilibrium === 0 ? "Humano Pleno" : equilibriumBand(c.equilibrium)}</small>
+            </div>
             <Popover>
               <PopoverTrigger asChild>
-                <button
-                  type="button"
-                  className="tdv-domain-reading"
-                  aria-label={`Consultar Equilíbrio ${c.equilibrium}`}
-                >
-                  {c.equilibrium > 0 ? "+" : ""}
-                  {c.equilibrium}
+                <button type="button" className="tdv-domain-reading" aria-label={`Consultar Equilíbrio ${c.equilibrium}`}>
+                  <span className="tdv-official-sign" style={{maskImage:"url(/icons/fio-mestre/reverbero.svg)"}} aria-hidden="true" />
+                  <span>{signed(c.equilibrium)}</span>
                 </button>
               </PopoverTrigger>
-              <PopoverContent className="tdv-domain-popup" aria-label="Domínios do Equilíbrio">
+              <PopoverContent className="tdv-domain-popup" data-pole={pole(c.equilibrium)} aria-label="Domínios do Equilíbrio">
                 <header className="tdv-domain-popup-heading">
-                  <small>Medo ↔ Conhecimento</small>
-                  <h3>{equilibriumBand(c.equilibrium)}</h3>
-                  <strong>
-                    {c.equilibrium > 0 ? "+" : ""}
-                    {c.equilibrium}
-                  </strong>
+                  <small>{equilibriumBand(c.equilibrium)}</small>
+                  <h3>{c.foundation?.revision === "TDV-2026-11-23" ? axialNames[c.equilibrium + 10] : equilibriumBand(c.equilibrium)}</h3>
+                  <strong>{signed(c.equilibrium)}</strong>
                 </header>
-                <div className="tdv-domain-axis" aria-hidden="true">
-                  <span style={{ left: `${5 + (c.equilibrium + 10) * 4.5}%` }} />
+                <div className="tdv-domain-poles"><span>Medo</span><span>Conhecimento</span></div>
+                <EquilibriumAxis value={c.equilibrium} expanded />
+                <div className="tdv-domain-adjust">
+                  <label htmlFor={id}>Ajustar Equilíbrio</label>
+                  <div>
+                    <Button variant="outline" aria-label="Equilíbrio −1" disabled={!canEdit || c.equilibrium <= -10}
+                      onClick={() => onChange({...c,equilibrium:c.equilibrium-1})}>−</Button>
+                    <input id={id} className="tdv-range" type="range" aria-label="Equilíbrio TdV II"
+                      min={-10} max={10} value={c.equilibrium} disabled={!canEdit}
+                      onChange={e => onChange({...c,equilibrium:Number(e.target.value)})}/>
+                    <Button variant="outline" aria-label="Equilíbrio +1" disabled={!canEdit || c.equilibrium >= 10}
+                      onClick={() => onChange({...c,equilibrium:c.equilibrium+1})}>+</Button>
+                  </div>
                 </div>
-                <p>
-                  Medo −10 ↔ Conhecimento +10. A faixa contextualiza a personagem, sem bônus
-                  universal.
-                </p>
-                <p>A Tensão em ±4 move o Equilíbrio em 1 e volta a zero, sem excedente.</p>
-                {c.foundation?.revision === "TDV-2026-11-23" && <>
-                  <h4>Influências vigentes</h4>
-                  {axialReference(c.equilibrium).length ? <ul>{axialReference(c.equilibrium).map(note => <li key={note}>{note}</li>)}</ul> : <p>Sem influência axial automática.</p>}
-                  <p>Fluxo não recebe influência por presunção. Confira permissões e custos com a mesa; a ficha não aplica bônus de rolagem.</p>
-                </>}
-                <label htmlFor={id}>Ajustar Equilíbrio</label>
-                <input
-                  id={id}
-                  className="tdv-range"
-                  type="range"
-                  aria-label="Equilíbrio TdV II"
-                  min={-10}
-                  max={10}
-                  value={c.equilibrium}
-                  disabled={!canEdit}
-                  onChange={(e) => onChange({ ...c, equilibrium: Number(e.target.value) })}
-                />
+                <div className="tdv-domain-popup-tension">
+                  <div><small>Tensão acumulada</small><strong>{signed(c.tension)} / ±4</strong></div>
+                  <TensionMarks value={c.tension} />
+                  <p>Em ±4, o Equilíbrio desloca um ponto e a Tensão retorna a zero.</p>
+                </div>
+                {c.foundation?.revision === "TDV-2026-11-23" ? (
+                  <div className="tdv-domain-influences">
+                    <h4>Influências vigentes</h4>
+                    {axialReference(c.equilibrium).length ? <ul>{axialReference(c.equilibrium).map(note => <li key={note}>{note}</li>)}</ul> : <p>Sem influência axial automática.</p>}
+                    <p className="tdv-note">Fluxo não recebe influência por presunção. O eixo não mede moralidade nem aplica bônus de rolagem automaticamente.</p>
+                  </div>
+                ) : <p>O eixo contextualiza a personagem, sem bônus universal.</p>}
               </PopoverContent>
             </Popover>
           </header>
-          <div
-            className="tdv-domain-axis"
-            role="img"
-            aria-label={`${equilibriumBand(c.equilibrium)}: ${c.equilibrium}`}
-          >
-            <span style={{ left: `${5 + (c.equilibrium + 10) * 4.5}%` }} />
-          </div>
+          <EquilibriumAxis value={c.equilibrium} />
           <div className="tdv-domain-poles">
-            <span>Medo</span>
-            <span>Conhecimento</span>
+            <span>Medo <small>−10</small></span>
+            <span><small>+10</small> Conhecimento</span>
           </div>
           <div className="tdv-domain-tension">
-            <Button
-              variant="ghost"
-              disabled={!canEdit}
-              aria-label="Tensão −1"
-              onClick={() => run(() => addTension(c, -1))}
-            >
-              −
-            </Button>
+            <Button variant="ghost" disabled={!canEdit} aria-label="Tensão −1"
+              onClick={() => run(() => addTension(c, -1))}>−</Button>
             <div>
               <small>Tensão</small>
-              <output aria-label="Tensão TdV II">
-                {c.tension > 0 ? "+" : ""}
-                {c.tension}
-              </output>
-              <span className="tdv-domain-marks" aria-hidden="true">
-                {[-3, -2, -1, 0, 1, 2, 3].map((n) => (
-                  <i
-                    key={n}
-                    data-lit={n === c.tension}
-                    data-side={n < 0 ? "medo" : "conhecimento"}
-                  />
-                ))}
-              </span>
+              <output aria-label="Tensão TdV II">{signed(c.tension)}</output>
+              <TensionMarks value={c.tension} />
             </div>
-            <Button
-              variant="ghost"
-              disabled={!canEdit}
-              aria-label="Tensão +1"
-              onClick={() => run(() => addTension(c, 1))}
-            >
-              +
-            </Button>
+            <Button variant="ghost" disabled={!canEdit} aria-label="Tensão +1"
+              onClick={() => run(() => addTension(c, 1))}>+</Button>
           </div>
         </div>
       </div>
