@@ -127,11 +127,33 @@ export function pressureChange(
     ),
   };
 }
-export function spendImpulse(state: TdvMasterState, id: string, cost: 1 | 2): TdvMasterState {
+// Extremos restrict ordinary actions; exceptional permissions remain a narrative decision.
+export function ordinaryRoundEconomy(c: TdvCharacter) {
+  if (c.critical === "Morta" || c.conditions.some((condition) => condition.name === "Cessação"))
+    return { maxImpulses: 0, ordinaryResponse: false };
+  if (isSuccumbing(c)) return { maxImpulses: 1, ordinaryResponse: false };
+  return { maxImpulses: 2, ordinaryResponse: true };
+}
+type Participant = TdvMasterState["participants"][number];
+export function reconcileParticipantEconomy(p: Participant, c?: TdvCharacter): Participant {
+  if (!c) return p;
+  const economy = ordinaryRoundEconomy(c);
+  const previousMax = p.maxImpulses ?? 2;
+  const maxImpulses = Math.min(previousMax, economy.maxImpulses);
+  const used = Math.max(0, previousMax - p.impulses);
+  const ordinaryResponse = (p.ordinaryResponse ?? true) && economy.ordinaryResponse;
+  return {
+    ...p, maxImpulses, ordinaryResponse,
+    impulses: Math.min(p.impulses, Math.max(0, maxImpulses - used)),
+    response: p.response && ordinaryResponse,
+  };
+}
+export function spendImpulse(state: TdvMasterState, id: string, cost: 1 | 2, c?: TdvCharacter): TdvMasterState {
   return {
     ...state,
-    participants: state.participants.map((p) => {
-      if (p.id !== id) return p;
+    participants: state.participants.map((original) => {
+      if (original.id !== id) return original;
+      const p = reconcileParticipantEconomy(original, c);
       if (state.phase && state.phase !== p.actionStage)
         throw new Error("Aguarde a etapa declarada para usar Impulsos.");
       if (p.impulses < cost) throw new Error("Impulsos insuficientes nesta rodada.");
@@ -139,11 +161,13 @@ export function spendImpulse(state: TdvMasterState, id: string, cost: 1 | 2): Td
     }),
   };
 }
-export function spendResponse(state: TdvMasterState, id: string): TdvMasterState {
+export function spendResponse(state: TdvMasterState, id: string, c?: TdvCharacter): TdvMasterState {
   return {
     ...state,
-    participants: state.participants.map((p) => {
-      if (p.id !== id) return p;
+    participants: state.participants.map((original) => {
+      if (original.id !== id) return original;
+      const p = reconcileParticipantEconomy(original, c);
+      if (p.ordinaryResponse === false) throw new Error("Sem Resposta ordinária disponível.");
       if (!p.response) throw new Error("A Resposta da rodada já foi utilizada.");
       return { ...p, response: false };
     }),
@@ -160,16 +184,13 @@ export function nextRound(
     ...(phased ? { phase: "Abertura" as const } : {}),
     participants: state.participants.map((p) => {
       const sheet = sheets.find((s) => s.id === p.sheetId),
-        exhausted = sheet
-          ? isSuccumbing(sheet.tdv2_data)
-          : p.maxImpulses === 1 && p.ordinaryResponse === false;
+        economy = sheet ? ordinaryRoundEconomy(sheet.tdv2_data) : { maxImpulses: p.maxImpulses ?? 2, ordinaryResponse: p.ordinaryResponse ?? true };
       return {
         ...p,
         ...(phased ? { actionStage: undefined, intention: undefined, score: null } : {}),
-        maxImpulses: exhausted ? 1 : 2,
-        ordinaryResponse: !exhausted,
-        impulses: exhausted ? 1 : 2,
-        response: !exhausted,
+        ...economy,
+        impulses: economy.maxImpulses,
+        response: economy.ordinaryResponse,
       };
     }),
   };

@@ -45,7 +45,6 @@ import {
   constitution,
   MATRICES,
   ALINHAVOS,
-  isSuccumbing,
   type Matrix,
   readTest,
   resolveTest,
@@ -58,6 +57,7 @@ import {
   newTdvMaster,
   nextRound, advancePhase,
   orderInitiative,
+  ordinaryRoundEconomy, reconcileParticipantEconomy,
   pressureChange,
   spendImpulse,
   spendResponse,
@@ -272,7 +272,7 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
   };
   const addParticipant = (row: RosterRow) => {
     if (s.participants.some((p) => p.sheetId === row.id)) return;
-    const c = constitution(row.tdv2_data);
+    const c = constitution(row.tdv2_data), economy = ordinaryRoundEconomy(row.tdv2_data);
     update({
       ...s,
       participants: [
@@ -283,10 +283,9 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
           name: row.name,
           cadence: c.matrices["Cadência"],
           score: null,
-          impulses: isSuccumbing(row.tdv2_data) ? 1 : 2,
-          response: !isSuccumbing(row.tdv2_data),
-          maxImpulses: isSuccumbing(row.tdv2_data) ? 1 : 2,
-          ordinaryResponse: !isSuccumbing(row.tdv2_data),
+          impulses: economy.maxImpulses,
+          response: economy.ordinaryResponse,
+          ...economy,
           position: "Disputada",
         },
       ],
@@ -364,12 +363,13 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
       let scene = snapshot.state;
       if (useResponse) {
         const participant = scene.participants.find((p) => p.sheetId === row.id);
-        if (!participant || isSuccumbing(character))
+        if (!participant || !ordinaryRoundEconomy(character).ordinaryResponse)
           throw new Error(
             "Sem Resposta ordinária disponível; a exceção exige autorização expressa.",
           );
-        scene = spendResponse(scene, participant.id);
+        scene = spendResponse(scene, participant.id, row.tdv2_data);
       }
+      scene = { ...scene, participants: scene.participants.map((p) => p.sheetId === row.id ? reconcileParticipantEconomy(p, character) : p) };
       const { data, error } = await supabase
         .rpc(
           "apply_tdv2_scene_action" as never,
@@ -730,7 +730,10 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
               decisão da ficção. Impulsos não acumulam.</>}
             </p>
             <div className="tdv-master-participants">
-              {s.participants.map((p) => (
+              {s.participants.map((original) => {
+                const character = roster.find((row) => row.id === original.sheetId)?.tdv2_data;
+                const p = reconcileParticipantEconomy(original, character);
+                return (
                 <div key={p.id} className="tdv-folio tdv-master-participant" data-position={p.position}>
                   <div className="tdv-actions tdv-master-participant-heading">
                     <strong>{p.name}</strong>
@@ -776,26 +779,26 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
                         <span data-response="true" data-filled={p.response}><FioIcon name="Resposta" /></span>
                       </div>
                       <output>
-                        {p.impulses} Impulsos · {p.response ? "1 Resposta" : "Resposta utilizada"}
+                        {p.impulses} Impulsos · {p.response ? "1 Resposta" : p.ordinaryResponse === false ? "Sem Resposta ordinária" : "Resposta utilizada"}
                       </output>
                       <Button
                         variant="outline"
                         disabled={p.impulses < 1 || Boolean(s.phase && s.phase !== p.actionStage)}
-                        onClick={() => run(() => spendImpulse(s, p.id, 1))}
+                        onClick={() => run(() => spendImpulse(s, p.id, 1, character))}
                       >
                         Usar 1 Impulso
                       </Button>
                       <Button
                         variant="outline"
                         disabled={p.impulses < 2 || Boolean(s.phase && s.phase !== p.actionStage)}
-                        onClick={() => run(() => spendImpulse(s, p.id, 2))}
+                        onClick={() => run(() => spendImpulse(s, p.id, 2, character))}
                       >
                         Usar 2 Impulsos
                       </Button>
                       <Button
                         variant="outline"
                         disabled={!p.response}
-                        onClick={() => run(() => spendResponse(s, p.id))}
+                        onClick={() => run(() => spendResponse(s, p.id, character))}
                       >
                         Usar Resposta
                       </Button>
@@ -807,14 +810,14 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
                     </span>
                     <Button
                       variant="outline"
-                      disabled={Boolean(busy) || Boolean(s.phase && s.phase !== p.actionStage)}
+                      disabled={p.maxImpulses === 0 || Boolean(busy) || Boolean(s.phase && s.phase !== p.actionStage)}
                       onClick={() => void rollInitiative(p.id)}
                     >
                       Disputar prioridade
                     </Button>
                   </div>
                 </div>
-              ))}
+              );})}
             </div>
             <details className="tdv-disclosure">
               <summary>Adicionar personagens TdV II</summary>

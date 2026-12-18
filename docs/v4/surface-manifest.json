@@ -21236,7 +21236,7 @@
       ]
     },
     "src/components/master/tdv2-master.tsx": {
-      "sha256": "73344b3e19793f6d5dfc34deef924963bfc66ab4a2bea42514b5b902e447a885",
+      "sha256": "fa3e7c235f0c0948fc7fc55dff02cff7a43d1e21b26d30b8e31b9022caad96bd",
       "imports": [
         {
           "specifier": "./tdv2-presence-fields",
@@ -21503,7 +21503,6 @@
             "constitution",
             "MATRICES",
             "ALINHAVOS",
-            "isSuccumbing",
             "readTest",
             "resolveTest",
             "tdv2CharacterSchema",
@@ -21521,12 +21520,14 @@
             "nextRound",
             "advancePhase",
             "orderInitiative",
+            "ordinaryRoundEconomy",
+            "reconcileParticipantEconomy",
             "pressureChange",
             "spendImpulse",
             "spendResponse",
             "tdvMasterSchema"
           ],
-          "line": 56,
+          "line": 55,
           "kind": "static",
           "target": "src/lib/tdv2-master.ts"
         },
@@ -21977,455 +21978,455 @@
         },
         {
           "component": "div",
-          "line": 734
-        },
-        {
-          "component": "div",
-          "line": 735
-        },
-        {
-          "component": "strong",
-          "line": 736
-        },
-        {
-          "component": "span",
           "line": 737
         },
         {
-          "component": "Button",
+          "component": "div",
           "line": 738
         },
         {
-          "component": "Link",
+          "component": "strong",
           "line": 739
         },
         {
+          "component": "span",
+          "line": 740
+        },
+        {
           "component": "Button",
-          "line": 743
+          "line": 741
+        },
+        {
+          "component": "Link",
+          "line": 742
+        },
+        {
+          "component": "Button",
+          "line": 746
         },
         {
           "component": "MasterParticipantReserves",
-          "line": 752
-        },
-        {
-          "component": "div",
-          "line": 753
-        },
-        {
-          "component": "TdvField",
           "line": 755
         },
         {
-          "component": "TdvSelect",
-          "line": 757
+          "component": "div",
+          "line": 756
+        },
+        {
+          "component": "TdvField",
+          "line": 758
         },
         {
           "component": "TdvSelect",
           "line": 760
         },
         {
-          "component": "div",
-          "line": 773
+          "component": "TdvSelect",
+          "line": 763
         },
         {
           "component": "div",
-          "line": 774
-        },
-        {
-          "component": "span",
-          "line": 775
-        },
-        {
-          "component": "FioIcon",
-          "line": 775
-        },
-        {
-          "component": "span",
           "line": 776
         },
         {
-          "component": "FioIcon",
-          "line": 776
+          "component": "div",
+          "line": 777
         },
         {
-          "component": "output",
+          "component": "span",
           "line": 778
         },
         {
-          "component": "Button",
+          "component": "FioIcon",
+          "line": 778
+        },
+        {
+          "component": "span",
+          "line": 779
+        },
+        {
+          "component": "FioIcon",
+          "line": 779
+        },
+        {
+          "component": "output",
           "line": 781
         },
         {
           "component": "Button",
-          "line": 788
+          "line": 784
         },
         {
           "component": "Button",
-          "line": 795
+          "line": 791
+        },
+        {
+          "component": "Button",
+          "line": 798
         },
         {
           "component": "div",
-          "line": 804
+          "line": 807
         },
         {
           "component": "span",
-          "line": 805
-        },
-        {
-          "component": "Button",
           "line": 808
         },
         {
+          "component": "Button",
+          "line": 811
+        },
+        {
           "component": "details",
-          "line": 819
+          "line": 822
         },
         {
           "component": "summary",
-          "line": 820
+          "line": 823
         },
         {
           "component": "div",
-          "line": 824
-        },
-        {
-          "component": "span",
-          "line": 825
-        },
-        {
-          "component": "span",
           "line": 827
+        },
+        {
+          "component": "span",
+          "line": 828
         },
         {
           "component": "span",
           "line": 830
         },
         {
+          "component": "span",
+          "line": 833
+        },
+        {
           "component": "br",
-          "line": 831
+          "line": 834
         },
         {
           "component": "Button",
-          "line": 837
+          "line": 840
         },
         {
           "component": "Button",
-          "line": 844
+          "line": 847
         },
         {
           "component": "Link",
-          "line": 845
+          "line": 848
         },
         {
           "component": "details",
-          "line": 853
-        },
-        {
-          "component": "summary",
-          "line": 854
-        },
-        {
-          "component": "div",
           "line": 856
         },
         {
-          "component": "span",
+          "component": "summary",
           "line": 857
         },
         {
-          "component": "Button",
-          "line": 858
-        },
-        {
-          "component": "Link",
+          "component": "div",
           "line": 859
         },
         {
+          "component": "span",
+          "line": 860
+        },
+        {
+          "component": "Button",
+          "line": 861
+        },
+        {
+          "component": "Link",
+          "line": 862
+        },
+        {
           "component": "TabsContent",
-          "line": 869
-        },
-        {
-          "component": "TdvOperations",
-          "line": 870
-        },
-        {
-          "component": "TdvPhysicalResolution",
-          "line": 871
-        },
-        {
-          "component": "TdvOppositionRead",
           "line": 872
         },
         {
-          "component": "TabsContent",
+          "component": "TdvOperations",
+          "line": 873
+        },
+        {
+          "component": "TdvPhysicalResolution",
           "line": 874
         },
         {
-          "component": "Section",
+          "component": "TdvOppositionRead",
           "line": 875
         },
         {
-          "component": "p",
-          "line": 876
+          "component": "TabsContent",
+          "line": 877
         },
         {
-          "component": "div",
+          "component": "Section",
+          "line": 878
+        },
+        {
+          "component": "p",
           "line": 879
         },
         {
+          "component": "div",
+          "line": 882
+        },
+        {
           "component": "Button",
-          "line": 881
+          "line": 884
         },
         {
           "component": "TdvDisclosure",
-          "line": 893
-        },
-        {
-          "component": "summary",
-          "line": 894
-        },
-        {
-          "component": "span",
-          "line": 895
-        },
-        {
-          "component": "FioIcon",
           "line": 896
         },
         {
-          "component": "span",
+          "component": "summary",
           "line": 897
         },
         {
-          "component": "TdvPresenceScale",
+          "component": "span",
           "line": 898
         },
         {
-          "component": "TdvField",
+          "component": "FioIcon",
+          "line": 899
+        },
+        {
+          "component": "span",
+          "line": 900
+        },
+        {
+          "component": "TdvPresenceScale",
           "line": 901
         },
         {
-          "component": "TdvPresenceFields",
-          "line": 914
+          "component": "TdvField",
+          "line": 904
         },
         {
-          "component": "Button",
+          "component": "TdvPresenceFields",
           "line": 917
         },
         {
+          "component": "Button",
+          "line": 920
+        },
+        {
           "component": "TabsContent",
-          "line": 929
+          "line": 932
         },
         {
           "component": "Section",
-          "line": 930
+          "line": 933
         },
         {
           "component": "div",
-          "line": 931
+          "line": 934
         },
         {
           "component": "TdvField",
-          "line": 940
+          "line": 943
         },
         {
           "component": "p",
-          "line": 950
+          "line": 953
         },
         {
           "component": "div",
-          "line": 955
-        },
-        {
-          "component": "div",
-          "line": 956
-        },
-        {
-          "component": "span",
-          "line": 957
-        },
-        {
-          "component": "span",
           "line": 958
         },
         {
-          "component": "span",
+          "component": "div",
           "line": 959
         },
         {
-          "component": "div",
+          "component": "span",
+          "line": 960
+        },
+        {
+          "component": "span",
           "line": 961
         },
         {
+          "component": "span",
+          "line": 962
+        },
+        {
+          "component": "div",
+          "line": 964
+        },
+        {
           "component": "TdvField",
-          "line": 969
+          "line": 972
         },
         {
           "component": "TdvCheck",
-          "line": 994
+          "line": 997
         },
         {
           "component": "Button",
-          "line": 1011
+          "line": 1014
         },
         {
           "component": "Button",
-          "line": 1027
+          "line": 1030
         },
         {
           "component": "Section",
-          "line": 1053
+          "line": 1056
         },
         {
           "component": "p",
-          "line": 1054
+          "line": 1057
         },
         {
           "component": "div",
-          "line": 1059
+          "line": 1062
         },
         {
           "component": "TdvField",
-          "line": 1060
+          "line": 1063
         },
         {
           "component": "div",
-          "line": 1071
+          "line": 1074
         },
         {
           "component": "TdvField",
-          "line": 1073
+          "line": 1076
         },
         {
           "component": "Button",
-          "line": 1088
+          "line": 1091
         },
         {
           "component": "Button",
-          "line": 1096
+          "line": 1099
         },
         {
           "component": "TabsContent",
-          "line": 1106
-        },
-        {
-          "component": "Section",
-          "line": 1107
-        },
-        {
-          "component": "TdvArsenal",
-          "line": 1108
-        },
-        {
-          "component": "p",
           "line": 1109
         },
         {
+          "component": "Section",
+          "line": 1110
+        },
+        {
+          "component": "TdvArsenal",
+          "line": 1111
+        },
+        {
+          "component": "p",
+          "line": 1112
+        },
+        {
           "component": "dl",
-          "line": 1115
-        },
-        {
-          "component": "div",
-          "line": 1117
-        },
-        {
-          "component": "dt",
           "line": 1118
         },
         {
+          "component": "div",
+          "line": 1120
+        },
+        {
+          "component": "dt",
+          "line": 1121
+        },
+        {
           "component": "dd",
-          "line": 1122
+          "line": 1125
         },
         {
           "component": "p",
-          "line": 1141
+          "line": 1144
         },
         {
           "component": "p",
-          "line": 1142
+          "line": 1145
         },
         {
           "component": "OppositionMotor",
-          "line": 1146
+          "line": 1149
         },
         {
           "component": "TdvField",
-          "line": 1147
+          "line": 1150
         },
         {
           "component": "TabsContent",
-          "line": 1155
+          "line": 1158
         },
         {
           "component": "AssetLibraryPanel",
-          "line": 1156
+          "line": 1159
         },
         {
           "component": "AlertDialog",
-          "line": 1160
-        },
-        {
-          "component": "AlertDialogContent",
-          "line": 1161
-        },
-        {
-          "component": "AlertDialogHeader",
-          "line": 1162
-        },
-        {
-          "component": "AlertDialogTitle",
           "line": 1163
         },
         {
-          "component": "AlertDialogDescription",
+          "component": "AlertDialogContent",
           "line": 1164
         },
         {
-          "component": "AlertDialogFooter",
-          "line": 1168
+          "component": "AlertDialogHeader",
+          "line": 1165
         },
         {
-          "component": "Button",
-          "line": 1169
+          "component": "AlertDialogTitle",
+          "line": 1166
+        },
+        {
+          "component": "AlertDialogDescription",
+          "line": 1167
+        },
+        {
+          "component": "AlertDialogFooter",
+          "line": 1171
         },
         {
           "component": "Button",
           "line": 1172
         },
         {
+          "component": "Button",
+          "line": 1175
+        },
+        {
           "component": "details",
-          "line": 1195
-        },
-        {
-          "component": "summary",
-          "line": 1196
-        },
-        {
-          "component": "div",
-          "line": 1197
-        },
-        {
-          "component": "TdvSelect",
           "line": 1198
         },
         {
+          "component": "summary",
+          "line": 1199
+        },
+        {
+          "component": "div",
+          "line": 1200
+        },
+        {
           "component": "TdvSelect",
-          "line": 1204
+          "line": 1201
+        },
+        {
+          "component": "TdvSelect",
+          "line": 1207
         },
         {
           "component": "TdvNumber",
-          "line": 1210
+          "line": 1213
         },
         {
           "component": "p",
-          "line": 1217
+          "line": 1220
         },
         {
           "component": "Button",
-          "line": 1221
+          "line": 1224
         },
         {
           "component": "p",
-          "line": 1237
+          "line": 1240
         }
       ],
       "actions": [
@@ -22655,7 +22656,7 @@
         },
         {
           "component": "Link",
-          "line": 739,
+          "line": 742,
           "event": "to",
           "expression": "\"/sheet/$id\"",
           "label": null,
@@ -22663,7 +22664,7 @@
         },
         {
           "component": "Button",
-          "line": 745,
+          "line": 748,
           "event": "onClick",
           "expression": "{() => update({ ...s, participants: s.participants.filter((x) => x.id !== p.id) }) }",
           "label": null,
@@ -22671,7 +22672,7 @@
         },
         {
           "component": "TdvField",
-          "line": 756,
+          "line": 759,
           "event": "onChange",
           "expression": "{(intention) => update({...s, participants:s.participants.map(x=>x.id===p.id?{...x,intention}:x)})}",
           "label": null,
@@ -22679,7 +22680,7 @@
         },
         {
           "component": "TdvSelect",
-          "line": 758,
+          "line": 761,
           "event": "onChange",
           "expression": "{(v) => update({...s,participants:s.participants.map(x=>x.id===p.id?{...x,actionStage:v===\"Suporte\"||v===\"Intervenção\"?v:undefined}:x)})}",
           "label": null,
@@ -22687,7 +22688,7 @@
         },
         {
           "component": "TdvSelect",
-          "line": 764,
+          "line": 767,
           "event": "onChange",
           "expression": "{(v) => update({ ...s, participants: s.participants.map((x) => x.id === p.id ? { ...x, position: v as typeof p.position } : x, ), }) }",
           "label": null,
@@ -22695,31 +22696,31 @@
         },
         {
           "component": "Button",
-          "line": 784,
+          "line": 787,
           "event": "onClick",
-          "expression": "{() => run(() => spendImpulse(s, p.id, 1))}",
+          "expression": "{() => run(() => spendImpulse(s, p.id, 1, character))}",
           "label": null,
           "certification": "source-only"
         },
         {
           "component": "Button",
-          "line": 791,
+          "line": 794,
           "event": "onClick",
-          "expression": "{() => run(() => spendImpulse(s, p.id, 2))}",
+          "expression": "{() => run(() => spendImpulse(s, p.id, 2, character))}",
           "label": null,
           "certification": "source-only"
         },
         {
           "component": "Button",
-          "line": 798,
+          "line": 801,
           "event": "onClick",
-          "expression": "{() => run(() => spendResponse(s, p.id))}",
+          "expression": "{() => run(() => spendResponse(s, p.id, character))}",
           "label": null,
           "certification": "source-only"
         },
         {
           "component": "Button",
-          "line": 811,
+          "line": 814,
           "event": "onClick",
           "expression": "{() => void rollInitiative(p.id)}",
           "label": null,
@@ -22727,7 +22728,7 @@
         },
         {
           "component": "Button",
-          "line": 840,
+          "line": 843,
           "event": "onClick",
           "expression": "{() => addParticipant(row)}",
           "label": null,
@@ -22735,7 +22736,7 @@
         },
         {
           "component": "Link",
-          "line": 845,
+          "line": 848,
           "event": "to",
           "expression": "\"/sheet/$id\"",
           "label": null,
@@ -22743,7 +22744,7 @@
         },
         {
           "component": "Link",
-          "line": 859,
+          "line": 862,
           "event": "to",
           "expression": "\"/sheet/$id\"",
           "label": null,
@@ -22751,7 +22752,7 @@
         },
         {
           "component": "TdvOperations",
-          "line": 870,
+          "line": 873,
           "event": "onChange",
           "expression": "{update}",
           "label": null,
@@ -22759,7 +22760,7 @@
         },
         {
           "component": "TdvPhysicalResolution",
-          "line": 871,
+          "line": 874,
           "event": "onApply",
           "expression": "{applyToSheet}",
           "label": null,
@@ -22767,7 +22768,7 @@
         },
         {
           "component": "Button",
-          "line": 884,
+          "line": 887,
           "event": "onClick",
           "expression": "{() => update({ ...s, opposition: [...s.opposition, selectPresenceMold(newOpposition(kind === \"Ameaça\" ? \"Ameaça\" : kind === \"Incidental\" ? \"Figurante\" : \"Adversário\"), kind)] }) }",
           "label": null,
@@ -22775,7 +22776,7 @@
         },
         {
           "component": "TdvField",
-          "line": 905,
+          "line": 908,
           "event": "onChange",
           "expression": "{(v) => update({ ...s, opposition: s.opposition.map((x) => x.id === record.id ? { ...x, name: v } : x, ), }) }",
           "label": null,
@@ -22783,7 +22784,7 @@
         },
         {
           "component": "TdvPresenceFields",
-          "line": 914,
+          "line": 917,
           "event": "onChange",
           "expression": "{(next) => update({ ...s, opposition: s.opposition.map(x => x.id === record.id ? next : x), })}",
           "label": null,
@@ -22791,7 +22792,7 @@
         },
         {
           "component": "Button",
-          "line": 919,
+          "line": 922,
           "event": "onClick",
           "expression": "{() => update({ ...s, opposition: s.opposition.filter((x) => x.id !== record.id) }) }",
           "label": null,
@@ -22799,7 +22800,7 @@
         },
         {
           "component": "TdvField",
-          "line": 944,
+          "line": 947,
           "event": "onChange",
           "expression": "{(v) => update({ ...s, investigation: { ...s.investigation, [key]: v } }) }",
           "label": null,
@@ -22807,7 +22808,7 @@
         },
         {
           "component": "TdvField",
-          "line": 973,
+          "line": 976,
           "event": "onChange",
           "expression": "{(v) => update({ ...s, investigation: { ...s.investigation, clues: s.investigation.clues.map((x) => x.id === clue.id ? { ...x, [key]: v } : x, ), }, }) }",
           "label": null,
@@ -22815,7 +22816,7 @@
         },
         {
           "component": "TdvCheck",
-          "line": 998,
+          "line": 1001,
           "event": "onChange",
           "expression": "{(v) => update({ ...s, investigation: { ...s.investigation, clues: s.investigation.clues.map((x) => x.id === clue.id ? { ...x, [key]: v } : x, ), }, }) }",
           "label": null,
@@ -22823,7 +22824,7 @@
         },
         {
           "component": "Button",
-          "line": 1013,
+          "line": 1016,
           "event": "onClick",
           "expression": "{() => update({ ...s, investigation: { ...s.investigation, clues: s.investigation.clues.filter((x) => x.id !== clue.id), }, }) }",
           "label": null,
@@ -22831,7 +22832,7 @@
         },
         {
           "component": "Button",
-          "line": 1029,
+          "line": 1032,
           "event": "onClick",
           "expression": "{() => update({ ...s, investigation: { ...s.investigation, clues: [ ...s.investigation.clues, { id: uid(), name: \"\", content: \"\", fundamental: false, deep: false, revealed: false, relations: \"\", }, ], }, }) }",
           "label": null,
@@ -22839,7 +22840,7 @@
         },
         {
           "component": "TdvField",
-          "line": 1064,
+          "line": 1067,
           "event": "onChange",
           "expression": "{(v) => update({ ...s, seals: s.seals.map((x) => (x.id === seal.id ? { ...x, name: v } : x)), }) }",
           "label": null,
@@ -22847,7 +22848,7 @@
         },
         {
           "component": "TdvField",
-          "line": 1077,
+          "line": 1080,
           "event": "onChange",
           "expression": "{(v) => update({ ...s, seals: s.seals.map((x) => x.id === seal.id ? { ...x, fields: { ...x.fields, [key]: v } } : x, ), }) }",
           "label": null,
@@ -22855,7 +22856,7 @@
         },
         {
           "component": "Button",
-          "line": 1090,
+          "line": 1093,
           "event": "onClick",
           "expression": "{() => update({ ...s, seals: s.seals.filter((x) => x.id !== seal.id) })}",
           "label": null,
@@ -22863,7 +22864,7 @@
         },
         {
           "component": "Button",
-          "line": 1098,
+          "line": 1101,
           "event": "onClick",
           "expression": "{() => update({ ...s, seals: [...s.seals, { id: uid(), name: \"\", fields: {} }] }) }",
           "label": null,
@@ -22871,7 +22872,7 @@
         },
         {
           "component": "TdvField",
-          "line": 1150,
+          "line": 1153,
           "event": "onChange",
           "expression": "{(v) => field(\"notes\", v)}",
           "label": null,
@@ -22879,7 +22880,7 @@
         },
         {
           "component": "Button",
-          "line": 1169,
+          "line": 1172,
           "event": "onClick",
           "expression": "{() => blocker.reset?.()}",
           "label": null,
@@ -22887,7 +22888,7 @@
         },
         {
           "component": "Button",
-          "line": 1174,
+          "line": 1177,
           "event": "onClick",
           "expression": "{() => void draft.save().then((ok) => { if (ok) blocker.proceed?.(); }) }",
           "label": null,
@@ -22895,7 +22896,7 @@
         },
         {
           "component": "TdvSelect",
-          "line": 1202,
+          "line": 1205,
           "event": "onChange",
           "expression": "{(v) => setPrumo(Number(v))}",
           "label": null,
@@ -22903,7 +22904,7 @@
         },
         {
           "component": "TdvSelect",
-          "line": 1208,
+          "line": 1211,
           "event": "onChange",
           "expression": "{(v) => setTento(Number(v))}",
           "label": null,
@@ -22911,7 +22912,7 @@
         },
         {
           "component": "TdvNumber",
-          "line": 1213,
+          "line": 1216,
           "event": "onChange",
           "expression": "{setDt}",
           "label": null,
@@ -22919,7 +22920,7 @@
         },
         {
           "component": "Button",
-          "line": 1222,
+          "line": 1225,
           "event": "onClick",
           "expression": "{() => setResult( readTest( 1 + Math.floor(Math.random() * prumo), 1 + Math.floor(Math.random() * tento), dt, 0, { prumo, tento, revision: \"VIII\" }, ), ) }",
           "label": null,
@@ -22945,7 +22946,7 @@
         {
           "operation": "from",
           "target": "character_sheets",
-          "line": 322
+          "line": 321
         },
         {
           "operation": "rpc",
@@ -22973,35 +22974,35 @@
         },
         {
           "expression": "TdvField disabled={s.phase !== \"Abertura\" && s.phase !== p.actionStage}",
-          "line": 755
+          "line": 758
         },
         {
           "expression": "TdvSelect disabled={s.phase !== \"Abertura\"}",
-          "line": 757
+          "line": 760
         },
         {
           "expression": "Button disabled={p.impulses < 1 || Boolean(s.phase && s.phase !== p.actionStage)}",
-          "line": 783
+          "line": 786
         },
         {
           "expression": "Button disabled={p.impulses < 2 || Boolean(s.phase && s.phase !== p.actionStage)}",
-          "line": 790
+          "line": 793
         },
         {
           "expression": "Button disabled={!p.response}",
-          "line": 797
+          "line": 800
         },
         {
-          "expression": "Button disabled={Boolean(busy) || Boolean(s.phase && s.phase !== p.actionStage)}",
-          "line": 810
+          "expression": "Button disabled={p.maxImpulses === 0 || Boolean(busy) || Boolean(s.phase && s.phase !== p.actionStage)}",
+          "line": 813
         },
         {
           "expression": "Button disabled={s.participants.some((p) => p.sheetId === row.id)}",
-          "line": 839
+          "line": 842
         },
         {
           "expression": "Button disabled={draft.saving}",
-          "line": 1173
+          "line": 1176
         }
       ]
     },
@@ -71031,7 +71032,7 @@
       "guards": []
     },
     "src/lib/tdv2-master.ts": {
-      "sha256": "273754f5d95356c29e5d9b7981e248ea74b143482348cca104ef23e974a45e2a",
+      "sha256": "e5e900bc143d4dac2967af8665a51fcb527131307aa575080d2c5bbd6b51608b",
       "imports": [
         {
           "specifier": "./tdv2-operations",
