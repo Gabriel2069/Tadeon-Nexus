@@ -75,14 +75,15 @@ export function TdvGuard({ character: c, onChange, canEdit }: Props) {
           </DialogTitle>
           <DialogDescription>Posição, escudo e abordagens impedidas.</DialogDescription>
         </DialogHeader>
+        <div className="tdv-guard-preview" data-broken={g.broken} data-cover={Boolean(g.totalCover.trim())}>
+          <Shield aria-hidden="true" />
+          <div><small>Proteção contextual</small><strong>{g.broken ? "Guarda quebrada" : g.totalCover.trim() ? "Cobertura total" : "+" + g.protection}</strong><span>{g.modifier ? `Modificação extraordinária: ${g.modifier > 0 ? "+" : ""}${g.modifier}` : "Sem modificação extraordinária"}</span></div>
+        </div>
+        <fieldset className="tdv-guard-options" disabled={!canEdit}>
+          <legend>Proteção ordinária combinada</legend>
+          <div>{([["0","Sem proteção"],["1","Parcial / escudo"],["2","Dominante"]] as const).map(([value,label]) => <button key={value} type="button" aria-pressed={g.protection===Number(value)} onClick={()=>setG({...g,protection:Number(value)})}><Shield aria-hidden="true"/><strong>+{value}</strong><small>{label}</small></button>)}</div>
+        </fieldset>
         <div className="tdv-grid">
-          <TdvSelect
-            label="Proteção ordinária combinada"
-            value={String(g.protection)}
-            options={["0", "1", "2"]}
-            onChange={(v) => setG({ ...g, protection: Number(v) })}
-            disabled={!canEdit}
-          />
           <TdvField
             label="Escudo ou cobertura efetivamente interposta"
             value={g.protectionSource}

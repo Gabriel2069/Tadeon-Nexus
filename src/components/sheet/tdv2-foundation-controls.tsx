@@ -8,6 +8,7 @@ import {
   NOVEMBER_REVISION,
   invest,
   recoveryPreview,
+  constitution,
   recoverByFronts,
   invokeConviction,
   advanceBond,
@@ -131,33 +132,30 @@ export function TdvFrontRecovery({ character: c, onChange, canEdit }: Props) {
   });
   const [window, setWindow] = useState("");
   const gain = recoveryPreview(c, fronts);
+  const maximums = constitution(c).maximums;
   return (
     <>
-      <div className="tdv-grid tdv-grid--identity">
-        {(
-          [
-            ["rest", "Repouso"],
-            ["shelter", "Abrigo · PE"],
-            ["care", "Cuidado · PV"],
-            ["support", "Amparo · PI"],
-          ] as const
-        ).map(([key, label]) => (
-          <TdvSelect
-            key={key}
-            label={label}
-            value={String(fronts[key])}
-            options={key === "rest" ? ["0", "1", "2"] : ["-1", "0", "1", "2"]}
-            disabled={!canEdit}
-            onChange={(v) => setFronts({ ...fronts, [key]: Number(v) })}
-          />
+      <div className="tdv-recovery-fronts">
+        {([["rest","Repouso","fio"],["shelter","Abrigo · PE","veu"],["care","Cuidado · PV","sutura"],["support","Amparo · PI","malha"]] as const).map(([key,label,sign]) => (
+          <fieldset key={key} className="tdv-recovery-front" data-front={key} disabled={!canEdit}>
+            <legend><span className="tdv-official-sign" style={{maskImage:`url(/icons/fio-mestre/${sign}.svg)`}} aria-hidden="true" />{label}</legend>
+            <div role="group" aria-label={label}>
+              {(key === "rest" ? [0,1,2] : [-1,0,1,2]).map(value => <button key={value} type="button" aria-pressed={fronts[key]===value} onClick={()=>setFronts({...fronts,[key]:value})}>{value > 0 ? "+" : ""}{value}</button>)}
+            </div>
+          </fieldset>
         ))}
       </div>
-      <p className="tdv-cargo-reading" role="status">
-        <strong>
-          +{gain.pv} PV · +{gain.pi} PI · +{gain.pe} PE
-        </strong>{" "}
-        Cada Cota recupera 25% do máximo; arredondamento único, limitado aos pontos faltantes.
-      </p>
+      <div className="tdv-recovery-reserves" role="status">
+        {(["pv","pi","pe"] as const).map(key => {
+          const max = maximums[key], current = c.resources[key], next = Math.min(max,current+gain[key]);
+          return <div key={key} data-reserve={key}>
+            <header><b>{key.toUpperCase()}</b><strong>+{gain[key]}</strong></header>
+            <div className="tdv-recovery-meter" aria-hidden="true"><i style={{width:`${max > 0 ? current/max*100 : 0}%`}} /><i style={{width:`${max > 0 ? Math.max(0,next-current)/max*100 : 0}%`}} /></div>
+            <small>{current} → {next} / {max}</small>
+          </div>;
+        })}
+      </div>
+      <p className="tdv-note">Cada Cota recupera 25% do máximo; arredondamento único, limitado aos pontos faltantes.</p>
       <TdvField
         label="Janela real de recuperação"
         value={window}
