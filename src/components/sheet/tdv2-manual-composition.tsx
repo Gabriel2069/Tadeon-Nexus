@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { TdvAction, TdvField, TdvNumber } from "./tdv2-fields";
 import { constitution, uid, type TdvCharacter } from "@/lib/tdv2";
-import { compositionUsage, intensitySpaces, fragmentIntegrity, INTENSITIES } from "@/lib/tdv2-manual";
+import { compositionUsage, intensitySpaces, fragmentIntegrity, hasRegisteredContinuity, INTENSITIES } from "@/lib/tdv2-manual";
 
 export function TdvManualComposition({ character: c, onChange, canEdit }: {
   character: TdvCharacter; onChange: (next: TdvCharacter) => void; canEdit: boolean;
@@ -16,9 +16,12 @@ export function TdvManualComposition({ character: c, onChange, canEdit }: {
   const candidates = c.records.filter(r => r.kind === "Trama" || r.kind === "Fragmento" || r.kind === "Selo");
   const selected = candidates.find(r => r.id === recordId);
   const spaces = selected?.kind === "Trama" ? intensitySpaces(selected) : extra;
-  const canRegister = canEdit && c.ready && selected && target.trim() && spaces !== null && spaces !== undefined &&
+  const duplicated = selected ? hasRegisteredContinuity(c, selected.id, target) : false;
+  const dispersed = selected && fragmentIntegrity(selected)?.current === 0;
+  const instantaneous = selected?.kind === "Trama" && selected.fields.Duração?.startsWith("Instantânea");
+  const canRegister = canEdit && c.ready && selected && target.trim() && !duplicated && !dispersed && spaces !== null && spaces !== undefined &&
     used + spaces <= capacity && unknown === 0 && (c.activeExpressions?.length ?? 0) < 100 &&
-    !(selected.kind === "Trama" && selected.fields.Duração?.startsWith("Instantânea")) && fragmentIntegrity(selected)?.current !== 0;
+    !instantaneous;
   function register() {
     if (!canRegister || !selected || spaces === null || spaces === undefined) return;
     const rawSustain = selected.fields.Sustentação;
@@ -56,7 +59,11 @@ export function TdvManualComposition({ character: c, onChange, canEdit }: {
       <TdvField label="Alvo e continuidade reconhecidos pela mesa" value={target} onChange={setTarget} />
       {selected?.kind !== "Trama" && <TdvNumber label="Espaços ocupados pela propriedade independente (0 se apenas condutor ou autônomo)" value={extra} min={0} max={3} onChange={setExtra} />}
       <p role="status">{spaces === null ? "Defina a Intensidade no registro da Trama." : `Ocupação após registro: ${used+(spaces??0)}/${capacity}.`}</p>
-      {selected?.fields.Duração?.startsWith("Instantânea") && <p>Uma Trama instantânea não permanece em curso.</p>}
+      {instantaneous && <p>Uma Trama instantânea não permanece em curso.</p>}
+      {duplicated && <p role="status">Este padrão já está em curso sobre o mesmo alvo.</p>}
+      {dispersed && <p role="status">O padrão deste Fragmento está disperso.</p>}
+      {unknown > 0 && <p>Revise a ocupação dos registros antigos em Continuidade antes de adicionar outro.</p>}
+      {selected?.kind === "Trama" && <p>Registre aqui apenas padrões sob controle pessoal. Tramas autônomas ou já Fixadas não ocupam Composição pessoal.</p>}
       <p className="tdv-note">Somente registra a continuidade já estabelecida. Não rola dados, paga ativação ou resolve efeitos.</p>
       <Button disabled={!canRegister} onClick={register}>Confirmar ocupação</Button>
     </TdvAction>

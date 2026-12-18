@@ -6,7 +6,7 @@ type Intensity = (typeof INTENSITIES)[number];
 
 export function fragmentIntegrity(record: TdvRecord) {
   const category = record.fields.Categoria?.replace(/^Categoria\s+/i, "") as keyof typeof FRAGMENT_MAX;
-  const max = FRAGMENT_MAX[category];
+  const max = Object.hasOwn(FRAGMENT_MAX, category) ? FRAGMENT_MAX[category] : undefined;
   if (record.kind !== "Fragmento" || !max) return null;
   const raw = record.fields.Integridade;
   const current = /^\d+$/.test(raw ?? "") && Number(raw) <= max ? Number(raw) : null;
@@ -26,6 +26,16 @@ export function intensitySpaces(record: TdvRecord): number | null {
   if (record.kind !== "Trama") return null;
   const index = INTENSITIES.indexOf(record.fields.Intensidade as Intensity);
   return index < 0 ? null : index + 1;
+}
+
+/** A second identical persistent pattern is not a new effect. */
+export function hasRegisteredContinuity(character: TdvCharacter, recordId: string, target: string) {
+  const key = target.trim().normalize("NFC").toLocaleLowerCase("pt-BR");
+  return (character.activeExpressions ?? []).some(expression =>
+    (expression.state === "Em curso" || expression.state === "Sustentada") &&
+    expression.recordIds.includes(recordId) &&
+    expression.target.trim().normalize("NFC").toLocaleLowerCase("pt-BR") === key,
+  );
 }
 
 /** Only continuities actually declared by the table count. Old free-form records remain reviewable. */

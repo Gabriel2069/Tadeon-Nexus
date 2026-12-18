@@ -3,6 +3,7 @@ import tramas from "@/data/tdv-tramas-v15.json";
 import fragmentos from "@/data/tdv-fragmentos-v15.json";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DialogClose } from "@/components/ui/dialog";
 import { TdvAction, TdvField } from "./tdv2-fields";
 import { uid, type TdvCharacter, type TdvRecord } from "@/lib/tdv2";
 
@@ -49,7 +50,7 @@ export function TdvPhenomenaCatalog({ kind, character, onChange, canEdit }: {
         {canEdit && <>
         <TdvField label={kind === "Trama" ? "Como a Trama foi aprendida" : "Como o Fragmento foi obtido"} value={origin} onChange={setOrigin} />
         <p className="tdv-note">Registro narrativo reconhecido pela mesa. Não custa PU, não concede acesso irrestrito e não executa efeitos.</p>
-        <Button disabled={owned || !origin.trim() || character.records.length >= 200} onClick={add}>{owned ? "Já aprendida" : kind === "Trama" ? "Registrar aprendizado" : "Registrar obtenção"}</Button>
+        <DialogClose asChild><Button disabled={owned || !origin.trim() || character.records.length >= 200} onClick={add}>{owned ? "Já aprendida" : character.records.length >= 200 ? "Repertório no limite" : kind === "Trama" ? "Registrar aprendizado" : "Registrar obtenção"}</Button></DialogClose>
         </>}
       </> : <p>Nenhum registro encontrado.</p>}
       <a href={sources[kind]} target="_blank" rel="noreferrer">Consultar fonte oficial</a>

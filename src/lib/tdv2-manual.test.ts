@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changeFragmentIntegrity, compositionUsage, fragmentIntegrity, intensitySpaces, axialReference } from "./tdv2-manual";
+import { changeFragmentIntegrity, compositionUsage, fragmentIntegrity, intensitySpaces, axialReference, hasRegisteredContinuity } from "./tdv2-manual";
 import { newTdvCharacter, NOVEMBER_REVISION, type TdvRecord, type TdvCharacter } from "./tdv2";
 import tramas from "../data/tdv-tramas-v15.json";
 import fragmentos from "../data/tdv-fragmentos-v15.json";
@@ -30,6 +30,9 @@ describe("Caderno v1.5 · registros independentes de rolagem", () => {
       { ...base, id: "b", recordIds: ["f"], paidConsequences: [] },
     ] };
     expect(intensitySpaces(trama)).toBe(2);
+    expect(hasRegisteredContinuity(c, "t", " ALVO ")).toBe(true);
+    expect(hasRegisteredContinuity(c, "t", "outro alvo")).toBe(false);
+    expect(hasRegisteredContinuity({ ...c, activeExpressions: [{ ...c.activeExpressions![0], state: "Relaxada" }] }, "t", "alvo")).toBe(false);
     expect(compositionUsage(c)).toEqual({ used: 2, unknown: 1 });
     expect(compositionUsage({ ...c, activeExpressions: [{ ...c.activeExpressions![0], composition: 2 }, { ...c.activeExpressions![1], composition: 1 }] })).toEqual({ used: 3, unknown: 0 });
   });
