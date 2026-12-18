@@ -34,3 +34,32 @@ it("keeps incapacitation active while Vitality remains zero", () => {
   fireEvent.click(exit);
   expect(change).not.toHaveBeenCalled();
 });
+
+it("registra o grau no ramo correto e separa o Extremo da progressão ordinária", () => {
+  const c = newTdvCharacter("reference", "TDV-2026-11-23");
+  const change = vi.fn();
+  render(<TdvConditions character={c} onChange={change} canEdit />);
+  fireEvent.click(screen.getByRole("button", { name: "Condição" }));
+  fireEvent.click(screen.getByRole("button", { name: /^Mental/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Fissurado/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Adicionar condição" }));
+  expect(change.mock.calls[0][0].conditions[0]).toMatchObject({ branch: "Mental", name: "Fissurado", grade: 2, intensity: "Grave" });
+
+  fireEvent.click(screen.getByRole("button", { name: "Condição" }));
+  fireEvent.click(screen.getByRole("button", { name: /^Volicional/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Sucumbindo/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Adicionar condição" }));
+  expect(change.mock.calls[1][0].conditions[0]).toMatchObject({ branch: "Volicional", name: "Sucumbindo", intensity: "Crítica" });
+  expect(change.mock.calls[1][0].conditions[0].grade).toBeUndefined();
+});
+it("não atribui grau ordinário às condições situacionais", () => {
+  const c = newTdvCharacter("reference", "TDV-2026-11-23");
+  const change = vi.fn();
+  render(<TdvConditions character={c} onChange={change} canEdit />);
+  fireEvent.click(screen.getByRole("button", { name: "Condição" }));
+  fireEvent.click(screen.getByRole("button", { name: /^Situacional/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Caído" }));
+  fireEvent.click(screen.getByRole("button", { name: "Adicionar condição" }));
+  expect(change.mock.calls[0][0].conditions[0]).toMatchObject({ branch: "Situacional", name: "Caído" });
+  expect(change.mock.calls[0][0].conditions[0].grade).toBeUndefined();
+});
