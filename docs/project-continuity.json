@@ -681,7 +681,7 @@
         "https://github.com/Gabriel2069/tadeon-nexus/actions/runs/38722287524",
         "https://github.com/Gabriel2069/tadeon-nexus/actions/runs/38722287420"
       ],
-      "checkpoint": "Integrado pela PR #273, merge 6f954c4, após Quality no HEAD 337b218. Main aprovado e produção HTTP 200/SHA exato em 2026-10-15T10:45:57.4262468Z. 135 suítes/577 testes; 80 estados e 8 repetições finais de ícones em quatro larguras. Fixtures não certificam contas/RLS, dispositivos físicos ou edição entre mestres. Próximo lote: NEX-007."
+      "checkpoint": "Integrado pela PR #273, merge 6f954c4, após Quality no HEAD 337b218. Main aprovado e produção HTTP 200/SHA exato em 2026-10-15T10:45:57.4262468Z. 135 suítes/577 testes; 80 estados e 8 repetições finais de ícones em quatro larguras. Fixtures não certificam contas/RLS, dispositivos físicos ou edição entre mestres. Próximo lote: NEX-007. Refinamento visual posterior (18/12/2026): instrumentos conectados ao estado de Pressão, rodada, recursos, investigação e presenças; navegação e estrutura preservadas. Revisão de sintaxe TSX e CSS sem duplicações; validação integrada pendente."
     },
     {
       "id": "NEX-009",

@@ -979,7 +979,8 @@ function ScenesPanel({ s, upd }: PanelProps) {
             return (
               <Card
                 key={sc.id}
-                className="group cursor-pointer bg-card/70 p-3 transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[var(--ease-out)] hover:border-primary/50 active:scale-[.99]"
+                data-scene-status={sc.status}
+                className="tadeon-master-scene-card group cursor-pointer bg-card/70 p-3 transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[var(--ease-out)] hover:border-primary/50 active:scale-[.99]"
                 role="button"
                 tabIndex={0}
                 aria-label={`Abrir cena ${sc.title}`}
@@ -1021,7 +1022,8 @@ function ScenesPanel({ s, upd }: PanelProps) {
       {expanded && (
         <Dialog open={!!expandedId} onOpenChange={(o) => !o && setExpandedId(null)}>
           <DialogContent
-            className="max-w-3xl max-h-[90vh] overflow-y-auto"
+            className="tadeon-master-scene-dialog max-w-3xl max-h-[90vh] overflow-y-auto"
+            data-scene-status={expanded.status}
             onCloseAutoFocus={(event) => {
               event.preventDefault();
               (returnFocusRef.current?.isConnected

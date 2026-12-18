@@ -182,7 +182,9 @@ export function InvestigationHub({
           {clues.map((clue, index) => (
             <Card
               key={clue.id}
-              className={`p-4 ${clue.discovered ? "border-emerald-500/35" : ""}`}
+              className="tadeon-master-archive-clue p-4"
+              data-revealed={clue.discovered}
+              data-depth={clue.depth}
             >
               <div className="flex items-start gap-2">
                 <Input
@@ -1388,7 +1390,7 @@ export function InterludeHub({
       ) : (
         <div className="space-y-3">
           {interludes.map((item, index) => (
-            <Card key={item.id} className="p-4">
+            <Card key={item.id} className="tadeon-master-interlude p-4" data-scene-status={item.status}>
               <div className="flex gap-2">
                 <Input
                   value={item.title}
@@ -1619,7 +1621,8 @@ export function FoldHub({
             return (
               <Card
                 key={fold.id}
-                className={`p-4 ${fold.sealed ? "border-emerald-500/40" : "border-violet-500/30"}`}
+                className="tadeon-master-archive-fold p-4"
+                data-sealed={fold.sealed}
               >
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <Input
@@ -1767,6 +1770,10 @@ export function FoldHub({
                       }
                     />
                   </label>
+                </div>
+                <div className="tadeon-master-fold-readings">
+                  <div><span>Tensão</span><strong>{fold.tension}/4</strong><span className="tadeon-master-metric-rail" aria-hidden="true"><span style={{ width: `${Math.min(100, Math.max(0, fold.tension * 25))}%` }} /></span></div>
+                  <div><span>Permanência</span><strong>{fold.permanence}/{fold.maxPermanence}</strong><span className="tadeon-master-metric-rail" aria-hidden="true"><span style={{ width: `${fold.maxPermanence > 0 ? Math.min(100, Math.max(0, fold.permanence / fold.maxPermanence * 100)) : 0}%` }} /></span></div>
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg border border-border/60 bg-secondary/20 p-2 text-center text-[10px] sm:grid-cols-4">
                   <div>
