@@ -67,6 +67,14 @@ export async function verifyInstruments({
       ),
       "Resource targets never overlap",
     );
+    if (await page.locator(".tdv-game-panel").count()) {
+      const bars = await page.locator(".tdv-game-panel .tdv-resource-level").evaluateAll(es =>
+        es.map(e => ({ width: e.getBoundingClientRect().width, height: e.getBoundingClientRect().height,
+          fill: e.firstElementChild.getBoundingClientRect().width })));
+      assert(bars.length === 3 && bars.every(b => b.width > 0 && b.height > 0 && b.fill >= 0 && b.fill <= b.width + 1),
+        "Game station displays three compact reserve bars");
+      return;
+    }
     const gauges = await page.locator(".tdv-resource-dial").evaluateAll((ds) =>
       ds.map((dial) => {
         const text = dial.querySelector("strong").getBoundingClientRect();
@@ -269,9 +277,11 @@ export async function verifyInstruments({
   await settle();
   await resourceTargets();
   assert(
-    (await page.locator(".tdv-game-skills .tdv-competency").count()) === 8,
-    "Trained skills prioritized",
+    (await page.locator(".tdv-game-skills .tdv-competency").count()) === 21,
+    "All 21 skills available when the station opens",
   );
+  await page.getByRole("button", { name: "Só treinados", exact: true }).click();
+  assert((await page.locator(".tdv-game-skills .tdv-competency").count()) === 8, "Training filter remains available");
   const search = page.getByRole("searchbox", { name: "Buscar Alinhavo no modo de jogo" });
   assert((await search.boundingBox()).height >= 44, "Game search retains touch target size");
   await search.fill("canalizacao");
@@ -290,6 +300,7 @@ export async function verifyInstruments({
     (await page.locator(".tdv-game-skills .tdv-competency").count()) === 8,
     "Clearing restores trained skills",
   );
+  await page.getByRole("button", { name: "Todos os Alinhavos", exact: true }).click();
   const cramped = await page
     .locator(".tdv-game-skills h3")
     .evaluateAll((es) =>
@@ -354,3 +365,4 @@ export async function verifyInstruments({
   }
   await context.close();
 }
+

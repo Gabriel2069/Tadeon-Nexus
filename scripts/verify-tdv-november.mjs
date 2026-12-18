@@ -260,6 +260,19 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
   await page.locator(".tdv-character-name").waitFor();
   if (!(await page.locator(".tdv-game-panel").count())) await page.getByRole("button", { name: "Modo de jogo", exact: true }).click();
   await page.getByText(/Último registro · Nexo 5 · Investigação 3/).waitFor();
+  const station = page.getByRole("region", { name: "Painel de jogo" });
+  await station.locator(".tdv-game-presence").waitFor();
+  if (await station.locator(".tdv-game-matrices .tdv-competency").count() !== 4 ||
+      await station.locator(".tdv-game-skills .tdv-competency").count() !== 21) {
+    throw Error("A estação não reuniu todas as quatro Matrizes e 21 Alinhavos por padrão.");
+  }
+  await station.getByLabel("Buscar Alinhavo no modo de jogo").fill("Investigação");
+  if (await station.locator(".tdv-game-skills .tdv-competency").count() !== 1) throw Error("Busca da estação incorreta.");
+  await station.getByLabel("Buscar Alinhavo no modo de jogo").clear();
+  await station.getByRole("button", { name: "Consultar Âncora", exact: true }).click();
+  await page.getByRole("dialog", { name: "Instrumentos da personagem" }).waitFor();
+  await page.keyboard.press("Escape");
+  await geometry("estacao-jogo-integral");
   if (role === "mestre") {
     await page.goto(new URL("/master-panel?edition=tdv2", page.url()).href);
     await page.getByText("Adicionar personagens TdV II", { exact: true }).click();

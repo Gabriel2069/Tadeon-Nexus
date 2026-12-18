@@ -6,6 +6,8 @@ import { CORE_SURFACES } from "@/lib/feature-flags";
 import { createLatestRequestGate } from "@/lib/latest-request";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
+  createContext,
+  useContext,
   useCallback,
   useEffect,
   useRef,
@@ -103,6 +105,18 @@ function storeNavigationFlags(userId: string, flags: NavigationFlags) {
   }
 }
 
+const GameFocusContext = createContext<((value: boolean) => void) | null>(null);
+
+/** Temporary focus mode must never rewrite the user's saved sidebar preference. */
+export function useGameFocus(active: boolean) {
+  const request = useContext(GameFocusContext);
+  useEffect(() => {
+    if (!active || !request) return;
+    request(true);
+    return () => request(false);
+  }, [active, request]);
+}
+
 export function AppLayout({ children }: { children: ReactNode }) {
   const { profile, role, user, signOut, refresh } = useAuth();
   const navigate = useNavigate();
@@ -120,6 +134,17 @@ export function AppLayout({ children }: { children: ReactNode }) {
       return false;
     }
   });
+  const [gameFocused, setGameFocused] = useState(false);
+  const [gameSidebarOverride, setGameSidebarOverride] = useState<boolean | null>(null);
+  const requestGameFocus = useCallback((value: boolean) => {
+    setGameFocused(value);
+    setGameSidebarOverride(null);
+  }, []);
+  const sidebarCollapsed = gameFocused ? gameSidebarOverride ?? true : collapsed;
+  const toggleSidebar = () => {
+    if (gameFocused) setGameSidebarOverride(!sidebarCollapsed);
+    else setCollapsed(value => !value);
+  };
   const [accountOpen, setAccountOpen] = useState(false);
   const [installOpen, setInstallOpen] = useState(false);
   const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
@@ -413,6 +438,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <MaterialToneContext.Provider value={materialTone}>
+      <GameFocusContext.Provider value={requestGameFocus}>
       <div
         style={{ "--material-rgb": materialTone } as CSSProperties}
         className="tadeon-shell relative isolate flex min-h-screen overflow-x-clip"
@@ -430,24 +456,24 @@ export function AppLayout({ children }: { children: ReactNode }) {
         <ThreadField variant="backdrop" className="tadeon-fabric-backdrop" />
         <aside
           id="tadeon-desktop-sidebar"
-          data-collapsed={collapsed ? "true" : "false"}
+          data-collapsed={sidebarCollapsed ? "true" : "false"}
           className={`tadeon-sidebar relative z-20 hidden shrink-0 border-r border-sidebar-border bg-sidebar/95 text-sidebar-foreground shadow-[24px_0_80px_-50px_rgba(0,0,0,.95)] md:flex ${
-            collapsed ? "w-16" : "w-64"
+            sidebarCollapsed ? "w-16" : "w-64"
           }`}
         >
-          {renderSidebar({ mini: collapsed, enableSearchShortcut: true })}
+          {renderSidebar({ mini: sidebarCollapsed, enableSearchShortcut: true })}
           <button
             data-material-surface="navigation"
             type="button"
-            onClick={() => setCollapsed((p) => !p)}
-            aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
+            onClick={() => toggleSidebar()}
+            aria-label={sidebarCollapsed ? "Expandir menu" : "Recolher menu"}
             aria-controls="tadeon-desktop-sidebar"
-            aria-expanded={!collapsed}
-            data-state={collapsed ? "collapsed" : "expanded"}
-            title={collapsed ? "Expandir" : "Recolher"}
+            aria-expanded={!sidebarCollapsed}
+            data-state={sidebarCollapsed ? "collapsed" : "expanded"}
+            title={sidebarCollapsed ? "Expandir" : "Recolher"}
             className="tadeon-sidebar-collapse absolute -right-5 top-6 z-30 flex h-10 w-10 items-center justify-center border text-muted-foreground transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-[var(--ease-out)]"
           >
-            {collapsed ? (
+            {sidebarCollapsed ? (
               <ChevronsRight className="h-4 w-4" />
             ) : (
               <ChevronsLeft className="h-4 w-4" />
@@ -696,6 +722,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           install={pwaInstall.install}
         />
       </div>
+    </GameFocusContext.Provider>
     </MaterialToneContext.Provider>
   );
 }
@@ -1074,3 +1101,4 @@ function AccountDialog({
     </Dialog>
   );
 }
+

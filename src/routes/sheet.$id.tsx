@@ -644,7 +644,7 @@ function SheetPage() {
         data-page-layout
         data-sheet-presentation="fabric"
         data-sheet-view={presentation}
-        className="tadeon-page tadeon-sheet-page pb-28"
+        className={`tadeon-page tadeon-sheet-page ${presentation === "game" ? "pb-3" : "pb-28"}`}
       >
         <PageHeader
           section="sheet"
@@ -814,6 +814,7 @@ function SheetPage() {
           canEdit={canEdit}
           isMaster={role === "mestre"}
           personaExtra={<Tdv2DossierDetails sheet={sheet} canEdit={canEdit} onUpdate={update} />}
+          inventoryOrganizer={<SheetInventoryOrganizer sheetId={id} canEdit={canEdit} beforeOpen={doSave} />}
           belongings={
             <Tdv2Belongings
               character={parsed.data}
@@ -1982,3 +1983,4 @@ function SheetPage() {
     </div>
   );
 }
+
