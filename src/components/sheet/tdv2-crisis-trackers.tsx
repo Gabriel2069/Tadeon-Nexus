@@ -17,9 +17,9 @@ export function TdvCrisisTrackers({
     ] as const
   ).filter(
     ([kind, , key]) =>
-      c.resources[key] === 0 ||
+      (c.resources[key] === 0 && (key !== "pv" || c.foundation?.revision !== "TDV-2026-11-23" || c.conditions.some(i => i.name === "Morrendo"))) ||
       (c.crisisMarks?.[kind] ?? 0) > 0 ||
-      (key === "pv" && c.critical !== "Ativa") ||
+      (key === "pv" && c.critical !== "Ativa" && c.foundation?.revision !== "TDV-2026-11-23") ||
       (key === "pi" && c.conditions.some((item) => item.id === "tdv-zero-pi")),
   );
   if (!entries.length) return null;
@@ -61,7 +61,7 @@ export function TdvCrisisTrackers({
                 aria-pressed={(c.crisisMarks?.[kind] ?? 0) >= value}
                 title={
                   c.foundation
-                    ? "Avançar exige agravamento real reconhecido pelo Mestre; nenhuma Marca é automática por rodada."
+                    ? "Avançar exige agravamento real reconhecido pelo Mestre; no Colapso, a Marca exige sua consumação. Nenhuma Marca é automática por rodada."
                     : "Marcador manual de risco; a consequência é definida pela situação."
                 }
                 onClick={() => {

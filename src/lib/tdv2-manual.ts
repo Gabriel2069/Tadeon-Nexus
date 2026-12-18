@@ -1,4 +1,4 @@
-import type { TdvCharacter, TdvRecord } from "./tdv2";
+import { NOVEMBER_REVISION, uid, type TdvCharacter, type TdvRecord } from "./tdv2";
 
 export const INTENSITIES = ["Repuxo", "Tração", "Estiramento"] as const;
 export const FRAGMENT_MAX = { I: 3, II: 6, III: 10 } as const;
@@ -74,4 +74,22 @@ export function axialReference(equilibrium: number) {
   if (magnitude >= 8 && magnitude < 10) notes.push(`${magnitude >= 9 ? "Repuxo e Tração" : "Tração"} de ${opposite}: exigem suporte compatível.`);
   if (magnitude >= 10) notes.push(`Canalização direta de ${opposite}: bloqueada, salvo exceção extraordinária expressa.`);
   return notes;
+}
+
+/** VI.8: a Transcendente is a Lavor with a recognised transformation, not a PU purchase. */
+export function isRecognizedTranscendent(record: TdvRecord) {
+  return record.kind === "Lavor" && record.fields["Aquisição"] === "Transformação constitutiva" &&
+    Boolean(record.fields["Origem e acontecimento"]?.trim() && record.fields["Requisitos"]?.trim() && record.fields["Expressão"]?.trim());
+}
+export function registerTranscendent(c: TdvCharacter, name: string, fields: Record<string,string>): TdvCharacter {
+  if(c.foundation?.revision !== NOVEMBER_REVISION || !c.ready)
+    throw new Error("Reconhecimento de Transcendente exige uma ficha do Caderno com criação concluída.");
+  const trimmed = name.trim();
+  if(!trimmed || !fields["Origem e acontecimento"]?.trim() || !fields["Requisitos"]?.trim() ||
+    !fields["Expressão"]?.trim() || !fields["Vertente"]?.trim() || !fields["Preço/limite"]?.trim())
+    throw new Error("Informe nome, transformação, requisito, Vertente, expressão e preço ou limite explícito.");
+  if(c.records.length>=200) throw new Error("Repertório no limite.");
+  if(c.records.some(r=>r.kind==="Lavor" && r.name.trim().toLocaleLowerCase("pt-BR")===trimmed.toLocaleLowerCase("pt-BR")))
+    throw new Error("Este Lavor já consta do repertório.");
+  return {...c,records:[...c.records,{id:uid(),kind:"Lavor",name:trimmed,fields:{...fields,"Aquisição":"Transformação constitutiva"}}]};
 }

@@ -311,7 +311,7 @@ export function Tdv2Sheet({
                       <div className="tdv-friction-weave" aria-hidden="true">{[1,2,3].map(n=><i key={n} data-filled={n <= (c.face.friction ?? 0)}><span className="tdv-official-sign" style={{maskImage:"url(/icons/fio-mestre/ruptura.svg)"}} /><b>{n}</b></i>)}</div>
                       <input aria-label="Pontos de Atrito" type="range" min={0} max={3} step={1} value={c.face.friction ?? 0} disabled={disabled || !isMaster} onChange={event=>face("friction",Number(event.target.value))}/>
                     </div>
-                    <button type="button" aria-label="Ganhar um ponto de Atrito" disabled={disabled || c.face.friction===3 || c.scene.frictionEarned} onClick={()=>onChange({...c, face:{...c.face, friction:(c.face.friction ?? 0)+1}, scene:{...c.scene, frictionEarned:true}})}>+</button></div>
+                    <button type="button" aria-label="Ganhar um ponto de Atrito" disabled={disabled || (c.face.incidences?.length ?? 0) !== 4 || c.face.friction===3 || c.scene.frictionEarned} onClick={()=>onChange({...c, face:{...c.face, friction:(c.face.friction ?? 0)+1}, scene:{...c.scene, frictionEarned:true}})}>+</button></div>
                   <div><h4>Incidências de Atrito</h4>
                     <ul className="tdv-incidence-slots" aria-label="Quatro Incidências do Limite">
                       {Array.from({length:4}, (_, i) => <li key={i} data-chosen={Boolean(c.face.incidences?.[i])}>
@@ -352,7 +352,7 @@ export function Tdv2Sheet({
                 Encerrar cena e liberar efeitos de cena
               </Button>
               <p className="tdv-note">
-                Encerrar cena não recupera recursos, não remove Condições e não Reassenta a Âncora.
+                Encerrar cena não recupera recursos nem remove Condições ou Marcas.{!consolidated && " Também não Reassenta a Âncora."}
               </p>
             </Section>
             <Section variant="folio" id="tdv-recuperacao" title="Recuperação">
@@ -1125,6 +1125,12 @@ export function Tdv2Sheet({
                 className="tdv-grant-marco"
                 disabled={disabled || c.milestones.length >= 20}
                 onClick={() => {
+                  if (!c.ready && consolidated && c.face.incidences?.length !== 4) {
+                    toast.error("Complete as quatro Incidências do Limite na Feição.");
+                    setTab("pessoa");
+                    setGameTab("pessoa");
+                    return;
+                  }
                   if (!c.ready && creationErrors(c).length) {
                     toast.error(creationErrors(c).join(" "));
                     setTab("constituicao");

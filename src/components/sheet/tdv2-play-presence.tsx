@@ -191,14 +191,15 @@ export function TdvPlayPresence({
       {(c.critical !== "Ativa" ||
         c.resources.pi === 0 ||
         c.resources.pe === 0 ||
-        c.face.anchor.shaken) && (
+        (c.foundation?.revision !== "TDV-2026-11-23" && c.face.anchor.shaken) || (c.foundation?.revision === "TDV-2026-11-23" && c.resources.pv === 0)) && (
         <div className="tdv-resource-alert" role="status">
           <span>
             {[
               c.critical !== "Ativa" ? c.critical : "",
-              c.resources.pi === 0 ? "PI · Colapso" : "",
-              c.resources.pe === 0 ? "PE · sem saldo para custos" : "",
-              c.face.anchor.shaken ? "Âncora Abalada" : "",
+              c.resources.pv === 0 && c.foundation?.revision === "TDV-2026-11-23" ? "PV · sem intervenções corporais exigentes" : "",
+              c.resources.pi === 0 ? c.foundation?.revision === "TDV-2026-11-23" ? "PI · Colapsando" : "PI · Colapso" : "",
+              c.resources.pe === 0 ? c.foundation?.revision === "TDV-2026-11-23" ? "PE · Sucumbindo" : "PE · sem saldo para custos" : "",
+              c.foundation?.revision !== "TDV-2026-11-23" && c.face.anchor.shaken ? "Âncora Abalada" : "",
             ]
               .filter(Boolean)
               .join(" · ")}

@@ -219,9 +219,9 @@ export function TdvConditions({
                       {branch === "Situacional" && (
                         <fieldset className="tdv-condition-situations" data-branch="Situacional">
                           <legend>Condição situacional</legend>
-                          <div>{CONDITION_BRANCHES.Situacional.filter(name => name !== "Morrendo").map(name => (
+                          <div>{[...CONDITION_BRANCHES.Situacional.filter(name => name !== "Morrendo"), "Assombrado"].map(name => (
                             <button type="button" key={name} aria-pressed={item.name === name} disabled={!canEdit}
-                              onClick={() => update(item.id, { name, branch: "Situacional", grade: undefined })}>{name}</button>
+                              onClick={() => update(item.id, { name, branch: "Situacional", grade: undefined, ...(name === "Assombrado" ? { effect: "Interferência apenas nas intervenções que confrontam diretamente a Ameaça responsável. Registrar a presença e o Dado de Pavor na origem.", exit:"Ruptura do PC vinculado ou encerramento da confrontação com Amparo/recuperação pertinentes." } : {}) })}>{name}</button>
                           ))}</div>
                           <TdvField label={`Nome da condição ${index + 1}`} value={item.name} short disabled={!canEdit}
                             onChange={name => update(item.id, { name, branch: "Situacional", grade: undefined })} />
