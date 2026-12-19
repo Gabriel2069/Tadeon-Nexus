@@ -130,7 +130,7 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
     const editor = page.locator(".tdv-condition-popup");
     await editor.waitFor({state:"visible"});
     await editor.getByRole("button",{name:/^Mental/}).click();
-    assert(await editor.locator(".tdv-condition-ladder button").count() === 4, "Três graus e Extremo separados");
+    assert(await editor.locator(".tdv-condition-ladder button").count() === 3, "Três graus ordinários; Extremo exige entrada própria");
     await editor.getByRole("button",{name:/Fissurado/}).click();
     assert(await editor.getByRole("button",{name:/Fissurado/}).getAttribute("aria-pressed") === "true", "Grau e ramo escolhidos");
     await editor.getByRole("button",{name:"Cancelar",exact:true}).click();
