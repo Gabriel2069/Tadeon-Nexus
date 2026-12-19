@@ -836,7 +836,7 @@
         "https://github.com/Gabriel2069/tadeon-nexus/actions/runs/38675134229",
         "https://github.com/Gabriel2069/tadeon-nexus/actions/runs/38675372253"
       ],
-      "checkpoint": "Integrado pela PR #271, merge 3a0a44f, após Quality no HEAD ffdb331. Main aprovado e produção HTTP 200/SHA exato em 2026-10-15T03:17:45.0915711Z. 133 suítes/587 testes; 32 estados de utilidades e repetição de navegação móvel. Fixtures não certificam contas/RLS ou restauração completa. Próximo lote: NEX-007. 2026-12-19 · Filtros de disponibilidade, revisão de registros inválidos, recursos e Pressão na consulta local. Chromium isolado em 360, 768 e 1366 px com dados fictícios. Sem operação em produção."
+      "checkpoint": "Integrado pela PR #271, merge 3a0a44f, após Quality no HEAD ffdb331. Main aprovado e produção HTTP 200/SHA exato em 2026-10-15T03:17:45.0915711Z. 133 suítes/587 testes; 32 estados de utilidades e repetição de navegação móvel. Fixtures não certificam contas/RLS ou restauração completa. Próximo lote: NEX-007. 2026-12-19 · Filtros de disponibilidade, revisão de registros inválidos, recursos e Pressão na consulta local. Chromium isolado em 360, 768 e 1366 px com dados fictícios. Sem operação em produção. PR #358 · Consulta por resumos e fichas a revisar."
     },
     {
       "id": "NEX-018",
@@ -857,7 +857,7 @@
         "https://github.com/Gabriel2069/tadeon-nexus/actions/runs/38675134229",
         "https://github.com/Gabriel2069/tadeon-nexus/actions/runs/38675372253"
       ],
-      "checkpoint": "Integrado pela PR #271, merge 3a0a44f, após Quality no HEAD ffdb331. Main aprovado e produção HTTP 200/SHA exato em 2026-10-15T03:17:45.0915711Z. 133 suítes/587 testes; 32 estados de utilidades e repetição de navegação móvel. Fixtures não certificam contas/RLS ou restauração completa. Próximo lote: NEX-007. 2026-12-19 · Atalhos por papel, busca sem acento e revisão de acesso por conta. Chromium isolado em 360, 768 e 1366 px com dados fictícios. Sem operação em produção."
+      "checkpoint": "Integrado pela PR #271, merge 3a0a44f, após Quality no HEAD ffdb331. Main aprovado e produção HTTP 200/SHA exato em 2026-10-15T03:17:45.0915711Z. 133 suítes/587 testes; 32 estados de utilidades e repetição de navegação móvel. Fixtures não certificam contas/RLS ou restauração completa. Próximo lote: NEX-007. 2026-12-19 · Atalhos por papel, busca sem acento e revisão de acesso por conta. Chromium isolado em 360, 768 e 1366 px com dados fictícios. Sem operação em produção. PR #358 · Conta protegida e efeito da alteração de papel identificados na interface."
     },
     {
       "id": "NEX-019",
@@ -879,7 +879,7 @@
         "https://github.com/Gabriel2069/tadeon-nexus/actions/runs/38675134229",
         "https://github.com/Gabriel2069/tadeon-nexus/actions/runs/38675372253"
       ],
-      "checkpoint": "Integrado pela PR #271, merge 3a0a44f, após Quality no HEAD ffdb331. Main aprovado e produção HTTP 200/SHA exato em 2026-10-15T03:17:45.0915711Z. 133 suítes/587 testes; 32 estados de utilidades e repetição de navegação móvel. Fixtures não certificam contas/RLS ou restauração completa. Próximo lote: NEX-007. 2026-12-19 · Histórico pesquisável, contagem na revisão e filtros de diagnóstico com navegação por foco. Chromium isolado em 360, 768 e 1366 px com dados fictícios. Sem operação em produção."
+      "checkpoint": "Integrado pela PR #271, merge 3a0a44f, após Quality no HEAD ffdb331. Main aprovado e produção HTTP 200/SHA exato em 2026-10-15T03:17:45.0915711Z. 133 suítes/587 testes; 32 estados de utilidades e repetição de navegação móvel. Fixtures não certificam contas/RLS ou restauração completa. Próximo lote: NEX-007. 2026-12-19 · Histórico pesquisável, contagem na revisão e filtros de diagnóstico com navegação por foco. Chromium isolado em 360, 768 e 1366 px com dados fictícios. Sem operação em produção. PR #358 · Operações de backup com estado independente, revisão exclusiva e recuperação de falha na remoção local."
     },
     {
       "id": "NEX-020",

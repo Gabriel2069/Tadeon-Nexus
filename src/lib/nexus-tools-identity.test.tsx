@@ -6,6 +6,9 @@ const mock = vi.hoisted(() => ({
   actor: "master-a",
   getUser: vi.fn(),
   update: vi.fn(),
+  listSnapshots: vi.fn(),
+  getSnapshot: vi.fn(),
+  deleteSnapshot: vi.fn(),
   success: vi.fn(),
   error: vi.fn(),
 }));
@@ -22,7 +25,9 @@ vi.mock("sonner", () => ({
 }));
 vi.mock("@/lib/nexus-backup", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/nexus-backup")>()),
-  listSnapshots: async () => [],
+  listSnapshots: mock.listSnapshots,
+  getSnapshot: mock.getSnapshot,
+  deleteSnapshot: mock.deleteSnapshot,
 }));
 const entry = {
   id: "error-a",
@@ -64,6 +69,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 beforeEach(() => {
   vi.clearAllMocks();
   mock.actor = "master-a";
+  mock.listSnapshots.mockResolvedValue([]);
   mock.getUser.mockImplementation(async () => ({ data: { user: { id: mock.actor } } }));
   vi.stubGlobal(
     "ResizeObserver",
@@ -109,4 +115,60 @@ it("resolves an occurrence only for the verified initiating account", async () =
   await waitFor(() =>
     expect(mock.success).toHaveBeenCalledWith("Ocorrência marcada como resolvida."),
   );
+});
+
+const localPoint = {
+  id: "local-a",
+  label: "Antes da sessão",
+  sheetCount: 1,
+  createdAt: "2026-10-15T00:00:00Z",
+};
+
+it("keeps the requested snapshot isolated while review is loading", async () => {
+  mock.listSnapshots.mockResolvedValue([
+    localPoint,
+    { ...localPoint, id: "local-b", label: "Após a sessão" },
+  ]);
+  let finish!: (value: unknown) => void;
+  mock.getSnapshot.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  render(<NexusToolsPage />);
+  const [first, second] = await screen.findAllByRole("button", { name: "Revisar cópia" });
+  fireEvent.click(first);
+  expect(second.hasAttribute("disabled")).toBe(true);
+  fireEvent.click(second);
+  expect(mock.getSnapshot).toHaveBeenCalledTimes(1);
+  await act(async () =>
+    finish({
+      ...localPoint,
+      backup: {
+        app: "Tadeon Nexus",
+        formatVersion: 1,
+        exportedAt: localPoint.createdAt,
+        characterSheets: [{ id: "a" }],
+        gameSettings: [],
+      },
+    }),
+  );
+  expect(
+    await screen.findByRole("alertdialog", { name: "Revisar “Antes da sessão”" }),
+  ).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+  expect(mock.update).not.toHaveBeenCalled();
+});
+
+it("keeps confirmation available when deleting a local point fails", async () => {
+  mock.listSnapshots.mockResolvedValue([localPoint]);
+  mock.deleteSnapshot.mockRejectedValueOnce(new Error("storage unavailable"));
+  render(<NexusToolsPage />);
+  fireEvent.click(await screen.findByRole("button", { name: "Excluir ponto" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Excluir ponto" }));
+  await waitFor(() => expect(mock.error).toHaveBeenCalledWith("Não foi possível remover o ponto."));
+  expect(screen.getByRole("alertdialog")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Cancelar" }).hasAttribute("disabled")).toBe(false);
+  expect(mock.deleteSnapshot).toHaveBeenCalledTimes(1);
 });

@@ -77,7 +77,9 @@ function readSheet(
 function OfflinePageContent() {
   const { user, role } = useAuth();
   const [tab, setTab] = useState("sheets");
-  const [detailsOnly, setDetailsOnly] = useState(false);
+  const [availabilityFilter, setAvailabilityFilter] = useState<
+    "all" | "details" | "review" | "summary"
+  >("all");
   const [query, setQuery] = useState("");
   const [cache, setCache] = useState<OfflineCache>(() => readOfflineCache());
   const [online, setOnline] = useState(() =>
@@ -110,12 +112,14 @@ function OfflinePageContent() {
   const search = utilitySearchKey(query);
   const filteredSheets = cachedSheets.filter(
     ({ summary, availability }) =>
-      (!detailsOnly || availability === "details") &&
+      (availabilityFilter === "all" || availability === availabilityFilter) &&
       utilitySearchKey(`${summary.name} ${summary.occupation ?? ""}`).includes(search),
   );
   const detailedCount = cachedSheets.filter((sheet) => sheet.availability === "details").length;
+  const reviewCount = cachedSheets.filter((sheet) => sheet.availability === "review").length;
+  const summaryCount = cachedSheets.length - detailedCount - reviewCount;
   const resetFilters = () => {
-    setDetailsOnly(false);
+    setAvailabilityFilter("all");
     setQuery("");
     setTab("sheets");
   };
@@ -158,7 +162,7 @@ function OfflinePageContent() {
               ? {
                   name: "Mostrar todas as fichas",
                   run: resetFilters,
-                  pressed: tab === "sheets" && !detailsOnly && !query,
+                  pressed: tab === "sheets" && availabilityFilter === "all" && !query,
                 }
               : undefined,
           },
@@ -172,9 +176,11 @@ function OfflinePageContent() {
             action: hasCache
               ? {
                   name: "Filtrar fichas com detalhes",
-                  pressed: tab === "sheets" && detailsOnly,
+                  pressed: tab === "sheets" && availabilityFilter === "details",
                   run: () => {
-                    setDetailsOnly(tab !== "sheets" || !detailsOnly);
+                    setAvailabilityFilter(
+                      tab === "sheets" && availabilityFilter === "details" ? "all" : "details",
+                    );
                     setTab("sheets");
                   },
                 }
@@ -280,16 +286,50 @@ function OfflinePageContent() {
             <div className="tadeon-utility-results">
               <p role="status">
                 {filteredSheets.length} de {cachedSheets.length}{" "}
-                {cachedSheets.length === 1 ? "ficha" : "fichas"} {detailsOnly && "· com detalhes"}
+                {cachedSheets.length === 1 ? "ficha" : "fichas"}{" "}
+                {availabilityFilter === "details" && "· com detalhes"}
               </p>
-              {(query || detailsOnly) && (
-                <Button variant="ghost" size="sm" onClick={resetFilters}>
-                  Limpar filtros
-                </Button>
-              )}
+              <div className="tadeon-availability-filters">
+                {(summaryCount > 0 || availabilityFilter === "summary") && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    aria-pressed={availabilityFilter === "summary"}
+                    onClick={() =>
+                      setAvailabilityFilter(availabilityFilter === "summary" ? "all" : "summary")
+                    }
+                  >
+                    <BookOpenText aria-hidden /> Só resumo · {summaryCount}
+                  </Button>
+                )}
+                {(reviewCount > 0 || availabilityFilter === "review") && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    data-utility-tone="warning"
+                    aria-pressed={availabilityFilter === "review"}
+                    onClick={() =>
+                      setAvailabilityFilter(availabilityFilter === "review" ? "all" : "review")
+                    }
+                  >
+                    <FileText aria-hidden /> Revisar · {reviewCount}
+                  </Button>
+                )}
+                {(query || availabilityFilter !== "all") && (
+                  <Button variant="ghost" size="sm" onClick={resetFilters}>
+                    Limpar filtros
+                  </Button>
+                )}
+              </div>
             </div>
             {filteredSheets.length === 0 ? (
-              <EmptyCard text="Nenhuma ficha encontrada nesta cópia local." />
+              <EmptyCard
+                text={
+                  cachedSheets.length
+                    ? "Nenhuma ficha corresponde aos filtros."
+                    : "Abra uma ficha com conexão para consultá-la neste dispositivo."
+                }
+              />
             ) : (
               <div className="tadeon-offline-sheet-grid">
                 {filteredSheets.map((sheet) => (
@@ -357,8 +397,10 @@ function OfflineSheetCard({
       </p>
       {invalidTdv ? (
         <p role="alert" className="tdv-note">
-          O registro TdV II armazenado precisa de revisão. Abra a versão principal para conferir; os
-          dados não foram substituídos.
+          {online
+            ? "Abra a versão principal para conferir esta ficha."
+            : "Reconecte-se para conferir esta ficha na versão principal."}{" "}
+          Os dados locais foram preservados.
         </p>
       ) : data ? (
         <>
@@ -396,7 +438,9 @@ function OfflineSheetCard({
         </>
       ) : (
         <p className="mt-4 text-xs text-muted-foreground">
-          Abra esta ficha conectado para guardar os detalhes completos.
+          {online
+            ? "Abra a versão principal para guardar os detalhes."
+            : "Abra a ficha quando estiver conectado para guardar os detalhes."}
         </p>
       )}
       {online && (

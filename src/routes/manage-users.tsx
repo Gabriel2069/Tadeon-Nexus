@@ -26,7 +26,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Loader2, Crown, Swords, Eye, Trash2, RefreshCw, Users } from "lucide-react";
+import { Loader2, LockKeyhole, Crown, Swords, Eye, Trash2, RefreshCw, Users } from "lucide-react";
 import { toast } from "sonner";
 import type { AppRole } from "@/lib/auth";
 import { changeUserRoleFn, deleteUserFn, listUsersFn } from "@/lib/admin-users.functions";
@@ -192,7 +192,7 @@ function ManageUsersPageContent() {
         section="users"
         eyebrow="Administração do arquivo"
         title={UTILITY_AREAS.users.label}
-        description="Encontre pessoas, revise seus papéis e controle o acesso ao Nexus. Cada alteração é confirmada antes de ser aplicada."
+        description="Consulte os papéis da campanha e revise cada mudança de acesso antes de confirmar."
       />
       <UtilitySummary
         items={[
@@ -233,20 +233,20 @@ function ManageUsersPageContent() {
           <RefreshCw className={loading ? "animate-spin" : ""} />
           Atualizar
         </Button>
-      </div>
-      <div className="tadeon-utility-results">
-        <p role="status" className="text-sm text-muted-foreground">
-          {loading
-            ? "Carregando usuários…"
-            : loadError
-              ? "Lista indisponível"
-              : `${filtered.length} de ${rows.length} pessoas`}
-        </p>
-        {!loading && !loadError && filtered.length > 0 && (query || roleFilter !== "all") && (
-          <Button variant="ghost" size="sm" onClick={resetFilters}>
-            Limpar filtros
-          </Button>
-        )}
+        <div className="tadeon-utility-results">
+          <p role="status" className="text-sm text-muted-foreground">
+            {loading
+              ? "Carregando usuários…"
+              : loadError
+                ? "Lista indisponível"
+                : `${filtered.length} de ${rows.length} ${rows.length === 1 ? "pessoa" : "pessoas"}`}
+          </p>
+          {!loading && !loadError && filtered.length > 0 && (query || roleFilter !== "all") && (
+            <Button variant="ghost" size="sm" onClick={resetFilters}>
+              Limpar filtros
+            </Button>
+          )}
+        </div>
       </div>
       {loading ? (
         <Card family="archive" className="grid min-h-48 place-items-center">
@@ -305,8 +305,9 @@ function ManageUsersPageContent() {
                       {row.email || "E-mail indisponível"}
                     </p>
                     {isSelf && (
-                      <p className="mt-2 text-xs text-muted-foreground">
-                        Seu próprio papel e sua conta estão protegidos aqui.
+                      <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
+                        <LockKeyhole className="size-3 shrink-0" aria-hidden />
+                        Conta protegida
                       </p>
                     )}
                   </div>
@@ -367,16 +368,25 @@ function ManageUsersPageContent() {
             <AlertDialogDescription>
               {pending?.role ? (
                 <>
-                  O papel de <strong>{pending.user.full_name || pending.user.email}</strong> passará
-                  de {labels[pending.user.role]} para <strong>{labels[pending.role]}</strong>.{" "}
+                  O papel de{" "}
+                  <strong>{pending.user.full_name || pending.user.email || pending.user.id}</strong>{" "}
+                  passará de {labels[pending.user.role]} para{" "}
+                  <strong>{labels[pending.role]}</strong>.{" "}
                   {pending.role === "mestre"
                     ? "Mestres podem administrar usuários e dados da campanha."
-                    : "O acesso seguirá as permissões desse papel."}
+                    : pending.user.role === "mestre"
+                      ? "A pessoa perderá o acesso à administração da campanha."
+                      : pending.role === "espectador"
+                        ? "O acesso passará a ser de consulta."
+                        : "A pessoa passará a participar como jogador."}
                 </>
               ) : (
                 <>
-                  A conta de <strong>{pending?.user.full_name || pending?.user.email}</strong> e
-                  suas fichas serão removidas. Esta ação não pode ser desfeita.
+                  A conta de{" "}
+                  <strong>
+                    {pending?.user.full_name || pending?.user.email || pending?.user.id}
+                  </strong>{" "}
+                  e suas fichas serão removidas. Esta ação não pode ser desfeita.
                 </>
               )}
             </AlertDialogDescription>

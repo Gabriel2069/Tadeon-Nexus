@@ -125,7 +125,20 @@ function NexusToolsPageContent() {
       alive.current = false;
     };
   }, []);
-  const [working, setWorking] = useState(false);
+  const [operation, setOperation] = useState<
+    "save" | "export" | "review" | "import" | "restore" | "delete" | null
+  >(null);
+  const working = operation !== null;
+  const startOperation = (kind: NonNullable<typeof operation>) => {
+    if (operationRef.current) return false;
+    operationRef.current = true;
+    setOperation(kind);
+    return true;
+  };
+  const finishOperation = () => {
+    operationRef.current = false;
+    if (alive.current && actorRef.current === identity) setOperation(null);
+  };
   const [tab, setTab] = useState("backup");
   const [destination, setDestination] = useState<string | null>(null);
   const visit = (id: string) => {
@@ -202,16 +215,14 @@ function NexusToolsPageContent() {
   };
 
   const createSnapshot = async (download: boolean) => {
-    if (operationRef.current) return;
+    if (!startOperation(download ? "export" : "save")) return;
     const actor = identity;
-    operationRef.current = true;
-    setWorking(true);
     try {
       const backup = await collectBackup();
       if (!alive.current || actorRef.current !== actor) return;
       let storedLocally = true;
       try {
-        await saveSnapshot(backup, snapshotLabel || "Antes da sessão", scope);
+        await saveSnapshot(backup, snapshotLabel.trim() || "Antes da sessão", scope);
       } catch {
         storedLocally = false;
       }
@@ -232,21 +243,20 @@ function NexusToolsPageContent() {
       if (alive.current && actorRef.current === actor)
         toast.error("Não foi possível criar a cópia de segurança.");
     } finally {
-      operationRef.current = false;
-      if (alive.current && actorRef.current === actor) setWorking(false);
+      finishOperation();
     }
   };
 
   const restoreBackup = async () => {
-    if (!pendingRestore || operationRef.current) return;
+    if (!pendingRestore || !startOperation("restore")) return;
     const actor = identity;
     const current = () => alive.current && actorRef.current === actor;
-    operationRef.current = true;
-    setWorking(true);
+    let safetySaved = false;
     try {
       const safetyCopy = await collectBackup();
       if (!current()) return;
       await saveSnapshot(safetyCopy, "Cópia automática antes da restauração", scope);
+      safetySaved = true;
 
       if (!current()) return;
       const sheetResult = pendingRestore.characterSheets.length
@@ -269,18 +279,26 @@ function NexusToolsPageContent() {
       setPendingLabel("");
       await refreshSnapshots();
     } catch {
-      if (current())
-        toast.error(
-          "A mesclagem falhou e pode ter sido aplicada parcialmente. Se a cópia de segurança foi criada, ela permanece no histórico. Revise os dados antes de tentar novamente.",
-        );
+      if (current()) {
+        if (safetySaved) {
+          toast.error(
+            "A mesclagem pode ter sido parcial. Confira os registros e a cópia automática no histórico antes de tentar novamente.",
+          );
+          setHistoryQuery("");
+          await refreshSnapshots();
+        } else {
+          toast.error(
+            "Não foi possível preparar a cópia de segurança. Nenhum registro foi mesclado.",
+          );
+        }
+      }
     } finally {
-      operationRef.current = false;
-      if (alive.current && actorRef.current === actor) setWorking(false);
+      finishOperation();
     }
   };
 
   const importFile = async (file: File | undefined) => {
-    if (!file || operationRef.current) return;
+    if (!file || !startOperation("import")) return;
     const actor = identity;
     try {
       if (file.size > 25 * 1024 * 1024) throw new Error("O arquivo excede o limite de 25 MB.");
@@ -293,10 +311,12 @@ function NexusToolsPageContent() {
         toast.error(error instanceof Error ? error.message : "Arquivo de backup inválido.");
     } finally {
       if (fileRef.current) fileRef.current.value = "";
+      finishOperation();
     }
   };
 
   const loadStoredSnapshot = async (id: string) => {
+    if (!startOperation("review")) return;
     const actor = identity;
     try {
       const snapshot = await getSnapshot(id, scope);
@@ -307,6 +327,8 @@ function NexusToolsPageContent() {
     } catch {
       if (alive.current && actorRef.current === actor)
         toast.error("Não foi possível abrir esse ponto de restauração.");
+    } finally {
+      finishOperation();
     }
   };
 
@@ -324,15 +346,20 @@ function NexusToolsPageContent() {
   };
 
   const removeStoredSnapshot = async (id: string) => {
+    if (!startOperation("delete")) return;
     const actor = identity;
     try {
       await deleteSnapshot(id, scope);
       if (!alive.current || actorRef.current !== actor) return;
+      setPendingDelete(null);
       await refreshSnapshots();
-      toast.success("Ponto removido do histórico local.");
+      if (alive.current && actorRef.current === actor)
+        toast.success("Ponto removido do histórico local.");
     } catch {
       if (alive.current && actorRef.current === actor)
         toast.error("Não foi possível remover o ponto.");
+    } finally {
+      finishOperation();
     }
   };
 
@@ -675,6 +702,7 @@ function NexusToolsPageContent() {
                 <Label htmlFor="snapshot-label">Nome do ponto de restauração</Label>
                 <Input
                   id="snapshot-label"
+                  disabled={working}
                   className="mt-2"
                   value={snapshotLabel}
                   onChange={(event) => setSnapshotLabel(event.target.value)}
@@ -694,20 +722,24 @@ function NexusToolsPageContent() {
                   disabled={working}
                   className="h-auto min-h-11 gap-2 whitespace-normal px-2"
                 >
-                  <FileClock className="h-4 w-4" />
-                  Criar ponto
+                  {operation === "save" ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <FileClock className="h-4 w-4" />
+                  )}
+                  {operation === "save" ? "Criando…" : "Criar ponto"}
                 </Button>
                 <Button
                   onClick={() => void createSnapshot(true)}
                   disabled={working}
                   className="h-auto min-h-11 gap-2 whitespace-normal px-2"
                 >
-                  {working ? (
+                  {operation === "export" ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
                     <Download className="h-4 w-4" />
                   )}
-                  Gerar e baixar
+                  {operation === "export" ? "Gerando…" : "Gerar e baixar"}
                 </Button>
               </div>
             </div>
@@ -793,6 +825,7 @@ function NexusToolsPageContent() {
                         <Button
                           size="sm"
                           variant="outline"
+                          disabled={working}
                           onClick={() => void loadStoredSnapshot(snapshot.id)}
                         >
                           Revisar cópia
@@ -801,6 +834,7 @@ function NexusToolsPageContent() {
                           size="icon"
                           variant="ghost"
                           aria-label="Baixar ponto"
+                          disabled={working}
                           onClick={() => void downloadStoredSnapshot(snapshot.id)}
                         >
                           <Download className="h-4 w-4" />
@@ -810,6 +844,7 @@ function NexusToolsPageContent() {
                           variant="ghost"
                           aria-label="Excluir ponto"
                           className="text-muted-foreground hover:text-destructive"
+                          disabled={working}
                           onClick={() => setPendingDelete(snapshot)}
                         >
                           <Trash2 className="h-4 w-4" />
@@ -827,8 +862,8 @@ function NexusToolsPageContent() {
                 Importar backup
               </h2>
               <p className="mt-2 text-sm text-muted-foreground">
-                A restauração mescla registros pelo identificador. Ela pode atualizar fichas
-                existentes, mas não apaga registros que estejam fora do arquivo.
+                Selecione um arquivo JSON de até 25 MB. Você poderá revisar o conteúdo antes de
+                confirmar a mesclagem. Registros ausentes no arquivo serão mantidos.
               </p>
               <input
                 ref={fileRef}
@@ -845,7 +880,7 @@ function NexusToolsPageContent() {
                 onClick={() => fileRef.current?.click()}
               >
                 <FileUp className="h-4 w-4" />
-                Selecionar arquivo
+                {operation === "import" ? "Lendo arquivo…" : "Selecionar arquivo"}
               </Button>
             </Card>
           </div>
@@ -1058,7 +1093,7 @@ function NexusToolsPageContent() {
       <AlertDialog
         open={Boolean(pendingDelete)}
         onOpenChange={(open) => {
-          if (!open) setPendingDelete(null);
+          if (!open && !working) setPendingDelete(null);
         }}
       >
         <AlertDialogContent className="tadeon-utility-dialog" data-utility-tone="danger">
@@ -1080,15 +1115,16 @@ function NexusToolsPageContent() {
             </div>
           )}
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel disabled={working}>Cancelar</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground"
-              onClick={() => {
+              disabled={working}
+              onClick={(event) => {
+                event.preventDefault();
                 if (pendingDelete) void removeStoredSnapshot(pendingDelete.id);
-                setPendingDelete(null);
               }}
             >
-              Excluir ponto
+              {operation === "delete" ? "Excluindo…" : "Excluir ponto"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
