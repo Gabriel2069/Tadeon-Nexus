@@ -305,6 +305,7 @@ export const tdv2CharacterSchema = z
           intensity: z.enum(["Leve", "Grave", "Crítica"]),
           branch: z.enum(["Corporal", "Mental", "Volicional", "Situacional"]).optional(),
           grade: z.number().int().min(1).max(3).optional(),
+          extremeEntered: z.boolean().optional(),
         }),
       )
       .max(103),
@@ -687,6 +688,59 @@ export function invokeConviction(
     scene: { ...c.scene, convictionInvoked: true },
   };
 }
+/** The mechanical zero-resource state and its explicit recognition are separate.
+ * Marks require recognition; recovery does not erase previous Marks. */
+export const CONDITION_EXTREMES = {
+  Corporal: { name: "Morrendo", resource: "pv", kind: "dying", zero: "tdv-zero-pv" },
+  Mental: { name: "Colapsando", resource: "pi", kind: "collapse", zero: "tdv-zero-pi" },
+  Volicional: { name: "Sucumbindo", resource: "pe", kind: "surrender", zero: "tdv-zero-pe" },
+} as const;
+export type GradedConditionBranch = keyof typeof CONDITION_EXTREMES;
+type CharacterCondition = TdvCharacter["conditions"][number];
+export function conditionExtremeState(c: TdvCharacter, branch: GradedConditionBranch) {
+  const spec = CONDITION_EXTREMES[branch], marks = c.crisisMarks?.[spec.kind] ?? 0;
+  const extreme = c.conditions.find(i => i.name === spec.name);
+  const gradeThree = c.conditions.find(i => i.name === CONDITION_BRANCHES[branch][2] || (i.branch === branch && i.grade === 3));
+  const zero = c.conditions.find(i => i.id === spec.zero);
+  // Existing recognised Extremes and previous Marks remain intact; an old automatic zero record alone is not an explicit entry.
+  const entered = !!extreme && (extreme.extremeEntered ?? (extreme.id !== spec.zero || marks > 0));
+  const terminal = c.critical === "Morta" || marks === 3;
+  const recovered = c.resources[spec.resource] > 0;
+  const candidate = extreme ?? gradeThree ?? (!recovered ? zero : undefined);
+  return { spec, marks, entered, terminal, recovered, candidate, extreme,
+    canEnter: !terminal && !entered && !recovered && !!candidate,
+    canExit: !terminal && !!extreme && recovered };
+}
+export function enterConditionExtreme(c: TdvCharacter, branch: GradedConditionBranch): TdvCharacter {
+  const state = conditionExtremeState(c, branch);
+  if (!state.canEnter || !state.candidate) throw new Error("O Extremo exige a reserva zerada e reconhecimento da situação.");
+  const item = state.candidate;
+  return { ...c, conditions: c.conditions.filter(i => i.id === item.id || i.id !== state.spec.zero).map(i => i.id === item.id ? {
+    ...i, name: state.spec.name, branch, grade: undefined, intensity: "Crítica", extremeEntered: true,
+  } : i) };
+}
+export function exitConditionExtreme(c: TdvCharacter, branch: GradedConditionBranch): TdvCharacter {
+  const state = conditionExtremeState(c, branch);
+  if (!state.canExit || !state.extreme) throw new Error("A saída ordinária requer recuperação e não reverte um desfecho terminal.");
+  const item = state.extreme;
+  const fromZero = item.id === state.spec.zero || item.origin === "Reserva zerada";
+  const effect = fromZero || branch === "Corporal"
+    ? "Comprometimento severo; reconhecer o efeito concreto do grau III na situação."
+    : item.effect;
+  return { ...c,
+    ...(branch === "Corporal" && c.critical !== "Morta" ? { critical: "Ativa" as const } : {}),
+    conditions: c.conditions.map(i => i.id === item.id ? {
+      ...i, name: CONDITION_BRANCHES[branch][2], branch, grade: 3, intensity: "Crítica",
+      extremeEntered: undefined, effect,
+      ...(fromZero ? { exit: "Intervenção e recuperação apropriadas à situação" } : {}),
+    } : i),
+  };
+}
+export function ordinaryConditionGrade(branch: GradedConditionBranch, grade: 1 | 2 | 3): Partial<CharacterCondition> {
+  return { name: CONDITION_BRANCHES[branch][grade - 1], branch, grade,
+    intensity: (["Leve", "Grave", "Crítica"] as const)[grade - 1], extremeEntered: undefined };
+}
+
 export function changeCrisis(
   c: TdvCharacter,
   kind: "dying" | "collapse" | "surrender",
@@ -710,7 +764,10 @@ export function changeCrisis(
   }
   const marks = { dying: 0, collapse: 0, surrender: 0, ...c.crisisMarks, [kind]: value };
   const name = kind === "dying" ? "Morrendo" : kind === "collapse" ? "Colapsando" : "Sucumbindo";
-  if (value > current && !c.conditions.some((i) => i.name === name))
+  const recognized = c.foundation.revision === NOVEMBER_REVISION
+    ? conditionExtremeState(c, kind === "dying" ? "Corporal" : kind === "collapse" ? "Mental" : "Volicional").entered
+    : c.conditions.some(i => i.name === name);
+  if (value > current && !recognized)
     throw new Error(`Reconheça primeiro o estado ${name} e seu agravamento.`);
   const terminal = kind === "collapse" ? "Limiar de Perdição" : "Cessação";
   const conditions =
@@ -1233,36 +1290,38 @@ export function equilibriumBand(n: number) {
 export function withResourceConditions(c: TdvCharacter): TdvCharacter {
   if (c.foundation) {
     const conditions = [...c.conditions];
-    const add = (id: string, name: string, effect: string) => {
-      if (!conditions.some((i) => i.id === id || i.name === name))
-        conditions.push({
-          id,
-          name,
-          origin: "Reserva zerada",
-          effect,
-          exit: "Intervenção e recuperação apropriadas à situação",
-          intensity: "Crítica",
-        });
+    const consolidated = c.foundation.revision === NOVEMBER_REVISION;
+    let changed = false;
+    const add = (id: string, name: string, effect: string, branch?: GradedConditionBranch) => {
+      if (conditions.some(i => i.name === name)) return;
+      const existing = conditions.findIndex(i => i.id === id);
+      const third = consolidated && branch ? conditions.findIndex(i => i.name === CONDITION_BRANCHES[branch][2]) : -1;
+      // If an ordinary degree III is already recorded, the zero state continues that same condition.
+      if (consolidated && branch && third >= 0 && existing < 0) {
+        conditions[third] = { ...conditions[third], name, branch, grade: undefined, intensity: "Crítica", extremeEntered: false };
+        changed = true;
+        return;
+      }
+      if (existing >= 0 && !consolidated) return;
+      const entry: CharacterCondition = {
+        id, name, origin: "Reserva zerada", effect,
+        exit: "Intervenção e recuperação apropriadas à situação", intensity: "Crítica",
+        ...(consolidated && branch ? { branch, extremeEntered: false } : {}),
+      };
+      if (existing >= 0) conditions[existing] = entry;
+      else conditions.push(entry);
+      changed = true;
     };
-    if (c.resources.pv === 0)
-      add(
-        "tdv-zero-pv",
-        "Incapacitada",
-        "Sem intervenções corporais exigentes. Morrendo exige ameaça real à vida.",
-      );
+    if (c.resources.pv === 0 && (!consolidated || !conditions.some(i => i.name === "Morrendo")))
+      add("tdv-zero-pv", "Incapacitada",
+        "Sem intervenções corporais exigentes. Morrendo exige ameaça real à vida.");
     if (c.resources.pi === 0)
-      add(
-        "tdv-zero-pi",
-        "Colapsando",
-        "Continuidade pessoal severamente comprometida. Marca de Colapso depende de sua consumação.",
-      );
+      add("tdv-zero-pi", "Colapsando",
+        "Continuidade pessoal severamente comprometida. Marca de Colapso depende de sua consumação.", "Mental");
     if (c.resources.pe === 0)
-      add(
-        "tdv-zero-pe",
-        "Sucumbindo",
-        "No máximo um Impulso ordinário, sem Resposta comum independente e sem pagar custos comuns de PE. Marcas exigem agravamento real.",
-      );
-    return conditions.length === c.conditions.length ? c : { ...c, conditions };
+      add("tdv-zero-pe", "Sucumbindo",
+        "No máximo um Impulso ordinário, sem Resposta comum independente e sem pagar custos comuns de PE. Marcas exigem agravamento real.", "Volicional");
+    return changed ? { ...c, conditions } : c;
   }
   const critical = c.resources.pv === 0 && c.critical === "Ativa" ? "Incapacitada" : c.critical;
   let changed = false;

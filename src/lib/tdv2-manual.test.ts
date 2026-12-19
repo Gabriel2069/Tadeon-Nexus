@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changeFragmentIntegrity, compositionUsage, fragmentIntegrity, intensitySpaces, axialReference, hasRegisteredContinuity } from "./tdv2-manual";
+import { changeFragmentIntegrity, compositionUsage, fragmentIntegrity, intensitySpaces, axialReference, hasRegisteredContinuity, compositionPlanSpaces, changeCompositionPlan, type CompositionPlan } from "./tdv2-manual";
 import { newTdvCharacter, NOVEMBER_REVISION, type TdvRecord, type TdvCharacter } from "./tdv2";
 import tramas from "../data/tdv-tramas-v15.json";
 import fragmentos from "../data/tdv-fragmentos-v15.json";
@@ -35,6 +35,22 @@ describe("Caderno v1.5 · registros independentes de rolagem", () => {
     expect(hasRegisteredContinuity({ ...c, activeExpressions: [{ ...c.activeExpressions![0], state: "Relaxada" }] }, "t", "alvo")).toBe(false);
     expect(compositionUsage(c)).toEqual({ used: 2, unknown: 1 });
     expect(compositionUsage({ ...c, activeExpressions: [{ ...c.activeExpressions![0], composition: 2 }, { ...c.activeExpressions![1], composition: 1 }] })).toEqual({ used: 3, unknown: 0 });
+  });
+  it("combina as três intensidades sem ultrapassar o espaço livre", () => {
+    let plan: CompositionPlan = [0, 0, 0];
+    plan = changeCompositionPlan(plan, 1, 1, 6);
+    plan = changeCompositionPlan(plan, 2, 1, 6);
+    plan = changeCompositionPlan(plan, 0, 1, 6);
+    expect(plan).toEqual([1, 1, 1]);
+    expect(compositionPlanSpaces(plan)).toBe(6);
+    expect(changeCompositionPlan(plan, 0, 1, 6)).toBe(plan);
+    plan = changeCompositionPlan(plan, 2, -1, 6);
+    plan = changeCompositionPlan(plan, 0, 1, 6);
+    expect(plan).toEqual([2, 1, 0]);
+    expect(compositionPlanSpaces(plan)).toBe(4);
+    expect(changeCompositionPlan(plan, 2, -1, 6)).toBe(plan);
+    expect(changeCompositionPlan(plan, 1, 1, 3)).toBe(plan);
+    expect(changeCompositionPlan(plan, 1, -1, 3)).toEqual([2, 0, 0]);
   });
   it("apresenta os limiares axiais sem executar efeitos", () => {
     expect(axialReference(2)).toEqual([]);

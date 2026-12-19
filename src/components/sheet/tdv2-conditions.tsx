@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Plus, Check } from "lucide-react";
 import { FioIcon } from "./fio-icon";
+import { TdvExtremeControls } from "./tdv2-crisis-trackers";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { TdvField, TdvChoices, TdvSelect } from "./tdv2-fields";
@@ -10,6 +11,8 @@ import {
   CONDITION_BRANCHES,
   NOVEMBER_REVISION,
   conditionImpact,
+  conditionExtremeState,
+  ordinaryConditionGrade,
   declareConditionImpact,
   uid,
   type TdvCharacter,
@@ -20,9 +23,8 @@ const BRANCHES = ["Corporal", "Mental", "Volicional", "Situacional"] as const;
 const ORDINARY = ["Corporal", "Mental", "Volicional"] as const;
 const EXTREMES = { Corporal: "Morrendo", Mental: "Colapsando", Volicional: "Sucumbindo" } as const;
 const GRADE_LABELS = ["I", "II", "III"] as const;
-const INTENSITIES = ["Leve", "Grave", "Crítica"] as const;
 const BRANCH_RESOURCE = { Corporal: "Vitalidade", Mental: "Inteireza", Volicional: "Esforço", Situacional: "Situação concreta" } as const;
-const BRANCH_NOTE = ["Interferência", "Restrição", "Comprometimento severo", "Ruptura do funcionamento ordinário"] as const;
+const BRANCH_NOTE = ["Interferência", "Restrição", "Comprometimento severo"] as const;
 const EXTREME_REFERENCE = {
   Corporal: "Morrendo exige ameaça real à vida. Estabilize ou interrompa a fonte perigosa; não gere Marcas pelo simples decorrer de rodadas.",
   Mental: "Colapsando compromete a continuidade pessoal. A Marca depende da consumação do Colapso, não apenas de PI zerada.",
@@ -49,10 +51,12 @@ export function TdvConditions({
   character: c,
   onChange,
   canEdit,
+  canMark = canEdit,
 }: {
   character: TdvCharacter;
   onChange: (c: TdvCharacter) => void;
   canEdit: boolean;
+  canMark?: boolean;
 }) {
   const [open, setOpen] = useState<string | null>(null),
     [editing, setEditing] = useState(false),
@@ -85,6 +89,11 @@ export function TdvConditions({
           isDraft = draft?.id === item.id;
         const profile = reading(item);
         const branch = branchPreview ?? (item.name ? profile.branch : null);
+        const extremeState = structured && profile.branch !== "Situacional" ? conditionExtremeState(c, profile.branch) : null;
+        const locked = structured && (profile.extreme || item.id === "tdv-zero-pv" && c.resources.pv === 0);
+        const entered = profile.extreme && extremeState?.entered;
+        const progressGrade = profile.extreme || item.id === "tdv-zero-pv" && c.resources.pv === 0 ? 3 : profile.grade;
+        const degreeLabel = profile.extreme && !entered ? "Grau III · entrada pendente" : profile.level;
         return (
           <Popover
             key={item.id}
@@ -103,10 +112,10 @@ export function TdvConditions({
           >
             <PopoverTrigger asChild>
               <button type="button" className="tdv-condition-chip" data-intensity={item.intensity}
-                data-branch={structured ? profile.branch : undefined} data-extreme={structured && profile.extreme ? true : undefined}>
+                data-branch={structured ? profile.branch : undefined} data-extreme={entered ? true : undefined}>
                 {structured ? <span className="tdv-condition-chip-sign"><BranchSign branch={profile.branch} /></span> : <i aria-hidden="true" />}
                 <strong>{item.name || "Nova condição"}</strong>
-                <small>{structured ? `${profile.branch} · ${profile.level}` : impact ? `${impact.kind} · ${impact.target}` : item.intensity}</small>
+                <small>{structured ? `${profile.branch} · ${degreeLabel}` : impact ? `${impact.kind} · ${impact.target}` : item.intensity}</small>
               </button>
             </PopoverTrigger>
             <PopoverContent
@@ -121,15 +130,22 @@ export function TdvConditions({
               }}
             >
               <header>
-                <small>{structured ? item.name ? `${profile.branch} · ${profile.level}` : "Caderno de Condições" : `${item.intensity} · condição ativa`}</small>
+                <small>{structured ? item.name ? `${profile.branch} · ${degreeLabel}` : "Caderno de Condições" : `${item.intensity} · condição ativa`}</small>
                 <h3>{item.name || "O que mudou?"}</h3>
               </header>
-              {structured && !editing && profile.branch !== "Situacional" && (profile.grade || profile.extreme) && (
-                <div className="tdv-condition-progress" aria-label={`${profile.branch} · ${profile.level}`}>
-                  {[...GRADE_LABELS, "Extremo"].map((level, i) => <span key={level}
-                    data-current={profile.extreme ? i === 3 : i === (profile.grade ?? 0) - 1}
-                    data-extreme={i === 3}>{level}</span>)}
-                </div>
+              {structured && !editing && profile.branch !== "Situacional" && (progressGrade || item.id === "tdv-zero-pv") && (
+                <>
+                  <div className="tdv-condition-progress" role="group" aria-label={"Graus de " + profile.branch}>
+                    {GRADE_LABELS.map((level, i) => <button type="button" key={level}
+                      aria-label={"Grau " + level + " · " + CONDITION_BRANCHES[profile.branch as Exclude<Branch,"Situacional">][i]}
+                      aria-pressed={!entered && i === (progressGrade ?? 0) - 1}
+                      disabled={!canEdit || locked}
+                      onClick={() => update(item.id, ordinaryConditionGrade(profile.branch as Exclude<Branch,"Situacional">, (i + 1) as 1|2|3))}>{level}</button>)}
+                    <span data-current={!!entered} data-extreme="true">Extremo</span>
+                  </div>
+                  {(progressGrade === 3 || profile.extreme || item.id === "tdv-zero-pv" && c.resources.pv === 0) &&
+                    <TdvExtremeControls character={c} branch={profile.branch} canEdit={canEdit} canMark={canMark} onChange={onChange} />}
+                </>
               )}
               {structured && profile.extreme && profile.branch !== "Situacional" && <p className="tdv-condition-extreme-note">{EXTREME_REFERENCE[profile.branch]}</p>}
               {!editing ? (
@@ -157,12 +173,12 @@ export function TdvConditions({
                   <div className="tdv-actions">
                     <Button
                       variant="ghost"
-                      disabled={!canEdit || item.id === "tdv-zero-pe" || (structured && ((item.id === "tdv-zero-pv" && c.resources.pv === 0) || (item.id === "tdv-zero-pi" && c.resources.pi === 0)))}
+                      disabled={!canEdit}
                       onClick={() => setEditing(true)}
                     >
                       Ajustar condição
                     </Button>
-                    <Button
+                    {!(structured && profile.extreme) && <Button
                       disabled={
                         !canEdit ||
                         !item.exit.trim() ||
@@ -185,12 +201,12 @@ export function TdvConditions({
                       }}
                     >
                       Saída cumprida
-                    </Button>
+                    </Button>}
                   </div>
                 </>
               ) : (
                 <div className="tdv-condition-editor">
-                  {structured ? (
+                  {structured ? !locked && (
                     <div className="tdv-condition-picker">
                       <fieldset className="tdv-condition-branches">
                         <legend>Ramo da condição</legend>
@@ -203,14 +219,11 @@ export function TdvConditions({
                       {branch && branch !== "Situacional" && (
                         <fieldset className="tdv-condition-ladder" data-branch={branch}>
                           <legend>Grau de {branch.toLocaleLowerCase("pt-BR")}</legend>
-                          {[...CONDITION_BRANCHES[branch], EXTREMES[branch]].map((name, i) => (
+                          {CONDITION_BRANCHES[branch].map((name, i) => (
                             <button type="button" key={name} aria-pressed={item.name === name}
-                              data-extreme={i === 3} disabled={!canEdit} onClick={() => {
-                                update(item.id, { name, branch, grade: i === 3 ? undefined : i + 1,
-                                  intensity: i === 3 ? "Crítica" : INTENSITIES[i] });
-                              }}>
-                              <span className="tdv-condition-degree">{i === 3 ? "E" : GRADE_LABELS[i]}</span>
-                              <span><strong>{name}</strong><small>{i === 3 ? "Extremo · " : ""}{BRANCH_NOTE[i]}</small></span>
+                              disabled={!canEdit} onClick={() => update(item.id, ordinaryConditionGrade(branch, (i + 1) as 1|2|3))}>
+                              <span className="tdv-condition-degree">{GRADE_LABELS[i]}</span>
+                              <span><strong>{name}</strong><small>{BRANCH_NOTE[i]}</small></span>
                               {item.name === name && <Check aria-hidden="true" />}
                             </button>
                           ))}

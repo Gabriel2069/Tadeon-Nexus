@@ -212,10 +212,11 @@ export function TdvPlayPresence({
       <TdvCrisisTrackers
         character={c}
         onChange={onChange}
-        canEdit={canEdit && (!c.foundation || canAdjudicate)}
+        canEdit={c.foundation?.revision === "TDV-2026-11-23" ? canEdit : canEdit && (!c.foundation || canAdjudicate)}
+        canMark={canEdit && (!c.foundation || canAdjudicate)}
       />
       <div className="tdv-presence-state">
-        <TdvConditions character={c} onChange={onChange} canEdit={canEdit} />
+        <TdvConditions character={c} onChange={onChange} canEdit={canEdit} canMark={canEdit && (!c.foundation || canAdjudicate)} />
         {onInspectAnchor && <button type="button" className="tdv-anchor-shortcut" aria-label="Consultar Âncora" onClick={onInspectAnchor}>
           <span className="tdv-official-sign" style={{maskImage:"url(/icons/fio-mestre/ancora.svg)"}} aria-hidden="true" />
           <span>Âncora</span><strong>{c.foundation?.revision === "TDV-2026-11-23" ? c.face.anchor.element || "Por definir" : c.face.anchor.shaken ? "Abalada" : "Assentada"}</strong>

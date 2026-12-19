@@ -336,47 +336,74 @@ export async function verifyInstruments({
   const old = getRow().tdv2_data;
   resetCharacter({ ...old, resources: { pv: 0, pi: 0, pe: 0 }, critical: "Ativa", conditions: [] });
   await page.reload();
-  await page.getByRole("button", { name: "Morrendo: 1 de 3", exact: true }).waitFor();
-  assert(
-    (await page.getByRole("button", { name: /^Morrendo: [123] de 3$/ }).count()) === 3,
-    "Three physical risk markers",
-  );
-  assert(
-    (await page.getByRole("button", { name: /^Colapsando: [123] de 3$/ }).count()) === 3,
-    "Three identity risk markers",
-  );
-  assert(
-    (await page.getByRole("button", { name: /^Incapacitada/ }).count()) === 1,
-    "Automatic incapacitation",
-  );
-  assert(
-    (await page.locator(".tdv-condition-chip").filter({ hasText: "Colapsando" }).count()) === 1,
-    "Automatic collapse",
-  );
-  assert(
-    (await page.locator(".tdv-condition-chip").filter({ hasText: "Sucumbindo" }).count()) === 1,
-    "Effort state without a general penalty",
-  );
-  await top();
-  await geometry("instruments-zero");
-  if (role === "mestre" && [320, 1440].includes(width)) {
-    assert(
-      await page.getByRole("button", { name: "Morrendo: 1 de 3", exact: true }).isDisabled(),
-      "Zero PV alone is not a life threat",
-    );
-    for (const value of [1, 2, 3]) {
-      await page.getByRole("button", { name: `Colapsando: ${value} de 3`, exact: true }).click();
-      await saved(() => getRow().tdv2_data.crisisMarks?.collapse === value);
+  if (old.foundation?.revision === "TDV-2026-11-23") {
+    const risk = page.locator(".tdv-crisis-trackers");
+    const effort = risk.locator('[data-crisis="pe"]');
+    const identity = risk.locator('[data-crisis="pi"]');
+    await effort.getByRole("button", {name:"Entrar no extremo",exact:true}).waitFor();
+    assert(await risk.locator(".tdv-extreme-marks").count() === 0, "Marcas ocultas antes do reconhecimento");
+    assert((await effort.evaluate(el => getComputedStyle(el).getPropertyValue("--risk-rgb").trim())) === "91 239 147", "Sucumbindo conserva o verde do PE");
+    if (role === "mestre") {
+      await identity.getByRole("button",{name:"Entrar no extremo",exact:true}).click();
+      await saved(()=>getRow().tdv2_data.conditions.some(i=>i.name==="Colapsando" && i.extremeEntered===true));
+      assert(await identity.getByRole("button",{name:/^Colapsando: [123] de 3$/}).count() === 3,"Marcas somente após entrar");
+      await identity.getByRole("button",{name:"Colapsando: 1 de 3",exact:true}).click();
+      await saved(()=>getRow().tdv2_data.crisisMarks?.collapse === 1);
+      resetCharacter({...getRow().tdv2_data, resources:{...getRow().tdv2_data.resources,pi:1}});
+      await page.reload();
+      await identity.getByRole("button",{name:"Sair do extremo",exact:true}).click();
+      await saved(()=>getRow().tdv2_data.conditions.some(i=>i.name==="Desagregado" && i.grade===3));
+      assert(getRow().tdv2_data.crisisMarks.collapse===1,"Saída preserva Marcas");
     }
-    await geometry("instruments-risk-three");
-    assert(getRow().tdv2_data.critical !== "Morta", "Risk marks never declare death automatically");
-  }
-  if (role === "espectador") {
+    if (role === "espectador") {
+      assert(await effort.getByRole("button",{name:"Entrar no extremo",exact:true}).isDisabled(),"Consulta não reconhece Extremos");
+      assert(writes.length===0,"Consulta não grava");
+    }
+    await top();
+    await geometry("instruments-zero");
+  } else {
+    await page.getByRole("button", { name: "Morrendo: 1 de 3", exact: true }).waitFor();
     assert(
-      await page.getByRole("button", { name: "Morrendo: 1 de 3", exact: true }).isDisabled(),
-      "Readonly crisis marks",
+      (await page.getByRole("button", { name: /^Morrendo: [123] de 3$/ }).count()) === 3,
+      "Three physical risk markers",
     );
-    assert(writes.length === 0, "Readonly never writes");
+    assert(
+      (await page.getByRole("button", { name: /^Colapsando: [123] de 3$/ }).count()) === 3,
+      "Three identity risk markers",
+    );
+    assert(
+      (await page.getByRole("button", { name: /^Incapacitada/ }).count()) === 1,
+      "Automatic incapacitation",
+    );
+    assert(
+      (await page.locator(".tdv-condition-chip").filter({ hasText: "Colapsando" }).count()) === 1,
+      "Automatic collapse",
+    );
+    assert(
+      (await page.locator(".tdv-condition-chip").filter({ hasText: "Sucumbindo" }).count()) === 1,
+      "Effort state without a general penalty",
+    );
+    await top();
+    await geometry("instruments-zero");
+    if (role === "mestre" && [320, 1440].includes(width)) {
+      assert(
+        await page.getByRole("button", { name: "Morrendo: 1 de 3", exact: true }).isDisabled(),
+        "Zero PV alone is not a life threat",
+      );
+      for (const value of [1, 2, 3]) {
+        await page.getByRole("button", { name: `Colapsando: ${value} de 3`, exact: true }).click();
+        await saved(() => getRow().tdv2_data.crisisMarks?.collapse === value);
+      }
+      await geometry("instruments-risk-three");
+      assert(getRow().tdv2_data.critical !== "Morta", "Risk marks never declare death automatically");
+    }
+    if (role === "espectador") {
+      assert(
+        await page.getByRole("button", { name: "Morrendo: 1 de 3", exact: true }).isDisabled(),
+        "Readonly crisis marks",
+      );
+      assert(writes.length === 0, "Readonly never writes");
+    }
   }
   await context.close();
 }
