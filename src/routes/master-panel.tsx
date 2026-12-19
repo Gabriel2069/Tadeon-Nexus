@@ -3,7 +3,8 @@ import { MasterAppearance } from "@/components/master/master-appearance";
 import { masterAppearance } from "@/components/master/master-tone";
 import { FioIcon } from "@/components/sheet/fio-icon";
 import {
-  PreviousEdition, Tdv2CampaignPresences,
+  PreviousEdition,
+  Tdv2CampaignPresences,
   Tdv2EncounterPlan,
 } from "@/components/master/tdv2-campaign-presences";
 import { constitution, tdv2CharacterSchema, type TdvCharacter } from "@/lib/tdv2";
@@ -1292,16 +1293,16 @@ function InitiativePanel({ s, upd }: PanelProps) {
       "initiative_order",
       s.initiative_order.filter((e) => e.id !== id),
     );
-  const [clearing, setClearing] = useState(false);
+  const [clearRequest, setClearRequest] = useState<InitEntry[] | null>(null);
   const players = sorted.filter((entry) => entry.isPlayer).length;
 
   return (
     <Card className="tadeon-master-initiative p-4">
       <div className="tdv-master-caption">
         <h2 className="font-cinzel text-xl">Fila manual</h2>
-        <span>Jogadores · {players} / NPCs · {sorted.length - players}</span>
+        <span>Jogadores {players} · NPCs {sorted.length - players}</span>
       </div>
-      <p className="tdv-note mb-3">A iniciativa ordena esta fila. Use Salvar painel para guardar a ordem e os PV.</p>
+      <p className="tdv-note mb-3">Use Salvar painel para guardar a ordem de iniciativa e os PV.</p>
       <div className="tadeon-initiative-form">
         <div className="tadeon-initiative-form__name">
           <Label className="text-xs" htmlFor={`${fieldId}-name`}>
@@ -1311,7 +1312,7 @@ function InitiativePanel({ s, upd }: PanelProps) {
             value={name}
             onChange={(e) => setName(e.target.value)}
             id={`${fieldId}-name`}
-            placeholder="NPC, jogador..."
+            placeholder="Ex. Iria"
           />
         </div>
         <div className="tadeon-initiative-form__score">
@@ -1332,17 +1333,17 @@ function InitiativePanel({ s, upd }: PanelProps) {
           <Plus className="w-4 h-4" /> Jogador
         </Button>
         {sorted.length > 0 && (
-          <Button onClick={() => setClearing(true)} variant="ghost" className="text-destructive">
+          <Button onClick={() => setClearRequest(s.initiative_order)} variant="ghost" className="text-destructive">
             Limpar
           </Button>
         )}
       </div>
 
-      {clearing && sorted.length > 0 && (
+      {clearRequest === s.initiative_order && sorted.length > 0 && (
         <div className="tdv-master-confirm" role="group" aria-label="Limpar fila manual">
           <p>Retirar todos os nomes da fila manual? A rodada permanece intacta.</p>
-          <Button variant="outline" onClick={() => setClearing(false)}>Cancelar</Button>
-          <Button variant="destructive" onClick={() => { upd("initiative_order", []); setClearing(false); }}>Limpar fila</Button>
+          <Button variant="outline" onClick={() => setClearRequest(null)}>Cancelar</Button>
+          <Button variant="destructive" onClick={() => { upd("initiative_order", []); setClearRequest(null); }}>Limpar fila</Button>
         </div>
       )}
       <div className="mt-4 space-y-1.5">
@@ -1365,6 +1366,7 @@ function InitiativePanel({ s, upd }: PanelProps) {
                 className="h-8 min-w-0"
                 aria-label={`Nome de ${e.name || "participante"}`}
               />
+              <label className="tdv-order-number"><span>Inic.</span>
               <Input
                 type="number"
                 value={e.init}
@@ -1372,6 +1374,8 @@ function InitiativePanel({ s, upd }: PanelProps) {
                 aria-label={`Iniciativa de ${e.name || "participante"}`}
                 className="h-8 min-w-0 text-center"
               />
+              </label>
+              <label className="tdv-order-number"><span>PV</span>
               <Input
                 type="number"
                 value={e.pv}
@@ -1380,6 +1384,7 @@ function InitiativePanel({ s, upd }: PanelProps) {
                 aria-label={`PV de ${e.name || "participante"}`}
                 placeholder="PV"
               />
+              </label>
               <span
                 className={`text-[10px] px-1.5 py-0.5 rounded ${e.isPlayer ? "bg-emerald-500/20 text-emerald-400" : "bg-red-500/20 text-red-400"}`}
               >

@@ -554,7 +554,7 @@ function TdvMasterWorkspace({ embedded, initialTab, initiative }: { initiative?:
           <p className="tdv-note">Escolha uma ficha pronta para incluir na rodada. Copiar para a fila leva apenas o nome e os PV atuais, com iniciativa zero. As duas ordens são independentes.</p>
           <MasterChoice
             label="Incluir ficha na rodada" value="" disabled={!available.length}
-            options={[{value:"", label:available.length ? "Incluir ficha na rodada" : "Nenhuma outra ficha pronta",disabled:true}, ...available.map(row => ({value:row.id,label:row.name}))]}
+            options={[{value:"", label:available.length ? "Incluir na rodada" : "Sem outra ficha",disabled:true}, ...available.map(row => ({value:row.id,label:row.name}))]}
             onChange={(id) => { const row = available.find(r => r.id === id); if (row) addParticipant(row); }}
           />
           <div className="tdv-turn-grid">

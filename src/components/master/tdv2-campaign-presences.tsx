@@ -18,6 +18,7 @@ import {
   presenceMagnitude,
   presenceMold,
   selectPresenceMold,
+  threatBudget,
 } from "@/lib/tdv2-presence";
 import type { MasterNpc, MasterThreat } from "@/lib/master-data";
 export interface CampaignRules {
@@ -248,16 +249,28 @@ export function Tdv2EncounterPlan({
     ...npcs.map((item) => ({ item, prefix: "NPCs:" })),
     ...threats.map((item) => ({ item, prefix: "Ameaças:" })),
   ].flatMap(({ item, prefix }) => {
-    const magnitude = item.tdv2 && presenceMagnitude(item.tdv2);
-    return magnitude && selected.includes(prefix + item.id)
-      ? [
-          {
-            id: prefix + item.id,
-            label: (item.name || "Sem nome") + " · " + MAGNITUDES[magnitude - 1],
-            magnitude,
-          },
-        ]
-      : [];
+    if (!item.tdv2 || !selected.includes(prefix + item.id)) return [];
+    const magnitude = presenceMagnitude(item.tdv2);
+    const budget = threatBudget(item.tdv2);
+    if (!magnitude || !budget) return [];
+    const current = item.tdv2.fields["PP atuais"] ?? "";
+    const hasCurrent = /^[0-9]+$/.test(current) && Number(current) <= budget.maximum;
+    const pp = hasCurrent ? Number(current) : budget.maximum;
+    const source = hasCurrent ? "PP atuais" : "PP máximos";
+    return [
+      {
+        id: prefix + item.id,
+        label: [
+          item.name || "Sem nome",
+          MAGNITUDES[magnitude - 1],
+          pp + " " + source,
+          "Guarda " + budget.guardTotal,
+        ].join(" · "),
+        magnitude,
+        pp,
+        guard: budget.guardTotal,
+      },
+    ];
   });
   const toggle = (keys: string[]) =>
     setSelected((previous) => {

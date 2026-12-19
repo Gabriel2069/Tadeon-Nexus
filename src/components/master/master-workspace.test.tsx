@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { Tdv2EncounterPlan } from "./tdv2-campaign-presences";
+import { createEmptyThreat } from "@/lib/master-data";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { DashboardHub } from "./master-overview";
@@ -85,4 +87,45 @@ it("offers every enabled destination in the compact chooser and preserves select
   );
   fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
   expect(await screen.findByRole("option", { name: "Arquivos" })).toBeTruthy();
+});
+
+it("keeps the encounter temporary and copies current PP and Guard only on request", () => {
+  const change = vi.fn();
+  const threat = createEmptyThreat();
+  threat.id = "same";
+  threat.name = "Limiar";
+  threat.tdv2 = {
+    kind: "Ameaça",
+    fields: {
+      Molde: "Ameaça",
+      "Magnitude vigente": "IV",
+      "Compras de Guarda": "1",
+      "PP atuais": "7",
+    },
+  };
+  render(
+    <Tdv2EncounterPlan
+      players={[{ id: "same", name: "Iria" }]}
+      npcs={[]}
+      threats={[threat]}
+      notes="Registro"
+      onChange={change}
+      reference={<div>Arquivo</div>}
+    />,
+  );
+  const button = (name: string) => screen.getByRole("button", { name });
+  fireEvent.click(button("Limiar"));
+  expect(button("Iria").getAttribute("aria-pressed")).toBe("false");
+  const number = (label: string) => (screen.getByLabelText(label) as HTMLInputElement).value;
+  expect(number("Magnitude de referência")).toBe("20");
+  fireEvent.click(button("Limiar · IV · 7 PP atuais · Guarda 10"));
+  expect(number("Magnitude de referência")).toBe("4");
+  expect(number("PP a superar")).toBe("7");
+  expect(number("Guarda do alvo")).toBe("10");
+  expect(change).not.toHaveBeenCalled();
+  fireEvent.click(button("Anotar hipótese no plano"));
+  expect(change).toHaveBeenCalledWith(
+    expect.stringContaining("Registro\n\nTraçado · Limiar\nMagnitude 4 · 7 PP · Guarda 10"),
+  );
+  expect(screen.queryByText("Arquivo")).toBeNull();
 });

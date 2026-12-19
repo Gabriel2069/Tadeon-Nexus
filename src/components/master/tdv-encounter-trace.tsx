@@ -15,7 +15,7 @@ export function TdvEncounterTrace({
   onChange,
 }: {
   participants: string[];
-  targets?: { id: string; label: string; magnitude: number }[];
+  targets?: { id: string; label: string; magnitude: number; pp: number; guard: number }[];
   notes: string;
   onChange: (value: string) => void;
 }) {
@@ -39,8 +39,7 @@ export function TdvEncounterTrace({
     accessible,
     pp,
   });
-  const calibrate = (m: number) => {
-    const next = threatFrame(m);
+  const calibrate = (m: number, next: { pp: number; guard: number } = threatFrame(m)) => {
     setMagnitude(m);
     setPp(next.pp);
     setGuard(next.guard);
@@ -67,9 +66,13 @@ export function TdvEncounterTrace({
       </header>
       {targets.length > 0 && (
         <div className="tdv-actions tdv-trace-targets">
-          <span>Usar Magnitude, PP e Guarda de referência</span>
+          <span>Copiar os valores da ameaça para esta hipótese</span>
           {targets.map((target) => (
-            <Button key={target.id} variant="outline" onClick={() => calibrate(target.magnitude)}>
+            <Button
+              key={target.id}
+              variant="outline"
+              onClick={() => calibrate(target.magnitude, target)}
+            >
               {target.label}
             </Button>
           ))}
@@ -82,7 +85,7 @@ export function TdvEncounterTrace({
             min={1}
             max={20}
             value={magnitude}
-            onChange={calibrate}
+            onChange={(value) => calibrate(value)}
           />
           <TdvNumber label="PP a superar" max={10000} value={pp} onChange={setPp} />
           <TdvNumber label="Guarda do alvo" min={1} max={100} value={guard} onChange={setGuard} />

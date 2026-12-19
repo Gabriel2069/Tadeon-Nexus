@@ -2820,9 +2820,13 @@ details.tadeon-utility-note { padding-block: .35rem; }
 .tadeon-initiative-form > button { min-height: 44px; }
 .tadeon-initiative-form > button:last-child:nth-of-type(3) { grid-column: 1 / -1; justify-self: end; }
 @media (max-width: 1023px) {
-  .tadeon-initiative-form { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  .tadeon-initiative-form__name { grid-column: 1 / -1; }
+  .tadeon-initiative-form { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .tadeon-initiative-form > button { min-width: 0; padding-inline: .4rem; }
+}
+@media (max-width: 370px) {
+  .tadeon-initiative-form > button:not(:last-child:nth-of-type(3)) { gap: .2rem; font-size: .82rem; }
+  .tadeon-initiative-form > button svg { width: .85rem; }
+  .tadeon-initiative-form__name input { padding-inline: .45rem; }
 }
 
 .tdv-creation-head { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: .65rem; width: 100%; }
@@ -3125,6 +3129,8 @@ details.tadeon-utility-note { padding-block: .35rem; }
 .tadeon-master-initiative-row[data-side="player"] { border-inline-start: 2px solid #8cd8b3; }
 .tadeon-master-initiative-row[data-side="npc"] { border-inline-start: 2px solid #f18e9f; }
 .tadeon-master-initiative-row input { width: 100%; }
+.tdv-order-number { display: grid; gap: .2rem; min-width: 0; text-align: center; font: .72rem/1.3 var(--font-mono); color: var(--master-tool-light); }
+.tdv-order-number input { padding-inline: .25rem; color: var(--foreground); }
 .tadeon-master-initiative-row input[type="number"] { font-variant-numeric: tabular-nums; }
 
 .tdv-master-operation { --master-ink: var(--master-tool-ink); }
@@ -3207,8 +3213,8 @@ details.tadeon-utility-note { padding-block: .35rem; }
 @media (max-width: 600px) {
   .tadeon-master-initiative-row { grid-template-columns: 2rem minmax(0,1fr) minmax(2.5rem,3.5rem) auto; }
   .tadeon-master-initiative-row > input:nth-of-type(1) { grid-column: 2 / 5; }
-  .tadeon-master-initiative-row > input:nth-of-type(2) { grid-column: 2; }
-  .tadeon-master-initiative-row > input:nth-of-type(3) { grid-column: 3; }
+  .tadeon-master-initiative-row > label:first-of-type { grid-column: 2; }
+  .tadeon-master-initiative-row > label:last-of-type { grid-column: 3; }
   .tadeon-master-initiative-row > span:nth-last-child(2) { grid-column: 1; grid-row: 2; text-align: center; }
   .tadeon-master-initiative-row > button:last-child { grid-column: 4; grid-row: 2; justify-self: end; }
   .tadeon-master-sheet-card__attributes [data-matrix] > div:first-child { font-size: .65rem; }
