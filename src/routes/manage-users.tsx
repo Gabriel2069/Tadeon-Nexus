@@ -1,5 +1,5 @@
 import { PageHeader } from "@/components/page-header";
-import { UTILITY_AREAS } from "@/lib/utility-areas";
+import { UTILITY_AREAS, utilitySearchKey } from "@/lib/utility-areas";
 import { UtilitySummary } from "@/components/utility-summary";
 import { Input } from "@/components/ui/input";
 import { createLatestRequestGate } from "@/lib/latest-request";
@@ -157,15 +157,35 @@ function ManageUsersPageContent() {
     espectador: "Espectador",
   };
   const icons: Record<AppRole, typeof Crown> = { mestre: Crown, jogador: Swords, espectador: Eye };
+  const search = utilitySearchKey(query);
   const filtered = rows.filter(
     (row) =>
       (roleFilter === "all" || row.role === roleFilter) &&
-      `${row.full_name ?? ""} ${row.email ?? ""}`
-        .toLocaleLowerCase("pt-BR")
-        .includes(query.trim().toLocaleLowerCase("pt-BR")),
+      utilitySearchKey(`${row.full_name ?? ""} ${row.email ?? ""}`).includes(search),
   );
-  const count = (role: AppRole) =>
-    loading || loadError ? "--" : rows.filter((row) => row.role === role).length;
+  const resetFilters = () => {
+    setQuery("");
+    setRoleFilter("all");
+  };
+  const roleSummary = (role: AppRole, label: string, detail: string) => {
+    const count = rows.filter((row) => row.role === role).length;
+    const ready = !loading && !loadError;
+    return {
+      label,
+      detail,
+      icon: icons[role],
+      tone: role,
+      value: ready ? count : "··",
+      ratio: ready && rows.length ? count / rows.length : undefined,
+      action: ready
+        ? {
+            name: `Filtrar por ${label.toLowerCase()}`,
+            pressed: roleFilter === role,
+            run: () => setRoleFilter(roleFilter === role ? "all" : role),
+          }
+        : undefined,
+    };
+  };
   return (
     <div data-page-layout className="tadeon-page tadeon-route-users space-y-6">
       <PageHeader
@@ -176,21 +196,9 @@ function ManageUsersPageContent() {
       />
       <UtilitySummary
         items={[
-          {
-            label: "Mestres",
-            value: count("mestre"),
-            detail: "Administração e condução da campanha",
-          },
-          {
-            label: "Jogadores",
-            value: count("jogador"),
-            detail: "Participação e fichas da personagem",
-          },
-          {
-            label: "Espectadores",
-            value: count("espectador"),
-            detail: "Consulta conforme as permissões disponíveis",
-          },
+          roleSummary("mestre", "Mestres", "Gestão da campanha"),
+          roleSummary("jogador", "Jogadores", "Personagens e fichas"),
+          roleSummary("espectador", "Espectadores", "Acesso de leitura"),
         ]}
       />
       <div className="tadeon-utility-toolbar">
@@ -207,10 +215,10 @@ function ManageUsersPageContent() {
           <SelectTrigger className="w-full sm:w-44" aria-label="Filtrar por papel">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="tadeon-role-menu">
             <SelectItem value="all">Todos os papéis</SelectItem>
             {Object.entries(labels).map(([value, label]) => (
-              <SelectItem key={value} value={value}>
+              <SelectItem key={value} value={value} data-utility-tone={value}>
                 {label}
               </SelectItem>
             ))}
@@ -226,13 +234,20 @@ function ManageUsersPageContent() {
           Atualizar
         </Button>
       </div>
-      <p role="status" className="text-sm text-muted-foreground">
-        {loading
-          ? "Carregando usuários…"
-          : loadError
-            ? "Lista indisponível"
-            : `${filtered.length} de ${rows.length} pessoas`}
-      </p>
+      <div className="tadeon-utility-results">
+        <p role="status" className="text-sm text-muted-foreground">
+          {loading
+            ? "Carregando usuários…"
+            : loadError
+              ? "Lista indisponível"
+              : `${filtered.length} de ${rows.length} pessoas`}
+        </p>
+        {!loading && !loadError && filtered.length > 0 && (query || roleFilter !== "all") && (
+          <Button variant="ghost" size="sm" onClick={resetFilters}>
+            Limpar filtros
+          </Button>
+        )}
+      </div>
       {loading ? (
         <Card family="archive" className="grid min-h-48 place-items-center">
           <Loader2 className="h-7 w-7 animate-spin" aria-label="Carregando" />
@@ -254,14 +269,7 @@ function ManageUsersPageContent() {
             {rows.length ? "Nenhuma pessoa encontrada" : "Nenhum usuário cadastrado"}
           </h2>
           {rows.length > 0 && (
-            <Button
-              variant="outline"
-              className="mt-4"
-              onClick={() => {
-                setQuery("");
-                setRoleFilter("all");
-              }}
-            >
+            <Button variant="outline" className="mt-4" onClick={resetFilters}>
               Limpar filtros
             </Button>
           )}
@@ -277,10 +285,16 @@ function ManageUsersPageContent() {
                 key={row.id}
                 className="tadeon-user-row"
                 data-user-role={row.role}
+                data-utility-tone={row.role}
               >
                 <div className="tadeon-user-row__identity">
                   <span className="tadeon-user-row__sigil" aria-hidden>
-                    {(row.full_name || row.email || "?").trim().charAt(0).toUpperCase()}
+                    {(row.full_name?.trim() || row.email || "?")
+                      .split(/\s+/)
+                      .filter((_, i, parts) => i === 0 || i === parts.length - 1)
+                      .map((part) => part.charAt(0))
+                      .join("")
+                      .toLocaleUpperCase("pt-BR")}
                   </span>
                   <div className="min-w-0">
                     <p className="break-words font-medium">
@@ -298,7 +312,7 @@ function ManageUsersPageContent() {
                   </div>
                 </div>
                 <div className="tadeon-user-row__access">
-                  <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden />
                   <Select
                     value={row.role}
                     disabled={isSelf || Boolean(busyId)}
@@ -312,9 +326,9 @@ function ManageUsersPageContent() {
                     >
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="tadeon-role-menu">
                       {Object.entries(labels).map(([value, label]) => (
-                        <SelectItem key={value} value={value}>
+                        <SelectItem key={value} value={value} data-utility-tone={value}>
                           {label}
                         </SelectItem>
                       ))}
@@ -342,7 +356,10 @@ function ManageUsersPageContent() {
           if (!open && !busyId) setPending(null);
         }}
       >
-        <AlertDialogContent>
+        <AlertDialogContent
+          className="tadeon-utility-dialog"
+          data-utility-tone={pending?.role ?? "danger"}
+        >
           <AlertDialogHeader>
             <AlertDialogTitle>
               {pending?.role ? "Alterar papel de acesso?" : "Excluir conta permanentemente?"}
@@ -364,6 +381,18 @@ function ManageUsersPageContent() {
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {pending && (
+            <div className="tadeon-utility-review">
+              <span>{pending.user.email || pending.user.full_name || pending.user.id}</span>
+              <strong data-utility-tone={pending.user.role}>{labels[pending.user.role]}</strong>
+              {pending.role && (
+                <>
+                  <span aria-hidden>→</span>
+                  <strong data-utility-tone={pending.role}>{labels[pending.role]}</strong>
+                </>
+              )}
+            </div>
+          )}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={Boolean(busyId)}>Cancelar</AlertDialogCancel>
             <AlertDialogAction

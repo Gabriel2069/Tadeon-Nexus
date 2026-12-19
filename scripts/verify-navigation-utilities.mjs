@@ -134,6 +134,12 @@ try {
   }
   await page.emulateMedia({reducedMotion:"reduce"});
   if (process.env.NEXUS_AUDIT_SCOPE === "navigation") { await geometry("navigation"); await page.getByRole("button",{name:"Limpar cópia local",exact:true}).click();await page.getByRole("button",{name:"Cancelar",exact:true}).click();await context.close();continue; }
+  await page.getByRole("button", {name:"Filtrar fichas com detalhes"}).click();
+  assert(await page.locator(".tadeon-offline-folio").count() === 1, "Summary-only sheets stay out of details");
+  await page.getByRole("searchbox").fill("tecela");
+  assert(await page.getByText("A guardiã local", {exact:true}).isVisible(), "Occupation search ignores accents");
+  await page.getByRole("button", {name:"Mostrar todas as fichas"}).click();
+  assert(await page.locator(".tadeon-offline-folio").count() === 2, "Reset restores the archive");
   await page.getByRole("searchbox").fill("cronista");assert(await page.getByText("O cronista",{exact:true}).isVisible(),"Offline search must match");assert(!(await page.getByText("A guardiã local",{exact:true}).count()),"Offline search filters");
   await page.getByRole("button",{name:"Limpar cópia local",exact:true}).click();await page.getByRole("button",{name:"Cancelar",exact:true}).click();
   await page.getByRole("searchbox").fill("");assert(await page.getByText("A guardiã local",{exact:true}).isVisible(),"Cancel must retain offline cache");
@@ -175,11 +181,20 @@ await page.getByText("Cronista",{exact:true}).waitFor();
   await page.goto(`http://127.0.0.1:${port}/nexus-tools`);await page.getByRole("heading",{name:"Backup e diagnóstico",level:1}).waitFor();
   await page.getByText("Nenhum ponto de restauração criado neste navegador.",{exact:true}).waitFor();await geometry("backup-empty");
   await page.getByLabel("Nome do ponto de restauração").fill("Antes da sessão de exemplo");await page.getByRole("button",{name:"Criar ponto",exact:true}).click();await page.getByText("Antes da sessão de exemplo",{exact:true}).waitFor();
+  await page.getByRole("searchbox").fill("sessao");
+  assert(await page.getByText("Antes da sessão de exemplo",{exact:true}).isVisible(), "Backup search ignores accents");
+  await page.getByRole("searchbox").fill("ausente");
+  await page.getByText("Nenhum ponto encontrado",{exact:true}).waitFor();
+  await page.getByRole("button",{name:"Limpar busca",exact:true}).click();
   await page.getByRole("button",{name:"Revisar cópia",exact:true}).click();await page.getByRole("alertdialog").waitFor();await geometry("backup-review");await page.getByRole("button",{name:"Cancelar",exact:true}).click();
   const download=page.waitForEvent("download");await page.getByRole("button",{name:"Baixar ponto",exact:true}).click();const file=await download;assert(file.suggestedFilename().endsWith(".json"),"Backup download filename");
   await page.locator('input[type="file"]').setInputFiles({name:"invalid.json",mimeType:"application/json",buffer:Buffer.from('{"app":"Other"}')});assert(!(await page.getByRole("alertdialog").count()),"Invalid imports never reach merge review");
   await page.getByRole("button",{name:"Excluir ponto",exact:true}).click();await page.getByRole("button",{name:"Cancelar",exact:true}).click();assert(await page.getByText("Antes da sessão de exemplo",{exact:true}).isVisible(),"Cancel keeps snapshot");
   await page.getByRole("tab",{name:"Diagnóstico",exact:true}).click();await page.getByRole("button",{name:"Verificar novamente"}).waitFor();await geometry("diagnostics");
+  await page.getByRole("button", {name:/^Falhas /}).click();
+  assert(await page.locator(".tadeon-diagnostic-record:not([data-diagnostic-level=error])").count() === 0, "Filter keeps only failed checks");
+  await page.getByRole("button",{name:"Ir para importação"}).click();
+  await page.locator("#local-import:focus").waitFor();
   assert(writes===0,"Utility verification must never write a production backend");await context.close();
  }
 } finally {writeFileSync(`${root}/results.json`,JSON.stringify(results,null,2));await browser.close();try{process.kill(-server.pid,"SIGTERM");}catch{/*already stopped*/}}

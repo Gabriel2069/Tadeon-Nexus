@@ -156,11 +156,15 @@
 }
 
 /* Section depth: foreground comes forward as the user scrolls into it. */
+/* Keep administrative targets still, including when a dialog returns focus. */
+.tadeon-page:where(.tadeon-route-users, .tadeon-route-offline, .tadeon-route-tools) {
+  --utility-rest-animation: none;
+}
 .tadeon-page > * {
   --tadeon-depth-index: var(--tadeon-index, 0);
   animation:
     tadeon-reveal 520ms cubic-bezier(.23,1,.32,1) both,
-    tadeon-depth-rest 9s ease-in-out infinite alternate;
+    var(--utility-rest-animation, tadeon-depth-rest 9s ease-in-out infinite alternate);
   animation-delay: calc(var(--tadeon-depth-index) * 42ms), calc(var(--tadeon-depth-index) * 70ms + 700ms);
 }
 

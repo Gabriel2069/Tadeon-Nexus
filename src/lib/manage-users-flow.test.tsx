@@ -110,3 +110,21 @@ it("requires confirmation for role changes and keeps the previous role after can
   await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   expect(trigger.textContent).toContain("Jogador");
 });
+
+it("combines a role shortcut with an accent-insensitive search without changing access", async () => {
+  render(<ManageUsersPage />);
+  await screen.findByText("Guardiã");
+  const players = screen.getByRole("button", { name: "Filtrar por jogadores" });
+  fireEvent.click(players);
+  expect(players.getAttribute("aria-pressed")).toBe("true");
+  expect(screen.queryByText("Cronista")).toBeNull();
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "  GUARDIA  " } });
+  expect(screen.getByText("Guardiã")).toBeTruthy();
+  fireEvent.click(players);
+  expect(players.getAttribute("aria-pressed")).toBe("false");
+  expect(screen.queryByText("Cronista")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Limpar filtros" }));
+  expect(screen.getByText("Cronista")).toBeTruthy();
+  expect(mock.change).not.toHaveBeenCalled();
+  expect(mock.remove).not.toHaveBeenCalled();
+});
