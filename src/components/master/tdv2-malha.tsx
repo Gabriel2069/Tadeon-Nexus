@@ -1,7 +1,8 @@
+import { MasterFieldChoice as TdvSelect } from "./master-choice";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { TdvAction, TdvInscription, TdvSelect, TdvNumber } from "@/components/sheet/tdv2-fields";
+import { TdvAction, TdvInscription, TdvNumber } from "@/components/sheet/tdv2-fields";
 import { BRANCHES, BRANCH_FIELDS, searchShadow, type TdvOperation } from "@/lib/tdv2-operations";
 import { uid } from "@/lib/tdv2";
 

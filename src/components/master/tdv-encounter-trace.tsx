@@ -1,6 +1,7 @@
+import { MasterFieldChoice as TdvSelect } from "./master-choice";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { TdvSelect, TdvNumber, TdvCheck } from "@/components/sheet/tdv2-fields";
+import { TdvNumber, TdvCheck } from "@/components/sheet/tdv2-fields";
 import { DICE } from "@/lib/tdv2";
 import { threatFrame, traceDirectEncounter } from "@/lib/tdv-encounter-trace";
 
@@ -9,10 +10,12 @@ const dice = DICE.map((n) => `d${n}`);
 
 export function TdvEncounterTrace({
   participants,
+  targets = [],
   notes,
   onChange,
 }: {
   participants: string[];
+  targets?: { id: string; label: string; magnitude: number }[];
   notes: string;
   onChange: (value: string) => void;
 }) {
@@ -36,7 +39,18 @@ export function TdvEncounterTrace({
     accessible,
     pp,
   });
-  const reading = rounds === null ? "Sem acesso por dano direto" : `${fmt.format(rounds)} rodadas`;
+  const calibrate = (m: number) => {
+    const next = threatFrame(m);
+    setMagnitude(m);
+    setPp(next.pp);
+    setGuard(next.guard);
+  };
+  const reading =
+    rounds === null
+      ? accessible
+        ? "Sem dano direto previsto"
+        : "Alvo fora de alcance"
+      : `${fmt.format(rounds)} rodadas`;
   const snapshot = [
     `Traçado · ${participants.length ? participants.join(", ") : "hipótese de preparação"}`,
     `Magnitude ${magnitude} · ${pp} PP · Guarda ${guard} · redução ${reduction} · ${accessible ? "alvo acessível" : "alvo inacessível"}`,
@@ -51,6 +65,16 @@ export function TdvEncounterTrace({
           Ameaça de Magnitude XX.
         </p>
       </header>
+      {targets.length > 0 && (
+        <div className="tdv-actions tdv-trace-targets">
+          <span>Usar Magnitude, PP e Guarda de referência</span>
+          {targets.map((target) => (
+            <Button key={target.id} variant="outline" onClick={() => calibrate(target.magnitude)}>
+              {target.label}
+            </Button>
+          ))}
+        </div>
+      )}
       <div className="tdv-trace-bench">
         <div className="tdv-grid">
           <TdvNumber
@@ -58,12 +82,7 @@ export function TdvEncounterTrace({
             min={1}
             max={20}
             value={magnitude}
-            onChange={(m) => {
-              const next = threatFrame(m);
-              setMagnitude(m);
-              setPp(next.pp);
-              setGuard(next.guard);
-            }}
+            onChange={calibrate}
           />
           <TdvNumber label="PP a superar" max={10000} value={pp} onChange={setPp} />
           <TdvNumber label="Guarda do alvo" min={1} max={100} value={guard} onChange={setGuard} />
@@ -111,6 +130,19 @@ export function TdvEncounterTrace({
               rodada
             </span>
           </output>
+          {pp > 0 && (
+            <div className="tdv-trace-coverage">
+              <span>
+                Após uma rodada · {fmt.format(Math.max(0, pp - dpr))} de {pp} PP restantes
+              </span>
+              <meter
+                min={0}
+                max={pp}
+                value={Math.max(0, pp - dpr)}
+                aria-label="PP restantes previstos após uma rodada"
+              />
+            </div>
+          )}
           <p>
             {rounds === null
               ? "Considere outro acesso, um Ponto Crítico, negociação ou retirada."

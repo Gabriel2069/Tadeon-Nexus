@@ -1,3 +1,4 @@
+import { MasterFieldChoice as TdvSelect, MasterChoice } from "./master-choice";
 import { FioIcon } from "@/components/sheet/fio-icon";
 import { TdvMalha } from "./tdv2-malha";
 import { useState } from "react";
@@ -8,7 +9,6 @@ import {
   TdvDisclosure,
   TdvField,
   TdvNumber,
-  TdvSelect,
   TdvCheck,
 } from "@/components/sheet/tdv2-fields";
 import {
@@ -130,18 +130,10 @@ function OperationEditor({
         />
         <div className="tdv-field">
           <label htmlFor={`pressure-${o.id}`}>Frente de Pressão associada</label>
-          <select
-            id={`pressure-${o.id}`}
-            value={o.pressureId}
-            onChange={(e) => onChange({ ...o, pressureId: e.target.value })}
-          >
-            <option value="">Sem frente associada</option>
-            {pressures.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name} · {p.value}/4
-              </option>
-            ))}
-          </select>
+          <MasterChoice id={`pressure-${o.id}`} label="Frente de Pressão associada" value={o.pressureId ?? ""}
+            onChange={(pressureId) => onChange({ ...o, pressureId })}
+            options={[{value:"", label:"Sem frente associada"}, ...pressures.map(p => ({value:p.id, label:`${p.name} · ${p.value}/4`}))]}
+          />
         </div>
       </div>
       {o.computation && (
@@ -341,19 +333,9 @@ export function TdvPhysicalResolution({
       </p>
       <div className="tdv-field">
         <label htmlFor="tdv-physical-target">Personagem afetada</label>
-        <select
-          id="tdv-physical-target"
-          value={target}
-          onChange={(e) => setTarget(e.target.value)}
-          disabled={busy}
-        >
-          <option value="">Escolher ficha TdV II</option>
-          {roster.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.name}
-            </option>
-          ))}
-        </select>
+        <MasterChoice id="tdv-physical-target" label="Personagem afetada" value={target} onChange={setTarget} disabled={busy}
+          options={[{value:"", label:"Escolher ficha TdV II"}, ...roster.map(r => ({value:r.id,label:r.name}))]}
+        />
       </div>
       {row && (
         <p>

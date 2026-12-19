@@ -1,3 +1,4 @@
+import { MasterFieldChoice as TdvSelect, MasterChoice } from "./master-choice";
 import { TdvPresenceFields, TdvPresenceScale } from "./tdv2-presence-fields";
 import { MOLDS, presenceMold, selectPresenceMold } from "@/lib/tdv2-presence";
 import { MasterAppearance } from "./master-appearance";
@@ -34,7 +35,6 @@ import {
   TdvCheck,
   TdvField,
   TdvNumber,
-  TdvSelect,
 } from "@/components/sheet/tdv2-sheet";
 import { useMasterDraft } from "./use-master-draft";
 import {
@@ -95,19 +95,26 @@ function MasterParticipantReserves({ character }: { character?: TdvCharacter }) 
   );
 }
 type RosterRow = { id: string; name: string; tdv2_data: TdvCharacter; updated_at: string };
+type InitiativeBridge = {
+  queue: readonly { name: string; isPlayer: boolean }[];
+  onAdd: (row: { name: string; pv: number }) => void;
+};
+
 export function Tdv2MasterPanel({
+  initiative,
   embedded = false,
   initialTab = "scene",
 }: {
+  initiative?: InitiativeBridge;
   embedded?: boolean;
   initialTab?: string;
 }) {
   const { user, role } = useAuth();
   return (
-    <TdvMasterWorkspace key={`${user?.id}:${role}`} embedded={embedded} initialTab={initialTab} />
+    <TdvMasterWorkspace key={`${user?.id}:${role}`} initiative={initiative} embedded={embedded} initialTab={initialTab} />
   );
 }
-function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initialTab: string }) {
+function TdvMasterWorkspace({ embedded, initialTab, initiative }: { initiative?: InitiativeBridge; embedded: boolean; initialTab: string }) {
   const { user, role } = useAuth();
   const [error, setError] = useState<string | null>(null),
     [loading, setLoading] = useState(true),
@@ -270,6 +277,10 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
       toast.error((e as Error).message);
     }
   };
+  const turns = s.participants.map((original) =>
+    reconcileParticipantEconomy(original, roster.find((row) => row.id === original.sheetId)?.tdv2_data)
+  );
+  const available = roster.filter((row) => row.tdv2_data.ready && !turns.some((turn) => turn.sheetId === row.id));
   const addParticipant = (row: RosterRow) => {
     if (s.participants.some((p) => p.sheetId === row.id)) return;
     const c = constitution(row.tdv2_data), economy = ordinaryRoundEconomy(row.tdv2_data);
@@ -438,8 +449,12 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
       }
     >
       {embedded ? (
-        <div className="tdv-actions">
-          {!embedded && <WorkspaceActions workspace="/master-panel" />}
+        <div className="tdv-actions tdv-master-storage-strip" role="group" aria-label="Salvamento da condução">
+          <div>
+            <strong>Condução TdV II</strong>
+            <p>Cena, rodada, operações e Pressão têm salvamento próprio.</p>
+            {s.tabletopSceneId && <small>Destino dos contadores na Mesa · {scenes.find(scene => scene.id === s.tabletopSceneId)?.name || "Confira a cena vinculada"}</small>}
+          </div>
           <SaveStatus
             state={
               draft.error ? "error" : draft.saving ? "saving" : draft.dirty ? "pending" : "saved"
@@ -530,6 +545,37 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
           </div>
         </div>
       )}
+      {initiative && tab === "scene" && (
+        <section className="tdv-turn-overview" aria-label="Rodada em foco">
+          <div className="tdv-master-caption">
+            <h2 className="font-cinzel text-xl">Rodada {s.round}</h2>
+            <Button variant="outline" onClick={() => document.getElementById("tdv-round-phases")?.focus()}>Ir às etapas</Button>
+          </div>
+          <p className="tdv-note">Escolha uma ficha pronta para incluir na rodada. Copiar para a fila leva apenas o nome e os PV atuais, com iniciativa zero. As duas ordens são independentes.</p>
+          <MasterChoice
+            label="Incluir ficha na rodada" value="" disabled={!available.length}
+            options={[{value:"", label:available.length ? "Incluir ficha na rodada" : "Nenhuma outra ficha pronta",disabled:true}, ...available.map(row => ({value:row.id,label:row.name}))]}
+            onChange={(id) => { const row = available.find(r => r.id === id); if (row) addParticipant(row); }}
+          />
+          <div className="tdv-turn-grid">
+            {turns.map((turn) => {
+              const character = roster.find(row => row.id === turn.sheetId)?.tdv2_data;
+              const queued = initiative.queue.some(entry => entry.isPlayer && entry.name.trim() === turn.name.trim());
+              return <div key={turn.id} className="tdv-turn-card">
+                <button type="button" onClick={() => document.getElementById("tdv-turn-" + turn.id)?.focus()} aria-label={"Ir à atuação de " + turn.name}>
+                  <strong>{turn.name}</strong>
+                  <span>{turn.position}</span>
+                  <span><FioIcon name="Impulso" /> Impulsos · {turn.impulses}</span>
+                  <span><FioIcon name="Resposta" /> {turn.response ? "Resposta disponível" : turn.ordinaryResponse === false ? "Sem Resposta ordinária" : "Resposta usada"}</span>
+                </button>
+                <Button variant="outline" disabled={!character || queued || !turn.name.trim()} onClick={() => character && initiative.onAdd({name:turn.name.trim(),pv:character.resources.pv})}>
+                  {queued ? "Nome já na fila" : !character ? "Ficha indisponível" : "Copiar para a fila"}
+                </Button>
+              </div>;
+            })}
+          </div>
+        </section>
+      )}
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="tdv-tabs">
           <TabsTrigger value="scene">Cena e rodada</TabsTrigger>
@@ -565,18 +611,11 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
           <Section id="tdv-master-public-round" title="Rodada pública na Mesa">
             <div className="tdv-field">
               <label htmlFor="tdv-public-scene">Cena que recebe os contadores</label>
-              <select
-                id="tdv-public-scene"
+              <MasterChoice id="tdv-public-scene" label="Cena que recebe os contadores"
                 value={s.tabletopSceneId ?? ""}
-                onChange={(e) => update({ ...s, tabletopSceneId: e.target.value })}
-              >
-                <option value="">Manter rodada apenas na condução privada</option>
-                {scenes.map((scene) => (
-                  <option key={scene.id} value={scene.id}>
-                    {scene.name}
-                  </option>
-                ))}
-              </select>
+                onChange={(value) => update({ ...s, tabletopSceneId: value })}
+                options={[{value:"", label:"Manter rodada apenas na condução privada"}, ...scenes.map(scene => ({value:scene.id,label:scene.name}))]}
+              />
             </div>
             <p className="tdv-note">
               Ao salvar, somente rodada, Impulsos, Resposta e Posição serão publicados nos tokens
@@ -688,7 +727,7 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
             </p>
           </Section>
           <Section id="tdv-master-round" title={`Rodada ${s.round}`}>
-            <ol className="tdv-master-phase-track" aria-label="Etapas da rodada">
+            <ol id="tdv-round-phases" tabIndex={-1} className="tdv-master-phase-track" aria-label="Etapas da rodada">
               {ROUND_PHASES.map((phase, index) => (
                 <li key={phase} aria-current={phase === s.phase ? "step" : undefined}
                   data-state={!s.phase ? "inactive" : phase === s.phase ? "current" : index < ROUND_PHASES.indexOf(s.phase) ? "past" : "next"}>
@@ -698,8 +737,8 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
             </ol>
             <div className="tdv-master-round-summary">
               <div><span>Participantes</span><strong>{s.participants.length}</strong></div>
-              <div><span><FioIcon name="Impulso" /> Impulsos disponíveis</span><strong>{s.participants.reduce((sum, p) => sum + p.impulses, 0)}</strong></div>
-              <div><span><FioIcon name="Resposta" /> Respostas disponíveis</span><strong>{s.participants.filter((p) => p.response).length}</strong></div>
+              <div><span><FioIcon name="Impulso" /> Impulsos disponíveis</span><strong>{turns.reduce((sum, p) => sum + p.impulses, 0)}</strong></div>
+              <div><span><FioIcon name="Resposta" /> Respostas disponíveis</span><strong>{turns.filter((p) => p.response).length}</strong></div>
             </div>
             <TdvSelect
               label="Matriz da disputa de prioridade"
@@ -730,11 +769,10 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
               decisão da ficção. Impulsos não acumulam.</>}
             </p>
             <div className="tdv-master-participants">
-              {s.participants.map((original) => {
-                const character = roster.find((row) => row.id === original.sheetId)?.tdv2_data;
-                const p = reconcileParticipantEconomy(original, character);
+              {turns.map((p) => {
+                const character = roster.find((row) => row.id === p.sheetId)?.tdv2_data;
                 return (
-                <div key={p.id} className="tdv-folio tdv-master-participant" data-position={p.position}>
+                <div key={p.id} id={"tdv-turn-" + p.id} tabIndex={-1} className="tdv-folio tdv-master-participant" data-position={p.position}>
                   <div className="tdv-actions tdv-master-participant-heading">
                     <strong>{p.name}</strong>
                     <span className="tdv-master-position">{p.position}</span>
@@ -752,7 +790,7 @@ function TdvMasterWorkspace({ embedded, initialTab }: { embedded: boolean; initi
                       Retirar da rodada
                     </Button>
                   </div>
-                  <MasterParticipantReserves character={roster.find((row) => row.id === p.sheetId)?.tdv2_data} />
+                  <MasterParticipantReserves character={character} />
                   <div className="tdv-grid">
                     {s.phase && <>
                       <TdvField label={`Intenção de ${p.name}`} value={p.intention ?? ""} disabled={s.phase !== "Abertura" && s.phase !== p.actionStage}

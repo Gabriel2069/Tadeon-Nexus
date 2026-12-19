@@ -4,8 +4,19 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { DashboardHub } from "./master-overview";
 import { MasterPanelIdentity, MasterPanelNavigation } from "./master-panel-navigation";
 import { Tabs } from "@/components/ui/tabs";
-beforeEach(() => vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} }));
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+beforeEach(() =>
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  ),
+);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 const navigate = vi.fn();
 const props = {
   campaignTitle: "Arquivo",
@@ -49,7 +60,11 @@ it("keeps empty and filtered-empty messages distinct and metrics actionable", ()
   fireEvent.click(screen.getByRole("button", { name: /^Pistas ocultas:/ }));
   expect(navigate).toHaveBeenLastCalledWith("investigation");
 });
-it("offers every enabled destination in the compact chooser and preserves selection", () => {
+it("offers every enabled destination in the compact chooser and preserves selection", async () => {
+  Element.prototype.scrollIntoView = vi.fn();
+  Element.prototype.hasPointerCapture = vi.fn(() => false);
+  Element.prototype.setPointerCapture = vi.fn();
+  Element.prototype.releasePointerCapture = vi.fn();
   const view = render(
     <Tabs value="notes">
       <MasterPanelNavigation activeTab="notes" onNavigate={navigate} />
@@ -57,14 +72,17 @@ it("offers every enabled destination in the compact chooser and preserves select
     </Tabs>,
   );
   const chooser = screen.getByRole("combobox", { name: "Ir para uma ferramenta do mestre" });
-  expect((chooser as HTMLSelectElement).value).toBe("notes");
+  expect(chooser.textContent).toContain("Notas");
+  fireEvent.keyDown(chooser, { key: "Enter" });
+  const destination = await screen.findByRole("option", { name: "Dados & Fórmulas" });
   expect(screen.queryByRole("option", { name: "Arquivos" })).toBeNull();
-  fireEvent.change(chooser, { target: { value: "data" } });
+  fireEvent.keyDown(destination, { key: "Enter" });
   expect(navigate).toHaveBeenLastCalledWith("data");
   view.rerender(
     <Tabs value="assets">
       <MasterPanelNavigation activeTab="assets" onNavigate={navigate} showAssets />
     </Tabs>,
   );
-  expect(screen.getByRole("option", { name: "Arquivos" })).toBeTruthy();
+  fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
+  expect(await screen.findByRole("option", { name: "Arquivos" })).toBeTruthy();
 });
