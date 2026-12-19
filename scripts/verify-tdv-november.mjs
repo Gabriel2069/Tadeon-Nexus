@@ -80,9 +80,31 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
   await page.locator("#tdv-alinhavos-title:focus").waitFor({ state: "visible" });
   await page.getByRole("tab", { name: "Expressão", exact: true }).click();
   assert(await page.locator("#sec-inv").evaluate(node => Boolean(node.compareDocumentPosition(document.getElementById("tdv-permanencias")) & Node.DOCUMENT_POSITION_FOLLOWING)), "Continuidade após Armas e Inventário");
-  const occupiedBeforePreview = await page.locator("#tdv-composicao output b").innerText();
-  await page.getByRole("button", { name: "Estiramento", exact: true }).click();
-  assert(await page.locator("#tdv-composicao output b").innerText() === occupiedBeforePreview, "Prévia de Estiramento não altera a ocupação real");
+  const cart = page.locator("#tdv-composicao");
+  const actual = cart.locator("[data-occupied]");
+  const planned = cart.locator("[data-planned]");
+  const occupiedBeforePreview = Number(await actual.innerText());
+  const capacity = await cart.locator(".tdv-compose-weave > i").count();
+  const spare = capacity - occupiedBeforePreview;
+  const add = label => cart.getByRole("button", {name: "Adicionar " + label, exact: true});
+  const remove = label => cart.getByRole("button", {name: "Remover " + label, exact: true});
+  if (spare >= 3 && await add("Tração").isEnabled()) {
+    await add("Tração").click();
+    await add("Repuxo").click();
+    assert(Number(await planned.innerText()) === 3, "Carrinho combina Repuxo e Tração");
+    assert(await cart.locator('.tdv-compose-weave i[data-intensity="2"]').count() === 2, "Tração ocupa dois espaços");
+    await remove("Tração").click();
+    assert(Number(await planned.innerText()) === 1, "Remover Tração libera dois espaços");
+  }
+  for (let step = 0; step < capacity && await add("Repuxo").isEnabled(); step++) await add("Repuxo").click();
+  if (Number(await planned.innerText()) > 0) {
+    assert(Number(await planned.innerText()) === spare, "Carrinho preenche a capacidade livre");
+    assert(await add("Tração").isDisabled() && await add("Estiramento").isDisabled(), "Limite impede outras intensidades");
+  }
+  assert(Number(await actual.innerText()) === occupiedBeforePreview, "Planejamento não altera a ocupação real");
+  const clearCart = cart.getByRole("button", {name:"Limpar combinação"});
+  if (await clearCart.isEnabled()) await clearCart.click();
+  assert(Number(await planned.innerText()) === 0, "Limpar retorna à ocupação real");
   await geometry("expressao-indice-e-composicao");
   await page.getByRole("tab", { name: "Feição", exact: true }).click();
   const pocket = page.locator(".tdv-pocket-reserves");
@@ -163,9 +185,15 @@ export async function verifyNovemberPlay({ page, role, assert, saved, getRow, ge
   await recovery.waitFor({state:"hidden"});
   await page.getByRole("tab", { name: "Expressão", exact: true }).click();
   await page.getByRole("heading", {name:"Composição de Nexo"}).waitFor();
-  const occupiedBeforeTraction = await page.locator("#tdv-composicao output b").innerText();
-  await page.getByRole("button",{name:"Tração",exact:true}).click();
-  assert(await page.locator("#tdv-composicao output b").innerText()===occupiedBeforeTraction,"Prévia de Tração não altera ocupação");
+  const composition = page.locator("#tdv-composicao");
+  const current = composition.locator("[data-occupied]");
+  const occupiedBeforeTraction = await current.innerText();
+  const traction = composition.getByRole("button",{name:"Adicionar Tração",exact:true});
+  if (await traction.isEnabled()) {
+    await traction.click();
+    assert(await composition.locator("[data-planned]").innerText() === "2", "Tração acrescenta dois espaços");
+  }
+  assert(await current.innerText()===occupiedBeforeTraction,"Prévia de Tração não altera ocupação");
   await geometry("expressao-caderno");
   assert(await page.locator("#tdv-arvores:visible").count() === 0, "Árvore fora de Expressão");
   await page.getByRole("tab",{name:"Transformação",exact:true}).click();

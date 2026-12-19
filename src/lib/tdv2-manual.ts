@@ -3,6 +3,20 @@ import { NOVEMBER_REVISION, uid, type TdvCharacter, type TdvRecord } from "./tdv
 export const INTENSITIES = ["Repuxo", "Tração", "Estiramento"] as const;
 export const FRAGMENT_MAX = { I: 3, II: 6, III: 10 } as const;
 type Intensity = (typeof INTENSITIES)[number];
+export type CompositionPlan = [number, number, number];
+
+/** Planning is separate from recognised ongoing expressions and never changes the sheet. */
+export function compositionPlanSpaces(plan: CompositionPlan) {
+  return plan.reduce((total, count, index) => total + count * (index + 1), 0);
+}
+export function changeCompositionPlan(plan: CompositionPlan, index: 0 | 1 | 2, delta: -1 | 1, free: number): CompositionPlan {
+  if (delta === -1 && plan[index] === 0) return plan;
+  if (delta === 1 && compositionPlanSpaces(plan) + index + 1 > free) return plan;
+  const next: CompositionPlan = [...plan];
+  next[index] += delta;
+  return next;
+}
+
 
 export function fragmentIntegrity(record: TdvRecord) {
   const category = record.fields.Categoria?.replace(/^Categoria\s+/i, "") as keyof typeof FRAGMENT_MAX;

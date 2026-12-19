@@ -33986,7 +33986,7 @@
       ]
     },
     "src/components/sheet/tdv2-manual-composition.tsx": {
-      "sha256": "577b51146ff4d9fd1093045c034b92622f46a20dcc29c3281c609d4df1300b75",
+      "sha256": "84f53e41ac252c255b7bbebdf4d61a9e56f8aa98d133ccf950a1ab0fc0882423",
       "imports": [
         {
           "specifier": "react",
@@ -34034,7 +34034,9 @@
             "intensitySpaces",
             "fragmentIntegrity",
             "hasRegisteredContinuity",
-            "INTENSITIES"
+            "INTENSITIES",
+            "compositionPlanSpaces",
+            "changeCompositionPlan"
           ],
           "line": 5,
           "kind": "static",
@@ -34044,141 +34046,213 @@
       "renders": [
         {
           "component": "div",
-          "line": 39
+          "line": 52
         },
         {
           "component": "div",
-          "line": 40
+          "line": 53
         },
         {
-          "component": "button",
-          "line": 41
-        },
-        {
-          "component": "span",
-          "line": 43
-        },
-        {
-          "component": "i",
-          "line": 43
-        },
-        {
-          "component": "strong",
-          "line": 44
-        },
-        {
-          "component": "span",
-          "line": 44
-        },
-        {
-          "component": "output",
-          "line": 47
-        },
-        {
-          "component": "strong",
-          "line": 48
-        },
-        {
-          "component": "span",
-          "line": 49
-        },
-        {
-          "component": "b",
-          "line": 49
-        },
-        {
-          "component": "span",
-          "line": 49
-        },
-        {
-          "component": "span",
-          "line": 50
-        },
-        {
-          "component": "i",
-          "line": 50
-        },
-        {
-          "component": "small",
-          "line": 51
-        },
-        {
-          "component": "p",
-          "line": 54
-        },
-        {
-          "component": "TdvAction",
-          "line": 55
-        },
-        {
-          "component": "label",
+          "component": "div",
           "line": 56
         },
         {
-          "component": "select",
-          "line": 56
-        },
-        {
-          "component": "option",
+          "component": "div",
           "line": 57
         },
         {
-          "component": "option",
-          "line": 57
+          "component": "span",
+          "line": 58
         },
         {
-          "component": "TdvField",
+          "component": "i",
+          "line": 58
+        },
+        {
+          "component": "div",
           "line": 59
         },
         {
-          "component": "TdvNumber",
-          "line": 60
+          "component": "strong",
+          "line": 59
         },
         {
-          "component": "p",
+          "component": "span",
+          "line": 59
+        },
+        {
+          "component": "div",
           "line": 61
         },
         {
-          "component": "p",
+          "component": "button",
           "line": 62
         },
         {
-          "component": "p",
-          "line": 63
-        },
-        {
-          "component": "p",
+          "component": "span",
           "line": 64
         },
         {
-          "component": "p",
+          "component": "button",
           "line": 65
         },
         {
-          "component": "p",
-          "line": 66
+          "component": "small",
+          "line": 68
+        },
+        {
+          "component": "div",
+          "line": 72
+        },
+        {
+          "component": "output",
+          "line": 73
+        },
+        {
+          "component": "strong",
+          "line": 74
+        },
+        {
+          "component": "span",
+          "line": 75
+        },
+        {
+          "component": "b",
+          "line": 75
+        },
+        {
+          "component": "span",
+          "line": 75
+        },
+        {
+          "component": "span",
+          "line": 76
+        },
+        {
+          "component": "i",
+          "line": 79
+        },
+        {
+          "component": "span",
+          "line": 82
+        },
+        {
+          "component": "span",
+          "line": 82
+        },
+        {
+          "component": "b",
+          "line": 82
+        },
+        {
+          "component": "span",
+          "line": 82
+        },
+        {
+          "component": "b",
+          "line": 82
+        },
+        {
+          "component": "small",
+          "line": 83
+        },
+        {
+          "component": "button",
+          "line": 85
         },
         {
           "component": "p",
-          "line": 67
+          "line": 88
+        },
+        {
+          "component": "TdvAction",
+          "line": 89
+        },
+        {
+          "component": "label",
+          "line": 90
+        },
+        {
+          "component": "select",
+          "line": 90
+        },
+        {
+          "component": "option",
+          "line": 91
+        },
+        {
+          "component": "option",
+          "line": 91
+        },
+        {
+          "component": "TdvField",
+          "line": 93
+        },
+        {
+          "component": "TdvNumber",
+          "line": 94
+        },
+        {
+          "component": "p",
+          "line": 95
+        },
+        {
+          "component": "p",
+          "line": 96
+        },
+        {
+          "component": "p",
+          "line": 97
+        },
+        {
+          "component": "p",
+          "line": 98
+        },
+        {
+          "component": "p",
+          "line": 99
+        },
+        {
+          "component": "p",
+          "line": 100
+        },
+        {
+          "component": "p",
+          "line": 101
         },
         {
           "component": "Button",
-          "line": 68
+          "line": 102
         }
       ],
       "actions": [
         {
           "component": "button",
-          "line": 42,
+          "line": 63,
           "event": "onClick",
-          "expression": "{() => setIntensity(i+1)}",
-          "label": "{label}",
+          "expression": "{() => setPlan(previous => changeCompositionPlan(previous, index, -1, available))}",
+          "label": "{`Remover ${label}`}",
+          "certification": "source-only"
+        },
+        {
+          "component": "button",
+          "line": 66,
+          "event": "onClick",
+          "expression": "{() => setPlan(previous => changeCompositionPlan(previous, index, 1, available))}",
+          "label": "{`Adicionar ${label}`}",
+          "certification": "source-only"
+        },
+        {
+          "component": "button",
+          "line": 85,
+          "event": "onClick",
+          "expression": "{() => setPlan([0,0,0])}",
+          "label": null,
           "certification": "source-only"
         },
         {
           "component": "select",
-          "line": 56,
+          "line": 90,
           "event": "onChange",
           "expression": "{e=>{setRecordId(e.target.value);setExtra(0);}}",
           "label": null,
@@ -34186,7 +34260,7 @@
         },
         {
           "component": "TdvField",
-          "line": 59,
+          "line": 93,
           "event": "onChange",
           "expression": "{setTarget}",
           "label": null,
@@ -34194,7 +34268,7 @@
         },
         {
           "component": "TdvNumber",
-          "line": 60,
+          "line": 94,
           "event": "onChange",
           "expression": "{setExtra}",
           "label": null,
@@ -34202,7 +34276,7 @@
         },
         {
           "component": "Button",
-          "line": 68,
+          "line": 102,
           "event": "onClick",
           "expression": "{register}",
           "label": null,
@@ -34213,18 +34287,40 @@
         {
           "operation": "from",
           "target": "[dynamic]",
-          "line": 50
+          "line": 19
+        },
+        {
+          "operation": "from",
+          "target": "[dynamic]",
+          "line": 20
+        },
+        {
+          "operation": "from",
+          "target": "[dynamic]",
+          "line": 77
         }
       ],
       "routes": [],
       "guards": [
         {
+          "expression": "button disabled={plan[index] === 0}",
+          "line": 62
+        },
+        {
+          "expression": "button disabled={unknown > 0 || free < cost}",
+          "line": 65
+        },
+        {
+          "expression": "button disabled={planned === 0}",
+          "line": 85
+        },
+        {
           "expression": "TdvAction disabled={!canEdit || !c.ready || !candidates.length}",
-          "line": 55
+          "line": 89
         },
         {
           "expression": "Button disabled={!canRegister}",
-          "line": 68
+          "line": 102
         }
       ]
     },
@@ -71012,7 +71108,7 @@
       "guards": []
     },
     "src/lib/tdv2-manual.ts": {
-      "sha256": "46263af9808ac85394f2d941d031e923a3546f2e1473b23ae7c30c0546c355b9",
+      "sha256": "a35a4027afbf92c0fd82483784be8de9ca40625b71338a303ab299885876724a",
       "imports": [
         {
           "specifier": "./tdv2",
