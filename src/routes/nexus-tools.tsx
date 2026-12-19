@@ -1,5 +1,5 @@
 import { PageHeader } from "@/components/page-header";
-import { UTILITY_AREAS } from "@/lib/utility-areas";
+import { UTILITY_AREAS, utilitySearchKey } from "@/lib/utility-areas";
 import { UtilitySummary } from "@/components/utility-summary";
 import { useAuth } from "@/lib/auth";
 import { createLatestRequestGate } from "@/lib/latest-request";
@@ -125,7 +125,36 @@ function NexusToolsPageContent() {
       alive.current = false;
     };
   }, []);
-  const [working, setWorking] = useState(false);
+  const [operation, setOperation] = useState<
+    "save" | "export" | "review" | "import" | "restore" | "delete" | null
+  >(null);
+  const working = operation !== null;
+  const startOperation = (kind: NonNullable<typeof operation>) => {
+    if (operationRef.current) return false;
+    operationRef.current = true;
+    setOperation(kind);
+    return true;
+  };
+  const finishOperation = () => {
+    operationRef.current = false;
+    if (alive.current && actorRef.current === identity) setOperation(null);
+  };
+  const [tab, setTab] = useState("backup");
+  const [destination, setDestination] = useState<string | null>(null);
+  const visit = (id: string) => {
+    setTab(id === "current-checks" ? "diagnostics" : "backup");
+    setDestination(id);
+  };
+  useEffect(() => {
+    if (!destination) return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(destination)?.focus();
+      setDestination(null);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [destination]);
+  const [historyQuery, setHistoryQuery] = useState("");
+  const [level, setLevel] = useState<DiagnosticLevel | "all">("all");
   const [snapshotLabel, setSnapshotLabel] = useState("");
   const [snapshots, setSnapshots] = useState<SnapshotSummary[]>([]);
   const [pendingRestore, setPendingRestore] = useState<NexusBackup | null>(null);
@@ -186,16 +215,14 @@ function NexusToolsPageContent() {
   };
 
   const createSnapshot = async (download: boolean) => {
-    if (operationRef.current) return;
+    if (!startOperation(download ? "export" : "save")) return;
     const actor = identity;
-    operationRef.current = true;
-    setWorking(true);
     try {
       const backup = await collectBackup();
       if (!alive.current || actorRef.current !== actor) return;
       let storedLocally = true;
       try {
-        await saveSnapshot(backup, snapshotLabel || "Antes da sessão", scope);
+        await saveSnapshot(backup, snapshotLabel.trim() || "Antes da sessão", scope);
       } catch {
         storedLocally = false;
       }
@@ -203,6 +230,7 @@ function NexusToolsPageContent() {
       if (download) downloadNexusBackup(backup);
       if (!storedLocally && !download) throw new Error("local-history");
       setSnapshotLabel("");
+      if (storedLocally) setHistoryQuery("");
       await refreshSnapshots();
       if (!storedLocally) {
         toast.warning("Backup baixado, mas o navegador bloqueou o histórico local.");
@@ -215,21 +243,20 @@ function NexusToolsPageContent() {
       if (alive.current && actorRef.current === actor)
         toast.error("Não foi possível criar a cópia de segurança.");
     } finally {
-      operationRef.current = false;
-      if (alive.current && actorRef.current === actor) setWorking(false);
+      finishOperation();
     }
   };
 
   const restoreBackup = async () => {
-    if (!pendingRestore || operationRef.current) return;
+    if (!pendingRestore || !startOperation("restore")) return;
     const actor = identity;
     const current = () => alive.current && actorRef.current === actor;
-    operationRef.current = true;
-    setWorking(true);
+    let safetySaved = false;
     try {
       const safetyCopy = await collectBackup();
       if (!current()) return;
       await saveSnapshot(safetyCopy, "Cópia automática antes da restauração", scope);
+      safetySaved = true;
 
       if (!current()) return;
       const sheetResult = pendingRestore.characterSheets.length
@@ -252,18 +279,26 @@ function NexusToolsPageContent() {
       setPendingLabel("");
       await refreshSnapshots();
     } catch {
-      if (current())
-        toast.error(
-          "A mesclagem falhou e pode ter sido aplicada parcialmente. Se a cópia de segurança foi criada, ela permanece no histórico. Revise os dados antes de tentar novamente.",
-        );
+      if (current()) {
+        if (safetySaved) {
+          toast.error(
+            "A mesclagem pode ter sido parcial. Confira os registros e a cópia automática no histórico antes de tentar novamente.",
+          );
+          setHistoryQuery("");
+          await refreshSnapshots();
+        } else {
+          toast.error(
+            "Não foi possível preparar a cópia de segurança. Nenhum registro foi mesclado.",
+          );
+        }
+      }
     } finally {
-      operationRef.current = false;
-      if (alive.current && actorRef.current === actor) setWorking(false);
+      finishOperation();
     }
   };
 
   const importFile = async (file: File | undefined) => {
-    if (!file || operationRef.current) return;
+    if (!file || !startOperation("import")) return;
     const actor = identity;
     try {
       if (file.size > 25 * 1024 * 1024) throw new Error("O arquivo excede o limite de 25 MB.");
@@ -276,10 +311,12 @@ function NexusToolsPageContent() {
         toast.error(error instanceof Error ? error.message : "Arquivo de backup inválido.");
     } finally {
       if (fileRef.current) fileRef.current.value = "";
+      finishOperation();
     }
   };
 
   const loadStoredSnapshot = async (id: string) => {
+    if (!startOperation("review")) return;
     const actor = identity;
     try {
       const snapshot = await getSnapshot(id, scope);
@@ -290,6 +327,8 @@ function NexusToolsPageContent() {
     } catch {
       if (alive.current && actorRef.current === actor)
         toast.error("Não foi possível abrir esse ponto de restauração.");
+    } finally {
+      finishOperation();
     }
   };
 
@@ -307,15 +346,20 @@ function NexusToolsPageContent() {
   };
 
   const removeStoredSnapshot = async (id: string) => {
+    if (!startOperation("delete")) return;
     const actor = identity;
     try {
       await deleteSnapshot(id, scope);
       if (!alive.current || actorRef.current !== actor) return;
+      setPendingDelete(null);
       await refreshSnapshots();
-      toast.success("Ponto removido do histórico local.");
+      if (alive.current && actorRef.current === actor)
+        toast.success("Ponto removido do histórico local.");
     } catch {
       if (alive.current && actorRef.current === actor)
         toast.error("Não foi possível remover o ponto.");
+    } finally {
+      finishOperation();
     }
   };
 
@@ -501,6 +545,19 @@ function NexusToolsPageContent() {
     return () => gate.invalidate();
   }, [runDiagnostics]);
 
+  const search = utilitySearchKey(historyQuery);
+  const matches = snapshots.filter((snapshot) =>
+    utilitySearchKey(
+      `${snapshot.label} ${new Date(snapshot.createdAt).toLocaleString("pt-BR")}`,
+    ).includes(search),
+  );
+  const visibleChecks = diagnostics.filter((item) => level === "all" || level === item.level);
+  const levels = [
+    ["all", "Todas"],
+    ["healthy", "Disponíveis"],
+    ["warning", "Avisos"],
+    ["error", "Falhas"],
+  ] as const;
   const healthyCount = diagnostics.filter((item) => item.level === "healthy").length;
 
   const copyError = async (entry: ErrorLogEntry) => {
@@ -564,13 +621,53 @@ function NexusToolsPageContent() {
           {
             label: "Pontos locais",
             value: historyLoading || historyError ? "--" : snapshots.length,
-            detail: "Até dez cópias por conta de mestre neste navegador",
+            detail: "Até 10 por navegador",
+            icon: HardDrive,
+            tone: "local",
+            ratio: historyLoading || historyError ? undefined : snapshots.length / 10,
+            action: {
+              name: "Ver histórico de segurança",
+              run: () => {
+                visit("local-history");
+              },
+            },
           },
-          { label: "Formato", value: "JSON", detail: "Fichas e configurações acessíveis à conta" },
+          {
+            label: "Importar",
+            value: "JSON",
+            detail: "Revisar um arquivo",
+            icon: FileUp,
+            action: {
+              name: "Ir para importação",
+              run: () => {
+                visit("local-import");
+              },
+            },
+          },
           {
             label: "Diagnóstico",
-            value: checking ? "Verificando…" : `${healthyCount}/${diagnostics.length}`,
-            detail: "Verificações atuais; consulte os avisos na aba Diagnóstico",
+            value: checking
+              ? "Lendo…"
+              : diagnostics.length
+                ? `${healthyCount}/${diagnostics.length}`
+                : "··",
+            icon: Wrench,
+            tone:
+              checking || !diagnostics.length
+                ? undefined
+                : diagnostics.some((item) => item.level === "error")
+                  ? "danger"
+                  : healthyCount < diagnostics.length
+                    ? "warning"
+                    : "healthy",
+            detail: "Verificações saudáveis",
+            action: {
+              name: "Ver diagnóstico",
+              run: () => {
+                visit("current-checks");
+                setLevel("all");
+              },
+            },
           },
         ]}
       />
@@ -579,7 +676,7 @@ function NexusToolsPageContent() {
         conta. Não inclui contas, senhas, documentos do Nexus nem arquivos de mídia. Não substitui a
         restauração completa do banco e do armazenamento.
       </p>
-      <Tabs defaultValue="backup" className="space-y-4">
+      <Tabs value={tab} onValueChange={setTab} className="space-y-4">
         <TabsList className="grid h-auto w-full grid-cols-2 rounded-xl bg-card/60 p-1 md:w-fit">
           <TabsTrigger value="backup" className="gap-2">
             <ArchiveRestore className="h-4 w-4" />
@@ -605,6 +702,7 @@ function NexusToolsPageContent() {
                 <Label htmlFor="snapshot-label">Nome do ponto de restauração</Label>
                 <Input
                   id="snapshot-label"
+                  disabled={working}
                   className="mt-2"
                   value={snapshotLabel}
                   onChange={(event) => setSnapshotLabel(event.target.value)}
@@ -612,31 +710,36 @@ function NexusToolsPageContent() {
                   maxLength={80}
                 />
                 <p className="mt-2 text-xs text-muted-foreground">
-                  O histórico mantém dez pontos desta conta de mestre neste navegador. Baixe uma
-                  cópia para guardá-la fora do dispositivo.
+                  {snapshots.length >= 10
+                    ? "Ao salvar o próximo ponto, a cópia mais antiga sairá do histórico."
+                    : "Crie um ponto neste navegador ou salve também um arquivo JSON no dispositivo."}
                 </p>
               </div>
-              <div className="grid grid-cols-2 gap-2 sm:flex">
+              <div className="grid min-w-0 grid-cols-2 gap-2 sm:flex">
                 <Button
                   variant="outline"
                   onClick={() => void createSnapshot(false)}
                   disabled={working}
                   className="h-auto min-h-11 gap-2 whitespace-normal px-2"
                 >
-                  <FileClock className="h-4 w-4" />
-                  Criar ponto
+                  {operation === "save" ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <FileClock className="h-4 w-4" />
+                  )}
+                  {operation === "save" ? "Criando…" : "Criar ponto"}
                 </Button>
                 <Button
                   onClick={() => void createSnapshot(true)}
                   disabled={working}
                   className="h-auto min-h-11 gap-2 whitespace-normal px-2"
                 >
-                  {working ? (
+                  {operation === "export" ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
                     <Download className="h-4 w-4" />
                   )}
-                  Gerar e baixar
+                  {operation === "export" ? "Gerando…" : "Gerar e baixar"}
                 </Button>
               </div>
             </div>
@@ -647,7 +750,13 @@ function NexusToolsPageContent() {
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
                   <p className="tadeon-eyebrow">Versões locais</p>
-                  <h2 className="font-cinzel text-xl font-semibold">Histórico de segurança</h2>
+                  <h2
+                    id="local-history"
+                    tabIndex={-1}
+                    className="font-cinzel text-xl font-semibold"
+                  >
+                    Histórico de segurança
+                  </h2>
                 </div>
                 <HardDrive className="h-5 w-5 text-primary" />
               </div>
@@ -672,19 +781,51 @@ function NexusToolsPageContent() {
                 </div>
               ) : (
                 <div className="space-y-2">
-                  {snapshots.map((snapshot) => (
-                    <div key={snapshot.id} className="tadeon-backup-entry">
+                  <label className="block text-xs text-muted-foreground">
+                    Buscar no histórico
+                    <Input
+                      className="mt-2"
+                      type="search"
+                      placeholder="Nome ou data"
+                      value={historyQuery}
+                      onChange={(event) => setHistoryQuery(event.target.value)}
+                    />
+                  </label>
+                  {historyQuery && (
+                    <div className="tadeon-utility-results">
+                      <span role="status">
+                        {matches.length
+                          ? `${matches.length} de ${snapshots.length} pontos`
+                          : "Nenhum ponto encontrado"}
+                      </span>
+                      <Button variant="ghost" size="sm" onClick={() => setHistoryQuery("")}>
+                        Limpar busca
+                      </Button>
+                    </div>
+                  )}
+                  {matches.map((snapshot) => (
+                    <div
+                      key={snapshot.id}
+                      className="tadeon-backup-entry"
+                      data-latest={snapshot.id === snapshots[0]?.id}
+                      role="group"
+                      aria-label={snapshot.label}
+                    >
                       <div className="min-w-0 flex-1">
+                        {snapshot.id === snapshots[0]?.id && (
+                          <span className="tadeon-backup-latest">Mais recente</span>
+                        )}
                         <p className="break-words text-sm font-medium">{snapshot.label}</p>
                         <p className="text-[11px] text-muted-foreground">
                           {new Date(snapshot.createdAt).toLocaleString("pt-BR")} ·{" "}
-                          {snapshot.sheetCount} ficha(s)
+                          {snapshot.sheetCount} {snapshot.sheetCount === 1 ? "ficha" : "fichas"}
                         </p>
                       </div>
                       <div className="tadeon-backup-history__actions">
                         <Button
                           size="sm"
                           variant="outline"
+                          disabled={working}
                           onClick={() => void loadStoredSnapshot(snapshot.id)}
                         >
                           Revisar cópia
@@ -693,6 +834,7 @@ function NexusToolsPageContent() {
                           size="icon"
                           variant="ghost"
                           aria-label="Baixar ponto"
+                          disabled={working}
                           onClick={() => void downloadStoredSnapshot(snapshot.id)}
                         >
                           <Download className="h-4 w-4" />
@@ -702,6 +844,7 @@ function NexusToolsPageContent() {
                           variant="ghost"
                           aria-label="Excluir ponto"
                           className="text-muted-foreground hover:text-destructive"
+                          disabled={working}
                           onClick={() => setPendingDelete(snapshot)}
                         >
                           <Trash2 className="h-4 w-4" />
@@ -715,16 +858,19 @@ function NexusToolsPageContent() {
 
             <Card family="instrument" className="tadeon-backup-import">
               <FileUp className="mb-4 h-6 w-6 text-primary" />
-              <h2 className="font-cinzel text-xl font-semibold">Importar backup</h2>
+              <h2 id="local-import" tabIndex={-1} className="font-cinzel text-xl font-semibold">
+                Importar backup
+              </h2>
               <p className="mt-2 text-sm text-muted-foreground">
-                A restauração mescla registros pelo identificador. Ela pode atualizar fichas
-                existentes, mas não apaga registros que estejam fora do arquivo.
+                Selecione um arquivo JSON de até 25 MB. Você poderá revisar o conteúdo antes de
+                confirmar a mesclagem. Registros ausentes no arquivo serão mantidos.
               </p>
               <input
                 ref={fileRef}
                 type="file"
                 accept="application/json,.json"
-                className="sr-only"
+                hidden
+                aria-label="Arquivo de backup JSON"
                 onChange={(event) => void importFile(event.target.files?.[0])}
               />
               <Button
@@ -734,7 +880,7 @@ function NexusToolsPageContent() {
                 onClick={() => fileRef.current?.click()}
               >
                 <FileUp className="h-4 w-4" />
-                Selecionar arquivo
+                {operation === "import" ? "Lendo arquivo…" : "Selecionar arquivo"}
               </Button>
             </Card>
           </div>
@@ -745,8 +891,16 @@ function NexusToolsPageContent() {
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
                 <p className="tadeon-eyebrow">Estado atual</p>
-                <h2 className="font-cinzel text-2xl font-semibold">
-                  {healthyCount}/{diagnostics.length || "~"} verificações saudáveis
+                <h2
+                  id="current-checks"
+                  tabIndex={-1}
+                  className="font-cinzel text-2xl font-semibold"
+                >
+                  {checking
+                    ? "Verificando…"
+                    : diagnostics.length
+                      ? `${healthyCount}/${diagnostics.length} verificações saudáveis`
+                      : "Sem verificações"}
                 </h2>
               </div>
               <Button
@@ -759,10 +913,38 @@ function NexusToolsPageContent() {
                 Verificar novamente
               </Button>
             </div>
+            <div
+              role="group"
+              aria-label="Filtrar verificações"
+              className="tadeon-diagnostic-filters"
+            >
+              {levels.map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  data-material-surface="filter"
+                  aria-pressed={level === value}
+                  data-utility-tone={value}
+                  onClick={() => setLevel(value)}
+                >
+                  {label}{" "}
+                  <strong>
+                    {value === "all"
+                      ? diagnostics.length
+                      : diagnostics.filter((item) => item.level === value).length}
+                  </strong>
+                </button>
+              ))}
+            </div>
           </Card>
 
-          <div className="grid gap-3 md:grid-cols-2">
-            {diagnostics.map((item) => (
+          <div className="grid gap-3 md:grid-cols-2" aria-busy={checking}>
+            {!checking && !visibleChecks.length && (
+              <p className="tadeon-utility-note" role="status">
+                Nenhuma verificação neste filtro.
+              </p>
+            )}
+            {visibleChecks.map((item) => (
               <DiagnosticCard key={item.id} result={item} />
             ))}
           </div>
@@ -772,7 +954,7 @@ function NexusToolsPageContent() {
               <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
                 <div>
                   <p className="tadeon-eyebrow">Ocorrências abertas</p>
-                  <h3 className="font-cinzel text-xl font-semibold">O que realmente falhou</h3>
+                  <h3 className="font-cinzel text-xl font-semibold">Falhas registradas</h3>
                   <p className="mt-1 text-xs text-muted-foreground">
                     As 20 capturas mais recentes, já sanitizadas pelo coletor do Nexus.
                   </p>
@@ -802,7 +984,7 @@ function NexusToolsPageContent() {
                             </time>
                           </span>
                         </span>
-                        <span className="tadeon-mono text-[10px] text-muted-foreground">
+                        <span className="tadeon-mono max-w-[28%] break-all text-[10px] text-muted-foreground">
                           {entry.fingerprint}
                         </span>
                       </summary>
@@ -861,7 +1043,7 @@ function NexusToolsPageContent() {
           }
         }}
       >
-        <AlertDialogContent>
+        <AlertDialogContent className="tadeon-utility-dialog" data-utility-tone="warning">
           <AlertDialogHeader>
             <AlertDialogTitle>Revisar “{pendingLabel}”</AlertDialogTitle>
             <AlertDialogDescription>
@@ -872,10 +1054,16 @@ function NexusToolsPageContent() {
           </AlertDialogHeader>
           {pendingRestore && (
             <div className="tadeon-utility-note">
-              <strong>
-                {pendingRestore.characterSheets.length} fichas ·{" "}
-                {pendingRestore.gameSettings.length} configurações
-              </strong>
+              <div className="tadeon-utility-review">
+                <strong>
+                  {pendingRestore.characterSheets.length}{" "}
+                  {pendingRestore.characterSheets.length === 1 ? "ficha" : "fichas"}
+                </strong>
+                <strong>
+                  {pendingRestore.gameSettings.length}{" "}
+                  {pendingRestore.gameSettings.length === 1 ? "configuração" : "configurações"}
+                </strong>
+              </div>
               <p>Exportado em {new Date(pendingRestore.exportedAt).toLocaleString("pt-BR")}.</p>
               <p>
                 A mesclagem não é uma transação única. Uma falha pode aplicar parte dos registros. A
@@ -905,10 +1093,10 @@ function NexusToolsPageContent() {
       <AlertDialog
         open={Boolean(pendingDelete)}
         onOpenChange={(open) => {
-          if (!open) setPendingDelete(null);
+          if (!open && !working) setPendingDelete(null);
         }}
       >
-        <AlertDialogContent>
+        <AlertDialogContent className="tadeon-utility-dialog" data-utility-tone="danger">
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir ponto local?</AlertDialogTitle>
             <AlertDialogDescription>
@@ -916,15 +1104,27 @@ function NexusToolsPageContent() {
               permanecem intactos.
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {pendingDelete && (
+            <div className="tadeon-utility-review">
+              <strong>
+                {pendingDelete.sheetCount} {pendingDelete.sheetCount === 1 ? "ficha" : "fichas"}
+              </strong>
+              <time dateTime={pendingDelete.createdAt}>
+                {new Date(pendingDelete.createdAt).toLocaleString("pt-BR")}
+              </time>
+            </div>
+          )}
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel disabled={working}>Cancelar</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => {
+              className="bg-destructive text-destructive-foreground"
+              disabled={working}
+              onClick={(event) => {
+                event.preventDefault();
                 if (pendingDelete) void removeStoredSnapshot(pendingDelete.id);
-                setPendingDelete(null);
               }}
             >
-              Excluir ponto
+              {operation === "delete" ? "Excluindo…" : "Excluir ponto"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -954,6 +1154,7 @@ function DiagnosticCard({ result }: { result: DiagnosticResult }) {
     <Card
       family="instrument"
       className="tadeon-diagnostic-record"
+      data-utility-tone={result.level}
       data-diagnostic-level={result.level}
     >
       <div className="flex items-start gap-3">

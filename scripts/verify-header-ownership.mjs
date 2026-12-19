@@ -288,7 +288,18 @@ try {
         dockPosition:document.querySelector('.tadeon-mobile-dock') ? getComputedStyle(document.querySelector('.tadeon-mobile-dock')).position : null,
         interfaceFont: getComputedStyle(document.body).fontFamily,
         interfaceFaceLoaded: [...document.fonts].some(f=>f.family.includes("Alegreya Sans") && f.status==="loaded"),
-        summary: (()=>{const e=document.querySelector('.tadeon-utility-summary');return e ? {height:e.getBoundingClientRect().height,columns:getComputedStyle(e.querySelector('dl')).gridTemplateColumns}:null;})(),
+        summary: (() => {
+          const summary = document.querySelector(".tadeon-utility-summary");
+          if (!summary) return null;
+          // The baseline uses a definition list. Interactive summaries use a list of controls.
+          const grid = summary.querySelector(":scope > :is(ul, dl)");
+          if (!grid || grid.children.length !== 3)
+            throw new Error("Expected three utility summary items");
+          return {
+            height: summary.getBoundingClientRect().height,
+            columns: getComputedStyle(grid).gridTemplateColumns,
+          };
+        })(),
         pageHeader: (() => {
           const header = document.querySelector("[data-page-header]");
           const frame = header?.closest("[data-page-layout]");

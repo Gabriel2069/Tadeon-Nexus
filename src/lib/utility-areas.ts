@@ -4,3 +4,8 @@ export const UTILITY_AREAS = {
   users: { label: "Usuários", to: "/manage-users" },
   backup: { label: "Backup e diagnóstico", to: "/nexus-tools" },
 } as const;
+
+/** Pesquisa local sem mudar a grafia exibida no arquivo. */
+export function utilitySearchKey(text: string) {
+  return text.trim().normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("pt-BR");
+}
