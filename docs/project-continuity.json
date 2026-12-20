@@ -1559,7 +1559,7 @@
         "docs/v4/material-validation.json",
         "https://github.com/Gabriel2069/tadeon-nexus/pull/317"
       ],
-      "checkpoint": "Entrada, utilidades e envelope conferidos em 15 viewports. Login/recuperação e estados operacionais usam transportes sintéticos; nenhum e-mail, senha ou dado real alterado. O teto legado de 92rem foi removido no proprietário concorrente; 1920px conferido novamente. Contas/dispositivos reais continuam não certificados."
+      "checkpoint": "Entrada, utilidades e envelope conferidos em 15 viewports. Login/recuperação e estados operacionais usam transportes sintéticos; nenhum e-mail, senha ou dado real alterado. O teto legado de 92rem foi removido no proprietário concorrente; 1920px conferido novamente. Contas/dispositivos reais continuam não certificados. Conta dividida em Perfil, Segurança e Dados, busca global por escopo e termos sem acento, menus lateral e radial com a identidade das áreas. Verificação de navegação cobre a passagem da busca à conta e o cancelamento de sessões com dados sintéticos."
     },
     {
       "id": "NEX-046",

@@ -27,7 +27,10 @@ import {
   ChevronsLeft,
   ChevronsRight,
   CloudOff,
-  Download,
+  EyeOff,
+  ChevronRight,
+  UserRound,
+  Check,
   Mail,
   ShieldCheck,
   LibraryBig,
@@ -44,10 +47,12 @@ import {
   Dialog,
   DialogContent,
   DialogHeader,
+  DialogDescription,
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { BrandMark, ThreadField } from "@/components/brand-mark";
 import { FocusBrandMark, SectionSymbol } from "@/components/section-symbols";
@@ -56,7 +61,12 @@ import { usePwaInstall } from "@/components/pwa-registration";
 import { getAuthErrorMessage } from "@/lib/auth-errors";
 import { isApplicationAdministrator } from "@/lib/permissions";
 import { loadFeatureFlags } from "@/lib/feature-flag-repository";
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import "@/styles/desktop-shell.css";
 import "@/styles/workspace.css";
 import "@/styles/hero-backgrounds.css";
@@ -99,7 +109,10 @@ function storeNavigationFlags(userId: string, flags: NavigationFlags) {
     // Feature visibility is not an authorization boundary. Persisting this harmless
     // presentation cache prevents O Nexus and Mesa Nexus from briefly disappearing
     // on every new tab while the secure flag repository is refreshed.
-    window.localStorage.setItem(`${NAV_FLAGS_KEY}:${userId}`, JSON.stringify(flags));
+    window.localStorage.setItem(
+      `${NAV_FLAGS_KEY}:${userId}`,
+      JSON.stringify(flags),
+    );
   } catch {
     // Navegação continua funcional mesmo quando o armazenamento está indisponível.
   }
@@ -135,15 +148,19 @@ export function AppLayout({ children }: { children: ReactNode }) {
     }
   });
   const [gameFocused, setGameFocused] = useState(false);
-  const [gameSidebarOverride, setGameSidebarOverride] = useState<boolean | null>(null);
+  const [gameSidebarOverride, setGameSidebarOverride] = useState<
+    boolean | null
+  >(null);
   const requestGameFocus = useCallback((value: boolean) => {
     setGameFocused(value);
     setGameSidebarOverride(null);
   }, []);
-  const sidebarCollapsed = gameFocused ? gameSidebarOverride ?? true : collapsed;
+  const sidebarCollapsed = gameFocused
+    ? (gameSidebarOverride ?? true)
+    : collapsed;
   const toggleSidebar = () => {
     if (gameFocused) setGameSidebarOverride(!sidebarCollapsed);
-    else setCollapsed(value => !value);
+    else setCollapsed((value) => !value);
   };
   const [accountOpen, setAccountOpen] = useState(false);
   const [installOpen, setInstallOpen] = useState(false);
@@ -151,12 +168,23 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const mobileAccountTriggerRef = useRef<HTMLButtonElement>(null);
   const portalReturnFocusRef = useRef<HTMLElement | null>(null);
   const openAccount = () => {
-    portalReturnFocusRef.current = mobileOpen ? mobileAccountTriggerRef.current : null;
+    const source = document.activeElement;
+    portalReturnFocusRef.current = mobileOpen
+      ? mobileAccountTriggerRef.current
+      : source?.closest(".tadeon-global-search-dialog")
+        ? window.matchMedia("(max-width: 767px)").matches
+          ? mobileAccountTriggerRef.current
+          : document.querySelector<HTMLButtonElement>(
+              ".tadeon-desktop-toolbar__account",
+            )
+        : null;
     setMobileOpen(false);
     setAccountOpen(true);
   };
   const openInstall = () => {
-    portalReturnFocusRef.current = mobileOpen ? mobileMenuTriggerRef.current : null;
+    portalReturnFocusRef.current = mobileOpen
+      ? mobileMenuTriggerRef.current
+      : null;
     setMobileOpen(false);
     setInstallOpen(true);
   };
@@ -226,7 +254,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const isMestre = isApplicationAdministrator({ appRole: role });
   const isNexusRoute = path === "/nexus" || path.startsWith("/nexus/");
   const knowledgeEnabled = navigationFlags.knowledge || isNexusRoute;
-  const tabletopEnabled = navigationFlags.tabletop || path.startsWith("/tabletop");
+  const tabletopEnabled =
+    navigationFlags.tabletop || path.startsWith("/tabletop");
   const currentSection = path.startsWith("/sheet/")
     ? "Ficha"
     : path.startsWith("/nexus-tools")
@@ -263,7 +292,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
     "Consulta offline": "Leitura local protegida",
     Ficha: "Registro vivo da personagem",
   };
-  const showMobileDock = !path.startsWith("/tabletop") && !path.startsWith("/sheet/");
+  const showMobileDock =
+    !path.startsWith("/tabletop") && !path.startsWith("/sheet/");
 
   const handleSignOut = async () => {
     try {
@@ -283,6 +313,9 @@ export function AppLayout({ children }: { children: ReactNode }) {
       aria-label="Navegação principal"
     >
       <GlobalSearch
+        key={user?.id + ":" + role}
+        onAccount={openAccount}
+        onNavigate={() => setMobileOpen(false)}
         compact={mini}
         enableShortcut={enableSearchShortcut}
         knowledgeEnabled={knowledgeEnabled}
@@ -373,24 +406,45 @@ export function AppLayout({ children }: { children: ReactNode }) {
       >
         <div className="tadeon-sidebar-identity__brand">
           <BrandMark className="h-9 w-9 shrink-0 text-primary" />
-          <div className="tadeon-sidebar-identity__name" aria-hidden={mini || undefined}>
+          <div
+            className="tadeon-sidebar-identity__name"
+            aria-hidden={mini || undefined}
+          >
             <div className="tadeon-eyebrow">Fio-Mestre</div>
             <p className="font-cinzel text-xl font-semibold leading-none text-primary">
               Tadeon Nexus
             </p>
           </div>
         </div>
-        <div className="tadeon-sidebar-identity__details" aria-hidden={mini || undefined}>
+        <div
+          className="tadeon-sidebar-identity__details"
+          aria-hidden={mini || undefined}
+        >
           <div>
-            <p className="truncate text-xs text-muted-foreground">
-              {profile?.full_name || user?.email}
-            </p>
-            {role && (
-              <div className="mt-1 flex items-center gap-1.5 text-[11px] text-primary">
-                <RoleIcon className="w-3 h-3" />
-                <span className="capitalize">{role}</span>
-              </div>
-            )}
+            <button
+              type="button"
+              className="tadeon-sidebar-profile"
+              aria-label="Editar perfil"
+              aria-haspopup="dialog"
+              tabIndex={mini ? -1 : 0}
+              onClick={openAccount}
+            >
+              <span className="tadeon-monogram" aria-hidden="true">
+                {initials(profile?.full_name || user?.email || "")}
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate">
+                  {profile?.full_name || user?.email}
+                </span>
+                {role && (
+                  <span className="mt-1 flex items-center gap-1.5 text-[11px] text-primary">
+                    <RoleIcon className="w-3 h-3" />
+                    <span className="capitalize">{role}</span>
+                  </span>
+                )}
+              </span>
+              <ChevronRight aria-hidden size={15} />
+            </button>
           </div>
         </div>
       </div>
@@ -399,7 +453,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         {renderNav(mini, enableSearchShortcut)}
       </div>
 
-      <div className="relative z-10 shrink-0 space-y-1 border-t border-sidebar-border pt-3">
+      <div className="tadeon-sidebar-foot relative z-10 shrink-0 space-y-1 border-t border-sidebar-border pt-3">
         {!pwaInstall.installed && (
           <SideAction
             mini={mini}
@@ -439,290 +493,311 @@ export function AppLayout({ children }: { children: ReactNode }) {
   return (
     <MaterialToneContext.Provider value={materialTone}>
       <GameFocusContext.Provider value={requestGameFocus}>
-      <div
-        style={{ "--material-rgb": materialTone } as CSSProperties}
-        className="tadeon-shell relative isolate flex min-h-screen overflow-x-clip"
-        data-section={
-          currentSection === "Saúde do arquivo" ? UTILITY_AREAS.backup.label : currentSection
-        }
-        data-mobile-dock={showMobileDock ? "visible" : "hidden"}
-      >
-        <a className="tadeon-skip-link" href="#tadeon-main">
-          Pular para o conteúdo principal
-        </a>
-        <div aria-hidden className="tadeon-ambient tadeon-ambient--veil" />
-        <div aria-hidden className="tadeon-ambient tadeon-ambient--flow" />
-        {/* Desktop sidebar */}
-        <ThreadField variant="backdrop" className="tadeon-fabric-backdrop" />
-        <aside
-          id="tadeon-desktop-sidebar"
-          data-collapsed={sidebarCollapsed ? "true" : "false"}
-          className={`tadeon-sidebar relative z-20 hidden shrink-0 border-r border-sidebar-border bg-sidebar/95 text-sidebar-foreground shadow-[24px_0_80px_-50px_rgba(0,0,0,.95)] md:flex ${
-            sidebarCollapsed ? "w-16" : "w-64"
-          }`}
+        <div
+          style={{ "--material-rgb": materialTone } as CSSProperties}
+          className="tadeon-shell relative isolate flex min-h-screen overflow-x-clip"
+          data-section={
+            currentSection === "Saúde do arquivo"
+              ? UTILITY_AREAS.backup.label
+              : currentSection
+          }
+          data-mobile-dock={showMobileDock ? "visible" : "hidden"}
         >
-          {renderSidebar({ mini: sidebarCollapsed, enableSearchShortcut: true })}
-          <button
-            data-material-surface="navigation"
-            type="button"
-            onClick={() => toggleSidebar()}
-            aria-label={sidebarCollapsed ? "Expandir menu" : "Recolher menu"}
-            aria-controls="tadeon-desktop-sidebar"
-            aria-expanded={!sidebarCollapsed}
-            data-state={sidebarCollapsed ? "collapsed" : "expanded"}
-            title={sidebarCollapsed ? "Expandir" : "Recolher"}
-            className="tadeon-sidebar-collapse absolute -right-5 top-6 z-30 flex h-10 w-10 items-center justify-center border text-muted-foreground transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-[var(--ease-out)]"
+          <a className="tadeon-skip-link" href="#tadeon-main">
+            Pular para o conteúdo principal
+          </a>
+          <div aria-hidden className="tadeon-ambient tadeon-ambient--veil" />
+          <div aria-hidden className="tadeon-ambient tadeon-ambient--flow" />
+          {/* Desktop sidebar */}
+          <ThreadField variant="backdrop" className="tadeon-fabric-backdrop" />
+          <aside
+            id="tadeon-desktop-sidebar"
+            data-collapsed={sidebarCollapsed ? "true" : "false"}
+            className={`tadeon-sidebar relative z-20 hidden shrink-0 border-r border-sidebar-border bg-sidebar/95 text-sidebar-foreground shadow-[24px_0_80px_-50px_rgba(0,0,0,.95)] md:flex ${
+              sidebarCollapsed ? "w-16" : "w-64"
+            }`}
           >
-            {sidebarCollapsed ? (
-              <ChevronsRight className="h-4 w-4" />
-            ) : (
-              <ChevronsLeft className="h-4 w-4" />
-            )}
-          </button>
-        </aside>
-
-        <div className="relative z-10 flex min-w-0 flex-1 flex-col">
-          <header className="tadeon-desktop-toolbar hidden md:flex">
-            <div className="min-w-0">
-              <FocusBrandMark />
-              <p className="tadeon-eyebrow">Área em foco</p>
-              <div className="flex min-w-0 items-baseline gap-3">
-                <h2 className="truncate font-cinzel text-xl font-semibold text-foreground">
-                  {currentSection === "Saúde do arquivo"
-                    ? UTILITY_AREAS.backup.label
-                    : currentSection}
-                </h2>
-                <p className="hidden truncate text-xs text-muted-foreground xl:block">
-                  {currentSectionDescription[currentSection]}
-                </p>
-              </div>
-            </div>
-            <div className="ml-auto flex items-center gap-2">
-              {!pwaInstall.installed && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className="hidden gap-2 lg:inline-flex"
-                  onClick={() => openInstall()}
-                >
-                  <MonitorDown className="h-3.5 w-3.5" />
-                  Instalar app
-                </Button>
-              )}
-              {role && (
-                <span className="tadeon-desktop-toolbar__role">
-                  <RoleIcon className="h-3.5 w-3.5" />
-                  <span className="capitalize">{role}</span>
-                </span>
-              )}
-              <button
-                data-material-surface="navigation"
-                type="button"
-                className="tadeon-desktop-toolbar__account"
-                onClick={() => openAccount()}
-                aria-label="Abrir configurações da conta"
-                aria-haspopup="dialog"
-                aria-expanded={accountOpen}
-              >
-                <span className="min-w-0 text-right">
-                  <strong className="block truncate text-xs font-semibold text-foreground">
-                    {profile?.full_name || "Conta"}
-                  </strong>
-                  <small className="block truncate text-[10px] text-muted-foreground">
-                    {user?.email}
-                  </small>
-                </span>
-                <Settings className="h-4 w-4 text-primary" />
-              </button>
-            </div>
-          </header>
-          {/* Mobile header */}
-          <header className="tadeon-mobile-header sticky top-0 z-30 grid min-h-16 grid-cols-[5.9rem_minmax(0,1fr)_5.9rem] items-center px-3 py-2 md:hidden">
-            <span aria-hidden className="tadeon-mobile-header__thread" />
+            {renderSidebar({
+              mini: sidebarCollapsed,
+              enableSearchShortcut: true,
+            })}
             <button
               data-material-surface="navigation"
               type="button"
-              onClick={() => setMobileOpen(true)}
-              className="tadeon-mobile-header__control flex h-11 w-11 items-center justify-center rounded-xl border transition-[color,background-color,border-color,transform] duration-150 ease-[var(--ease-out)]"
-              ref={mobileMenuTriggerRef}
-              aria-label="Abrir menu"
-              aria-controls="tadeon-mobile-navigation"
-              aria-expanded={mobileOpen}
+              onClick={() => toggleSidebar()}
+              aria-label={sidebarCollapsed ? "Expandir menu" : "Recolher menu"}
+              aria-controls="tadeon-desktop-sidebar"
+              aria-expanded={!sidebarCollapsed}
+              data-state={sidebarCollapsed ? "collapsed" : "expanded"}
+              title={sidebarCollapsed ? "Expandir" : "Recolher"}
+              className="tadeon-sidebar-collapse absolute -right-5 top-6 z-30 flex h-10 w-10 items-center justify-center border text-muted-foreground transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-[var(--ease-out)]"
             >
-              <Menu className="w-5 h-5" />
+              {sidebarCollapsed ? (
+                <ChevronsRight className="h-4 w-4" />
+              ) : (
+                <ChevronsLeft className="h-4 w-4" />
+              )}
             </button>
-            <div className="tadeon-mobile-header__identity flex min-w-0 items-center justify-center gap-2.5">
-              <FocusBrandMark />
-              <div className="min-w-0 text-left">
-                <p className="tadeon-mono truncate text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
-                  Área em foco
-                </p>
-                <p className="line-clamp-2 font-cinzel text-sm font-semibold leading-tight text-primary">
-                  {currentSection === "Saúde do arquivo"
-                    ? UTILITY_AREAS.backup.label
-                    : currentSection}
-                </p>
+          </aside>
+
+          <div className="relative z-10 flex min-w-0 flex-1 flex-col">
+            <header className="tadeon-desktop-toolbar hidden md:flex">
+              <div className="min-w-0">
+                <FocusBrandMark />
+                <p className="tadeon-eyebrow">Área em foco</p>
+                <div className="flex min-w-0 items-baseline gap-3">
+                  <h2 className="truncate font-cinzel text-xl font-semibold text-foreground">
+                    {currentSection === "Saúde do arquivo"
+                      ? UTILITY_AREAS.backup.label
+                      : currentSection}
+                  </h2>
+                  <p className="hidden truncate text-xs text-muted-foreground xl:block">
+                    {currentSectionDescription[currentSection]}
+                  </p>
+                </div>
               </div>
-            </div>
-            <div className="flex items-center justify-end gap-1">
-              <GlobalSearch
-                mobile
-                knowledgeEnabled={knowledgeEnabled}
-                tabletopEnabled={tabletopEnabled}
-              />
+              <div className="ml-auto flex items-center gap-2">
+                {!pwaInstall.installed && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="hidden gap-2 lg:inline-flex"
+                    onClick={() => openInstall()}
+                  >
+                    <MonitorDown className="h-3.5 w-3.5" />
+                    Instalar app
+                  </Button>
+                )}
+                {role && (
+                  <span className="tadeon-desktop-toolbar__role">
+                    <RoleIcon className="h-3.5 w-3.5" />
+                    <span className="capitalize">{role}</span>
+                  </span>
+                )}
+                <button
+                  data-material-surface="navigation"
+                  type="button"
+                  className="tadeon-desktop-toolbar__account"
+                  onClick={() => openAccount()}
+                  aria-label="Abrir configurações da conta"
+                  aria-haspopup="dialog"
+                  aria-expanded={accountOpen}
+                >
+                  <span className="min-w-0 text-right">
+                    <strong className="block truncate text-xs font-semibold text-foreground">
+                      {profile?.full_name || "Conta"}
+                    </strong>
+                    <small className="block truncate text-[10px] text-muted-foreground">
+                      {user?.email}
+                    </small>
+                  </span>
+                  <Settings className="h-4 w-4 text-primary" />
+                </button>
+              </div>
+            </header>
+            {/* Mobile header */}
+            <header className="tadeon-mobile-header sticky top-0 z-30 grid min-h-16 grid-cols-[5.9rem_minmax(0,1fr)_5.9rem] items-center px-3 py-2 md:hidden">
+              <span aria-hidden className="tadeon-mobile-header__thread" />
               <button
                 data-material-surface="navigation"
                 type="button"
-                onClick={() => openAccount()}
-                className="tadeon-mobile-header__control flex h-11 w-11 items-center justify-center rounded-xl border transition-[color,background-color,border-color,transform] duration-150 ease-[var(--ease-out)]"
-                ref={mobileAccountTriggerRef}
-                aria-label="Conta"
-                aria-haspopup="dialog"
-                aria-expanded={accountOpen}
-              >
-                <Settings className="w-5 h-5" />
-              </button>
-            </div>
-          </header>
-
-          <main
-            id="tadeon-main"
-            ref={focusRouteMain}
-            key={path}
-            tabIndex={-1}
-            className="tadeon-route-stage min-w-0 flex-1"
-            data-section={
-              currentSection === "Saúde do arquivo" ? UTILITY_AREAS.backup.label : currentSection
-            }
-          >
-            {children}
-          </main>
-        </div>
-
-        {showMobileDock && (
-          <SelectionGroup
-            motionId={`dock:${user?.id}`}
-            activeKey={`${path}:${knowledgeEnabled}:${tabletopEnabled}`}
-            selector='.tadeon-mobile-dock__item[aria-current="page"],.tadeon-mobile-dock__item[data-more-active="true"]'
-            className="tadeon-mobile-dock md:hidden"
-            aria-label="Atalhos principais"
-          >
-            <Link
-              to="/"
-              activeOptions={{ exact: true }}
-              aria-current={path === "/" ? "page" : undefined}
-              data-material-surface="navigation"
-              className="tadeon-mobile-dock__item"
-            >
-              <Home className="h-5 w-5" />
-              <span>Início</span>
-            </Link>
-            {knowledgeEnabled && (
-              <Link
-                to="/nexus"
-                search={{ node: undefined }}
-                aria-current={isNexusRoute ? "page" : undefined}
-                data-material-surface="navigation"
-                className="tadeon-mobile-dock__item"
-              >
-                <LibraryBig className="h-5 w-5" />
-                <span>Nexus</span>
-              </Link>
-            )}
-            {tabletopEnabled && (
-              <Link
-                to="/tabletop"
-                aria-current={path.startsWith("/tabletop") ? "page" : undefined}
-                data-material-surface="navigation"
-                className="tadeon-mobile-dock__item"
-              >
-                <SectionSymbol section="tabletop" className="h-5 w-5" />
-                <span>Mesa</span>
-              </Link>
-            )}
-            {isMestre ? (
-              <Link
-                to="/master-panel"
-                search={{ tab: undefined }}
-                aria-current={path.startsWith("/master-panel") ? "page" : undefined}
-                data-material-surface="navigation"
-                className="tadeon-mobile-dock__item"
-              >
-                <SectionSymbol section="master" className="h-5 w-5" />
-                <span>Mestre</span>
-              </Link>
-            ) : (
-              <Link
-                to="/offline"
-                aria-current={path.startsWith("/offline") ? "page" : undefined}
-                data-material-surface="navigation"
-                className="tadeon-mobile-dock__item"
-              >
-                <CloudOff className="h-5 w-5" />
-                <span>Offline</span>
-              </Link>
-            )}
-            {isMestre ? (
-              <MobileMoreMenu key={path} path={path} />
-            ) : (
-              <button
-                type="button"
-                data-material-surface="navigation"
-                className="tadeon-mobile-dock__item"
                 onClick={() => setMobileOpen(true)}
+                className="tadeon-mobile-header__control flex h-11 w-11 items-center justify-center rounded-xl border transition-[color,background-color,border-color,transform] duration-150 ease-[var(--ease-out)]"
+                ref={mobileMenuTriggerRef}
+                aria-label="Abrir menu"
                 aria-controls="tadeon-mobile-navigation"
                 aria-expanded={mobileOpen}
               >
-                <MoreHorizontal className="h-5 w-5" />
-                <span>Mais</span>
+                <Menu className="w-5 h-5" />
               </button>
-            )}
-          </SelectionGroup>
-        )}
+              <div className="tadeon-mobile-header__identity flex min-w-0 items-center justify-center gap-2.5">
+                <FocusBrandMark />
+                <div className="min-w-0 text-left">
+                  <p className="tadeon-mono truncate text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
+                    Área em foco
+                  </p>
+                  <p className="line-clamp-2 font-cinzel text-sm font-semibold leading-tight text-primary">
+                    {currentSection === "Saúde do arquivo"
+                      ? UTILITY_AREAS.backup.label
+                      : currentSection}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center justify-end gap-1">
+                <GlobalSearch
+                  key={user?.id + ":" + role}
+                  onAccount={openAccount}
+                  mobile
+                  knowledgeEnabled={knowledgeEnabled}
+                  tabletopEnabled={tabletopEnabled}
+                />
+                <button
+                  data-material-surface="navigation"
+                  type="button"
+                  onClick={() => openAccount()}
+                  className="tadeon-mobile-header__control flex h-11 w-11 items-center justify-center rounded-xl border transition-[color,background-color,border-color,transform] duration-150 ease-[var(--ease-out)]"
+                  ref={mobileAccountTriggerRef}
+                  aria-label="Conta"
+                  aria-haspopup="dialog"
+                  aria-expanded={accountOpen}
+                >
+                  <Settings className="w-5 h-5" />
+                </button>
+              </div>
+            </header>
 
-        {/* Mobile drawer: Radix preserves focus, Escape and symmetric exit motion. */}
-        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-          <SheetContent
-            overlayClassName="tadeon-navigation-overlay"
-            id="tadeon-mobile-navigation"
-            side="left"
-            onCloseAutoFocus={(event) => {
-              if (accountOpen || installOpen) event.preventDefault();
-              else if (window.matchMedia("(min-width: 768px)").matches) {
-                event.preventDefault();
-                document.getElementById("tadeon-main")?.focus({ preventScroll: true });
+            <main
+              id="tadeon-main"
+              ref={focusRouteMain}
+              key={path}
+              tabIndex={-1}
+              className="tadeon-route-stage min-w-0 flex-1"
+              data-section={
+                currentSection === "Saúde do arquivo"
+                  ? UTILITY_AREAS.backup.label
+                  : currentSection
               }
-            }}
-            data-motion-surface="navigation"
-            className="tadeon-mobile-drawer h-[100dvh] w-[min(19rem,88vw)] border-sidebar-border bg-sidebar p-0 text-sidebar-foreground sm:max-w-none md:hidden"
-          >
-            <SheetTitle className="sr-only">Navegação principal</SheetTitle>
-            <SheetDescription className="sr-only">
-              Acesse as áreas do Tadeon Nexus e as opções da sua conta.
-            </SheetDescription>
-            {renderSidebar({ mini: false })}
-          </SheetContent>
-        </Sheet>
+            >
+              {children}
+            </main>
+          </div>
 
-        <AccountDialog
-          open={accountOpen}
-          onOpenChange={setAccountOpen}
-          onCloseAutoFocus={restorePortalFocus}
-          initialName={profile?.full_name || ""}
-          email={user?.email || ""}
-          onSaved={() => refresh()}
-        />
-        <PwaInstallDialog
-          open={installOpen}
-          onOpenChange={setInstallOpen}
-          onCloseAutoFocus={restorePortalFocus}
-          status={pwaInstall.status}
-          platform={pwaInstall.platform}
-          install={pwaInstall.install}
-        />
-      </div>
-    </GameFocusContext.Provider>
+          {showMobileDock && (
+            <SelectionGroup
+              motionId={`dock:${user?.id}`}
+              activeKey={`${path}:${knowledgeEnabled}:${tabletopEnabled}`}
+              selector='.tadeon-mobile-dock__item[aria-current="page"],.tadeon-mobile-dock__item[data-more-active="true"]'
+              className="tadeon-mobile-dock md:hidden"
+              aria-label="Atalhos principais"
+            >
+              <Link
+                to="/"
+                activeOptions={{ exact: true }}
+                aria-current={path === "/" ? "page" : undefined}
+                data-material-surface="navigation"
+                className="tadeon-mobile-dock__item"
+              >
+                <Home className="h-5 w-5" />
+                <span>Início</span>
+              </Link>
+              {knowledgeEnabled && (
+                <Link
+                  to="/nexus"
+                  search={{ node: undefined }}
+                  aria-current={isNexusRoute ? "page" : undefined}
+                  data-material-surface="navigation"
+                  className="tadeon-mobile-dock__item"
+                >
+                  <LibraryBig className="h-5 w-5" />
+                  <span>Nexus</span>
+                </Link>
+              )}
+              {tabletopEnabled && (
+                <Link
+                  to="/tabletop"
+                  aria-current={
+                    path.startsWith("/tabletop") ? "page" : undefined
+                  }
+                  data-material-surface="navigation"
+                  className="tadeon-mobile-dock__item"
+                >
+                  <SectionSymbol section="tabletop" className="h-5 w-5" />
+                  <span>Mesa</span>
+                </Link>
+              )}
+              {isMestre ? (
+                <Link
+                  to="/master-panel"
+                  search={{ tab: undefined }}
+                  aria-current={
+                    path.startsWith("/master-panel") ? "page" : undefined
+                  }
+                  data-material-surface="navigation"
+                  className="tadeon-mobile-dock__item"
+                >
+                  <SectionSymbol section="master" className="h-5 w-5" />
+                  <span>Mestre</span>
+                </Link>
+              ) : (
+                <Link
+                  to="/offline"
+                  aria-current={
+                    path.startsWith("/offline") ? "page" : undefined
+                  }
+                  data-material-surface="navigation"
+                  className="tadeon-mobile-dock__item"
+                >
+                  <CloudOff className="h-5 w-5" />
+                  <span>Offline</span>
+                </Link>
+              )}
+              {isMestre ? (
+                <MobileMoreMenu key={path} path={path} />
+              ) : (
+                <button
+                  type="button"
+                  data-material-surface="navigation"
+                  className="tadeon-mobile-dock__item"
+                  onClick={() => setMobileOpen(true)}
+                  aria-controls="tadeon-mobile-navigation"
+                  aria-expanded={mobileOpen}
+                >
+                  <MoreHorizontal className="h-5 w-5" />
+                  <span>Mais</span>
+                </button>
+              )}
+            </SelectionGroup>
+          )}
+
+          {/* Mobile drawer: Radix preserves focus, Escape and symmetric exit motion. */}
+          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+            <SheetContent
+              overlayClassName="tadeon-navigation-overlay"
+              id="tadeon-mobile-navigation"
+              side="left"
+              onCloseAutoFocus={(event) => {
+                if (accountOpen || installOpen) event.preventDefault();
+                else if (window.matchMedia("(min-width: 768px)").matches) {
+                  event.preventDefault();
+                  document
+                    .getElementById("tadeon-main")
+                    ?.focus({ preventScroll: true });
+                }
+              }}
+              data-motion-surface="navigation"
+              className="tadeon-mobile-drawer h-[100dvh] w-[min(19rem,88vw)] border-sidebar-border bg-sidebar p-0 text-sidebar-foreground sm:max-w-none md:hidden"
+            >
+              <SheetTitle className="sr-only">Navegação principal</SheetTitle>
+              <SheetDescription className="sr-only">
+                Acesse as áreas do Tadeon Nexus e as opções da sua conta.
+              </SheetDescription>
+              {renderSidebar({ mini: false })}
+            </SheetContent>
+          </Sheet>
+
+          <AccountDialog
+            key={user?.id + ":" + role}
+            actorId={user?.id}
+            role={role}
+            isMestre={isMestre}
+            open={accountOpen}
+            onOpenChange={setAccountOpen}
+            onCloseAutoFocus={restorePortalFocus}
+            initialName={profile?.full_name || ""}
+            email={user?.email || ""}
+            onSaved={() => refresh()}
+          />
+          <PwaInstallDialog
+            open={installOpen}
+            onOpenChange={setInstallOpen}
+            onCloseAutoFocus={restorePortalFocus}
+            status={pwaInstall.status}
+            platform={pwaInstall.platform}
+            install={pwaInstall.install}
+          />
+        </div>
+      </GameFocusContext.Provider>
     </MaterialToneContext.Provider>
   );
 }
@@ -760,6 +835,7 @@ function NavItem({
       <span className="tadeon-nav-item__label" aria-hidden={mini || undefined}>
         {label}
       </span>
+      {!mini && <span className="tadeon-nav-thread" aria-hidden="true" />}
     </Link>
   );
 }
@@ -772,6 +848,7 @@ function NavGroupLabel({ label, mini }: { label: string; mini: boolean }) {
       aria-hidden={mini || undefined}
     >
       <span>{label}</span>
+      {!mini && <i aria-hidden="true" />}
     </p>
   );
 }
@@ -793,6 +870,7 @@ function SideAction({
     <Button
       variant="ghost"
       onClick={onClick}
+      data-danger={danger || undefined}
       title={mini ? label : undefined}
       aria-label={mini ? label : undefined}
       data-mini={mini ? "true" : "false"}
@@ -840,7 +918,10 @@ function PwaInstallDialog({
     }
   };
 
-  const manualTitle = platform === "ios" ? "Adicionar à Tela de Início" : "Instalar pelo navegador";
+  const manualTitle =
+    platform === "ios"
+      ? "Adicionar à Tela de Início"
+      : "Instalar pelo navegador";
   const manualDescription =
     platform === "ios"
       ? "No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”."
@@ -848,7 +929,10 @@ function PwaInstallDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent onCloseAutoFocus={onCloseAutoFocus} className="overflow-hidden sm:max-w-md">
+      <DialogContent
+        onCloseAutoFocus={onCloseAutoFocus}
+        className="tadeon-install-panel overflow-y-auto sm:max-w-md"
+      >
         <div
           aria-hidden
           className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary to-transparent"
@@ -858,13 +942,13 @@ function PwaInstallDialog({
             <MonitorDown className="h-6 w-6" />
           </div>
           <p className="tadeon-eyebrow">Tadeon no seu dispositivo</p>
-          <DialogTitle className="font-cinzel text-2xl">Instalar como aplicativo</DialogTitle>
+          <DialogTitle className="font-cinzel text-2xl">
+            Instalar como aplicativo
+          </DialogTitle>
         </DialogHeader>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          Abra o Nexus em tela própria, com acesso rápido pela área de trabalho ou tela inicial e
-          uma experiência mais próxima de um aplicativo nativo.
-        </p>
-
+        <DialogDescription>
+          Abra o Tadeon em uma janela própria pelo ícone do aplicativo.
+        </DialogDescription>
         {status === "installable" ? (
           <div className="rounded-xl border border-primary/25 bg-primary/[0.06] p-4">
             <div className="flex items-center gap-2 text-sm font-medium">
@@ -872,8 +956,8 @@ function PwaInstallDialog({
               Pronto para instalar
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-              O navegador verificou o aplicativo. A instalação não altera suas contas nem os dados
-              do Nexus.
+              O navegador verificou o aplicativo. A instalação não altera suas
+              contas nem os dados do Nexus.
             </p>
           </div>
         ) : (
@@ -908,6 +992,15 @@ function PwaInstallDialog({
   );
 }
 
+function initials(name: string) {
+  const words = name.trim().split("@")[0].split(/\s+/);
+  return (
+    [words[0]?.[0], words.length > 1 ? words.at(-1)?.[0] : ""]
+      .join("")
+      .toLocaleUpperCase("pt-BR") || "T"
+  );
+}
+
 function AccountDialog({
   onCloseAutoFocus,
   open,
@@ -915,190 +1008,395 @@ function AccountDialog({
   initialName,
   email,
   onSaved,
+  actorId,
+  role,
+  isMestre,
 }: {
   onCloseAutoFocus?: (event: Event) => void;
   open: boolean;
-  onOpenChange: (v: boolean) => void;
+  onOpenChange: (open: boolean) => void;
   initialName: string;
   email: string;
   onSaved?: () => void;
+  actorId?: string;
+  role?: string | null;
+  isMestre: boolean;
 }) {
+  const [tab, setTab] = useState("profile");
   const [name, setName] = useState(initialName);
+  const [savedName, setSavedName] = useState(initialName);
   const [newEmail, setNewEmail] = useState(email);
+  const [pendingEmail, setPendingEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [show, setShow] = useState(false);
   const [saving, setSaving] = useState(false);
-
+  const [error, setError] = useState("");
+  const [prompt, setPrompt] = useState<"sessions" | "discard" | null>(null);
+  const alive = useRef(false);
+  const previousOpen = useRef(false);
   useEffect(() => {
-    if (open) {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (open && !previousOpen.current) {
+      setTab("profile");
       setName(initialName);
+      setSavedName(initialName);
       setNewEmail(email);
+      setError("");
+      setPrompt(null);
+    }
+    if (!open) {
       setPassword("");
       setConfirm("");
+      setShow(false);
     }
-  }, [email, open, initialName]);
-
-  const save = async () => {
+    previousOpen.current = open;
+  }, [open, initialName, email]);
+  const profileChanged =
+    name.trim() !== savedName.trim() ||
+    newEmail.trim().toLowerCase() !== email.toLowerCase();
+  const secretChanged = Boolean(password || confirm);
+  const dirty = profileChanged || secretChanged;
+  const close = () => {
+    if (saving) return;
+    if (prompt) {
+      setPrompt(null);
+      return;
+    }
+    if (dirty) {
+      setPrompt("discard");
+      return;
+    }
+    onOpenChange(false);
+  };
+  const save = async (action: "profile" | "password" | "sessions") => {
+    if (saving || !actorId || (prompt && action !== "sessions")) return;
+    const nextName = name.trim(),
+      nextEmail = newEmail.trim().toLowerCase();
+    if (action === "profile" && !nextName)
+      return setError("Informe um nome de exibição.");
+    if (
+      action === "profile" &&
+      nextEmail !== email.toLowerCase() &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmail)
+    )
+      return setError("Confira o endereço de e-mail.");
+    if (action === "password" && password.length < 8)
+      return setError("Use pelo menos 8 caracteres.");
+    if (action === "password" && password !== confirm)
+      return setError("Revise a confirmação antes de salvar.");
     setSaving(true);
+    setError("");
     try {
-      const trimmedName = name.trim();
-      const trimmedEmail = newEmail.trim().toLowerCase();
-      if (!trimmedName) {
-        toast.error("Informe um nome de exibição.");
+      const { data, error: identityError } = await supabase.auth.getUser();
+      if (!alive.current) return;
+      if (identityError || data.user?.id !== actorId) {
+        setError("A sessão mudou. Abra a conta novamente.");
         return;
       }
-      if (trimmedName !== initialName) {
-        const { data: u } = await supabase.auth.getUser();
-        if (u.user) {
-          const [{ error }, { error: metadataError }] = await Promise.all([
-            supabase.from("profiles").update({ full_name: trimmedName }).eq("id", u.user.id),
-            supabase.auth.updateUser({ data: { full_name: trimmedName } }),
-          ]);
-          if (error) throw error;
-          if (metadataError) throw metadataError;
-        }
-      }
-      if (trimmedEmail && trimmedEmail !== email.toLowerCase()) {
-        const { error } = await supabase.auth.updateUser({
-          email: trimmedEmail,
-        });
+      if (action === "sessions") {
+        const { error } = await supabase.auth.signOut({ scope: "others" });
         if (error) throw error;
-        toast.info("Enviamos as confirmações necessárias para trocar o e-mail.");
+        if (!alive.current) return;
+        setPrompt(null);
+        toast.success("Outras sessões encerradas.");
+        return;
       }
-      if (password) {
-        if (password.length < 8) {
-          toast.error("A nova senha deve ter pelo menos 8 caracteres.");
-          return;
-        }
-        if (password !== confirm) {
-          toast.error("As senhas não coincidem.");
-          return;
-        }
+      if (action === "password") {
         const { error } = await supabase.auth.updateUser({ password });
         if (error) throw error;
+        if (!alive.current) return;
+        setPassword("");
+        setConfirm("");
+        setShow(false);
+        toast.success("Senha atualizada.");
+        return;
       }
-      toast.success("Configurações pessoais atualizadas.");
-      onSaved?.();
-      onOpenChange(false);
-    } catch (error) {
-      toast.error(getAuthErrorMessage(error, "account-update"));
+      if (nextName !== savedName.trim()) {
+        const { error } = await supabase
+          .from("profiles")
+          .update({ full_name: nextName })
+          .eq("id", actorId);
+        if (error) throw error;
+        if (!alive.current) return;
+        const { error: metadataError } = await supabase.auth.updateUser({
+          data: { full_name: nextName },
+        });
+        if (!alive.current) return;
+        if (metadataError) {
+          setError(
+            "O nome foi salvo no perfil. Tente salvar novamente para atualizar a conta.",
+          );
+          return;
+        }
+        setSavedName(nextName);
+        setName(nextName);
+        onSaved?.();
+      }
+      if (nextEmail !== email.toLowerCase()) {
+        const { error } = await supabase.auth.updateUser({ email: nextEmail });
+        if (error) throw error;
+        if (!alive.current) return;
+        setPendingEmail(nextEmail);
+        setNewEmail(email);
+        toast.info("Confira seu e-mail para confirmar a troca.");
+      } else toast.success("Perfil atualizado.");
+    } catch (cause) {
+      if (alive.current)
+        setError(
+          getAuthErrorMessage(
+            cause,
+            action === "sessions" ? "session" : "account-update",
+          ),
+        );
     } finally {
-      setSaving(false);
+      if (alive.current) setSaving(false);
     }
   };
-
-  const signOutOtherSessions = async () => {
-    setSaving(true);
-    try {
-      const { error } = await supabase.auth.signOut({ scope: "others" });
-      if (error) throw error;
-      toast.success("As outras sessões foram encerradas.");
-    } catch (error) {
-      toast.error(getAuthErrorMessage(error, "session"));
-    } finally {
-      setSaving(false);
-    }
-  };
-
+  const Role = role ? (roleIcons[role] ?? Eye) : Eye;
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) close();
+      }}
+    >
       <DialogContent
         onCloseAutoFocus={onCloseAutoFocus}
-        className="max-h-[90vh] overflow-y-auto sm:max-w-lg"
+        className="tadeon-account-panel"
+        data-pane={tab}
       >
         <DialogHeader>
-          <DialogTitle className="font-cinzel">Configurações da Conta</DialogTitle>
+          <div className="tadeon-account-heading">
+            <span className="tadeon-monogram" aria-hidden="true">
+              {initials(name || email)}
+            </span>
+            <div>
+              <DialogTitle>Configurações da Conta</DialogTitle>
+              <DialogDescription>
+                <Role size={14} aria-hidden /> <span>{role || "Conta"}</span> ·{" "}
+                <span>{savedName || email}</span>
+              </DialogDescription>
+            </div>
+          </div>
         </DialogHeader>
-        <div className="space-y-4">
-          <div className="rounded-xl border border-border/70 bg-secondary/20 p-4">
-            <div className="mb-3 flex items-center gap-2">
-              <Mail className="h-4 w-4 text-primary" />
-              <p className="text-sm font-semibold">Identidade</p>
-            </div>
-            <Label className="text-xs">E-mail</Label>
-            <Input
-              type="email"
-              value={newEmail}
-              onChange={(event) => setNewEmail(event.target.value)}
-              className="mt-1"
-            />
-            <p className="mt-1.5 text-[10px] text-muted-foreground">
-              A troca só termina após as confirmações de segurança enviadas por e-mail.
-            </p>
-            <div className="mt-3">
-              <Label className="text-xs">Nome de exibição</Label>
-              <Input
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                className="mt-1"
-                maxLength={80}
-              />
-            </div>
-          </div>
-          <div className="space-y-3 rounded-xl border border-border/70 bg-secondary/20 p-4">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-primary" />
-              <p className="text-sm font-semibold">Segurança</p>
-            </div>
-            <p className="text-xs text-muted-foreground">Trocar senha (opcional)</p>
-            <div>
-              <Label className="text-xs">Nova senha</Label>
-              <Input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="mt-1"
-                placeholder="Mínimo 8 caracteres recomendado"
-                minLength={8}
-                autoComplete="new-password"
-              />
-            </div>
-            <div>
-              <Label className="text-xs">Confirmar senha</Label>
-              <Input
-                type="password"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                className="mt-1"
-                minLength={8}
-                autoComplete="new-password"
-              />
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full"
-              onClick={() => void signOutOtherSessions()}
-              disabled={saving}
+        <Tabs
+          value={tab}
+          onValueChange={(value) => {
+            if (saving) return;
+            setTab(value);
+            setError("");
+            setPrompt(null);
+            setShow(false);
+          }}
+        >
+          <TabsList aria-label="Configurações">
+            <TabsTrigger value="profile" aria-description={profileChanged ? "Alterações pendentes" : undefined}>
+              <UserRound aria-hidden />
+              Perfil{profileChanged && <i aria-hidden="true" />}
+            </TabsTrigger>
+            <TabsTrigger value="security" aria-description={secretChanged ? "Alterações pendentes" : undefined}>
+              <ShieldCheck aria-hidden />
+              Segurança{secretChanged && <i aria-hidden="true" />}
+            </TabsTrigger>
+            <TabsTrigger value="data">
+              <SectionSymbol section="tools" aria-hidden />
+              Dados
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="profile">
+            <form
+              noValidate
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (profileChanged) void save("profile");
+              }}
             >
-              Encerrar outras sessões
-            </Button>
-          </div>
-          <div className="rounded-xl border border-border/70 bg-secondary/20 p-4">
-            <div className="flex items-center gap-2">
-              <Download className="h-4 w-4 text-primary" />
-              <p className="text-sm font-semibold">Seus dados</p>
-            </div>
-            <p className="mt-2 text-xs text-muted-foreground">
-              Mestres podem gerar cópias independentes de fichas e configurações.
-            </p>
-            <Button asChild type="button" variant="outline" className="mt-3 w-full">
-              <Link to="/nexus-tools" onClick={() => onOpenChange(false)}>
-                Abrir Backup e diagnóstico
+              <Label htmlFor="tadeon-profile-name">Nome de exibição</Label>
+              <Input
+                id="tadeon-profile-name"
+                autoComplete="name"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  setError("");
+                }}
+                maxLength={80}
+                disabled={saving}
+              />
+              <Label htmlFor="tadeon-profile-email">
+                <Mail size={15} aria-hidden /> E-mail
+              </Label>
+              <Input
+                id="tadeon-profile-email"
+                type="email"
+                autoComplete="email"
+                value={newEmail}
+                onChange={(e) => {
+                  setNewEmail(e.target.value);
+                  setError("");
+                }}
+                disabled={saving}
+              />
+              <p>
+                {pendingEmail && pendingEmail !== email
+                  ? "Aguardando confirmação de " + pendingEmail
+                  : "Para trocar de endereço, confirme a alteração pelo e-mail."}
+              </p>
+              <Button
+                type="submit"
+                disabled={!profileChanged || saving || !!prompt}
+              >
+                <Check />
+                {saving ? "Salvando…" : "Salvar perfil"}
+              </Button>
+            </form>
+          </TabsContent>
+          <TabsContent value="security">
+            <form
+              noValidate
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (secretChanged) void save("password");
+              }}
+            >
+              <Label htmlFor="tadeon-password">Nova senha</Label>
+              <div className="tadeon-password">
+                <Input
+                  type={show ? "text" : "password"}
+                  id="tadeon-password"
+                  autoComplete="new-password"
+                  placeholder="Mínimo de 8 caracteres"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setError("");
+                  }}
+                  disabled={saving}
+                />
+                <button
+                  type="button"
+                  aria-label={show ? "Ocultar senha" : "Mostrar senha"}
+                  onClick={() => setShow(!show)}
+                >
+                  {show ? <EyeOff /> : <Eye />}
+                </button>
+              </div>
+              <Label htmlFor="tadeon-confirm">Confirmar senha</Label>
+              <Input
+                id="tadeon-confirm"
+                type="password"
+                autoComplete="new-password"
+                value={confirm}
+                onChange={(e) => {
+                  setConfirm(e.target.value);
+                  setError("");
+                }}
+                disabled={saving}
+              />
+              <p aria-live="polite">
+                {confirm && confirm !== password
+                  ? "As senhas não coincidem."
+                  : password.length >= 8 && password === confirm
+                    ? "Senhas iguais."
+                    : "Use pelo menos 8 caracteres."}
+              </p>
+              <Button
+                type="submit"
+                disabled={!secretChanged || saving || !!prompt}
+              >
+                <ShieldCheck />
+                Atualizar senha
+              </Button>
+            </form>
+            {!prompt && (
+              <Button
+                variant="ghost"
+                disabled={saving}
+                onClick={() => setPrompt("sessions")}
+              >
+                <LogOut />
+                Encerrar outras sessões
+              </Button>
+            )}
+          </TabsContent>
+          <TabsContent value="data">
+            {dirty && <p>Salve suas alterações antes de abrir outra área.</p>}
+            {(
+              [
+                {
+                  section: "offline",
+                  area: UTILITY_AREAS.offline,
+                  copy: "Consulte a cópia salva neste dispositivo.",
+                },
+                ...(isMestre
+                  ? [
+                      {
+                        section: "tools" as const,
+                        area: UTILITY_AREAS.backup,
+                        copy: "Confira versões, exporte fichas e revise o arquivo.",
+                      },
+                    ]
+                  : []),
+              ] as const
+            ).map(({ section, area, copy }) => (
+              <Link
+                key={area.to}
+                className="tadeon-account-link"
+                to={area.to}
+                disabled={dirty || saving}
+                onClick={() => {
+                  if (!dirty && !saving) onOpenChange(false);
+                }}
+              >
+                <SectionSymbol section={section} />
+                <span>
+                  <strong>{area.label}</strong>
+                  <small>{copy}</small>
+                </span>
+                <ChevronRight />
               </Link>
+            ))}
+          </TabsContent>
+        </Tabs>
+        {error && <p role="alert">{error}</p>}
+        {prompt && (
+          <div
+            className="tadeon-account-confirm"
+            role="group"
+            aria-label="Confirmar ação"
+          >
+            <p role="alert">
+              {prompt === "sessions"
+                ? "Encerrar as sessões nos outros dispositivos? Você continua conectado aqui."
+                : "Descartar as alterações que ainda não foram salvas?"}
+            </p>
+            <Button
+              variant="outline"
+              disabled={saving}
+              onClick={() => setPrompt(null)}
+            >
+              Voltar
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={saving}
+              onClick={() =>
+                prompt === "sessions"
+                  ? void save("sessions")
+                  : onOpenChange(false)
+              }
+            >
+              {prompt === "sessions" ? "Encerrar sessões" : "Descartar"}
             </Button>
           </div>
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
-            Cancelar
-          </Button>
-          <Button onClick={save} disabled={saving}>
-            {saving ? "Salvando..." : "Salvar"}
-          </Button>
-        </DialogFooter>
+        )}
       </DialogContent>
     </Dialog>
   );
 }
-
