@@ -38,6 +38,7 @@
         "src/components/ui/select.tsx",
         "src/components/ui/sheet.tsx",
         "src/components/ui/sonner.tsx",
+        "src/components/ui/tabs.tsx",
         "src/components/visual-viewport-popup-bridge.tsx",
         "src/integrations/supabase/client.ts",
         "src/integrations/supabase/public-config.ts",
@@ -113,6 +114,7 @@
         "src/components/ui/dialog.tsx",
         "src/components/ui/popup-presence.tsx",
         "src/components/ui/sheet.tsx",
+        "src/components/ui/tabs.tsx",
         "src/routes/__root.tsx",
         "src/routes/index.tsx"
       ],
@@ -137,6 +139,7 @@
         "src/components/tabletop/tabletop-cross-surface-bridge.tsx",
         "src/components/tabletop/tabletop-final-interaction-bridge.tsx",
         "src/components/tadeon-experience-director.tsx",
+        "src/components/ui/tabs.tsx",
         "src/lib/auth.tsx",
         "src/lib/client-error-monitor.ts",
         "src/lib/cross-surface-transfer.ts",
@@ -713,6 +716,7 @@
         "src/components/ui/select.tsx",
         "src/components/ui/sheet.tsx",
         "src/components/ui/sonner.tsx",
+        "src/components/ui/tabs.tsx",
         "src/components/utility-summary.tsx",
         "src/components/visual-viewport-popup-bridge.tsx",
         "src/integrations/supabase/auth-middleware.ts",
@@ -790,6 +794,7 @@
         "src/components/ui/dialog.tsx",
         "src/components/ui/popup-presence.tsx",
         "src/components/ui/sheet.tsx",
+        "src/components/ui/tabs.tsx",
         "src/components/utility-summary.tsx",
         "src/routes/__root.tsx",
         "src/routes/manage-users.tsx"
@@ -813,6 +818,7 @@
         "src/components/tabletop/tabletop-cross-surface-bridge.tsx",
         "src/components/tabletop/tabletop-final-interaction-bridge.tsx",
         "src/components/tadeon-experience-director.tsx",
+        "src/components/ui/tabs.tsx",
         "src/lib/admin-users.functions.ts",
         "src/lib/auth.tsx",
         "src/lib/client-error-monitor.ts",
@@ -1314,6 +1320,7 @@
         "src/components/ui/select.tsx",
         "src/components/ui/sheet.tsx",
         "src/components/ui/sonner.tsx",
+        "src/components/ui/tabs.tsx",
         "src/components/ui/textarea.tsx",
         "src/components/visual-viewport-popup-bridge.tsx",
         "src/components/workspace-actions.tsx",
@@ -1421,6 +1428,7 @@
         "src/components/ui/dialog.tsx",
         "src/components/ui/popup-presence.tsx",
         "src/components/ui/sheet.tsx",
+        "src/components/ui/tabs.tsx",
         "src/components/workspace-actions.tsx",
         "src/routes/__root.tsx"
       ],
@@ -1451,6 +1459,7 @@
         "src/components/tabletop/tabletop-cross-surface-bridge.tsx",
         "src/components/tabletop/tabletop-final-interaction-bridge.tsx",
         "src/components/tadeon-experience-director.tsx",
+        "src/components/ui/tabs.tsx",
         "src/components/workspace-actions.tsx",
         "src/lib/assets/asset-service.ts",
         "src/lib/assets/file-validation.ts",
@@ -2525,6 +2534,7 @@
         "src/components/ui/sheet.tsx",
         "src/components/ui/sonner.tsx",
         "src/components/ui/switch.tsx",
+        "src/components/ui/tabs.tsx",
         "src/components/ui/textarea.tsx",
         "src/components/visual-viewport-popup-bridge.tsx",
         "src/components/workspace-actions.tsx",
@@ -2664,6 +2674,7 @@
         "src/components/ui/dialog.tsx",
         "src/components/ui/popup-presence.tsx",
         "src/components/ui/sheet.tsx",
+        "src/components/ui/tabs.tsx",
         "src/components/workspace-actions.tsx",
         "src/routes/__root.tsx"
       ],
@@ -2714,6 +2725,7 @@
         "src/components/tabletop/tabletop-urgent-reconciliation-bridge.tsx",
         "src/components/tabletop/tabletop-workspace.tsx",
         "src/components/tadeon-experience-director.tsx",
+        "src/components/ui/tabs.tsx",
         "src/components/workspace-actions.tsx",
         "src/lib/assets/asset-service.ts",
         "src/lib/assets/file-validation.ts",
@@ -3544,7 +3556,7 @@
   ],
   "modules": {
     "src/components/app-layout.tsx": {
-      "sha256": "8c7d13790acf13213af276d53fa16fe64651efc19dc9f6838488d3b5df39daa4",
+      "sha256": "07f5fbc0f0c2fadbb20807bcc78f7559125766b99b41d3f0eda3e03c92a44d7d",
       "imports": [
         {
           "specifier": "@/lib/use-material-light",
@@ -3639,7 +3651,10 @@
             "ChevronsLeft",
             "ChevronsRight",
             "CloudOff",
-            "Download",
+            "EyeOff",
+            "ChevronRight",
+            "UserRound",
+            "Check",
             "Mail",
             "ShieldCheck",
             "LibraryBig",
@@ -3657,7 +3672,7 @@
           "names": [
             "useAuth"
           ],
-          "line": 39,
+          "line": 42,
           "kind": "static",
           "target": "src/lib/auth.tsx"
         },
@@ -3666,7 +3681,7 @@
           "names": [
             "Button"
           ],
-          "line": 40,
+          "line": 43,
           "kind": "static",
           "target": "src/components/ui/button.tsx"
         },
@@ -3675,7 +3690,7 @@
           "names": [
             "Input"
           ],
-          "line": 41,
+          "line": 44,
           "kind": "static",
           "target": "src/components/ui/input.tsx"
         },
@@ -3684,7 +3699,7 @@
           "names": [
             "Label"
           ],
-          "line": 42,
+          "line": 45,
           "kind": "static",
           "target": "src/components/ui/label.tsx"
         },
@@ -3694,10 +3709,11 @@
             "Dialog",
             "DialogContent",
             "DialogHeader",
+            "DialogDescription",
             "DialogTitle",
             "DialogFooter"
           ],
-          "line": 43,
+          "line": 46,
           "kind": "static",
           "target": "src/components/ui/dialog.tsx"
         },
@@ -3706,16 +3722,28 @@
           "names": [
             "supabase"
           ],
-          "line": 50,
+          "line": 54,
           "kind": "static",
           "target": "src/integrations/supabase/client.ts"
+        },
+        {
+          "specifier": "@/components/ui/tabs",
+          "names": [
+            "Tabs",
+            "TabsList",
+            "TabsTrigger",
+            "TabsContent"
+          ],
+          "line": 55,
+          "kind": "static",
+          "target": "src/components/ui/tabs.tsx"
         },
         {
           "specifier": "sonner",
           "names": [
             "toast"
           ],
-          "line": 51,
+          "line": 56,
           "kind": "static",
           "target": null
         },
@@ -3725,7 +3753,7 @@
             "BrandMark",
             "ThreadField"
           ],
-          "line": 52,
+          "line": 57,
           "kind": "static",
           "target": "src/components/brand-mark.tsx"
         },
@@ -3735,7 +3763,7 @@
             "FocusBrandMark",
             "SectionSymbol"
           ],
-          "line": 53,
+          "line": 58,
           "kind": "static",
           "target": "src/components/section-symbols.tsx"
         },
@@ -3744,7 +3772,7 @@
           "names": [
             "GlobalSearch"
           ],
-          "line": 54,
+          "line": 59,
           "kind": "static",
           "target": "src/components/global-search.tsx"
         },
@@ -3753,7 +3781,7 @@
           "names": [
             "usePwaInstall"
           ],
-          "line": 55,
+          "line": 60,
           "kind": "static",
           "target": "src/components/pwa-registration.tsx"
         },
@@ -3762,7 +3790,7 @@
           "names": [
             "getAuthErrorMessage"
           ],
-          "line": 56,
+          "line": 61,
           "kind": "static",
           "target": "src/lib/auth-errors.ts"
         },
@@ -3771,7 +3799,7 @@
           "names": [
             "isApplicationAdministrator"
           ],
-          "line": 57,
+          "line": 62,
           "kind": "static",
           "target": "src/lib/permissions.ts"
         },
@@ -3780,7 +3808,7 @@
           "names": [
             "loadFeatureFlags"
           ],
-          "line": 58,
+          "line": 63,
           "kind": "static",
           "target": "src/lib/feature-flag-repository.ts"
         },
@@ -3792,28 +3820,28 @@
             "SheetDescription",
             "SheetTitle"
           ],
-          "line": 59,
+          "line": 64,
           "kind": "static",
           "target": "src/components/ui/sheet.tsx"
         },
         {
           "specifier": "@/styles/desktop-shell.css",
           "names": [],
-          "line": 60,
+          "line": 70,
           "kind": "static",
           "target": null
         },
         {
           "specifier": "@/styles/workspace.css",
           "names": [],
-          "line": 61,
+          "line": 71,
           "kind": "static",
           "target": null
         },
         {
           "specifier": "@/styles/hero-backgrounds.css",
           "names": [],
-          "line": 62,
+          "line": 72,
           "kind": "static",
           "target": null
         }
@@ -3821,721 +3849,849 @@
       "renders": [
         {
           "component": "SelectionGroup",
-          "line": 278
+          "line": 308
         },
         {
           "component": "GlobalSearch",
-          "line": 285
+          "line": 315
         },
         {
           "component": "NavGroupLabel",
-          "line": 291
+          "line": 324
         },
         {
           "component": "NavItem",
-          "line": 292
+          "line": 325
         },
         {
           "component": "Home",
-          "line": 294
+          "line": 327
         },
         {
           "component": "NavItem",
-          "line": 301
+          "line": 334
         },
         {
           "component": "LibraryBig",
-          "line": 303
+          "line": 336
         },
         {
           "component": "NavItem",
-          "line": 311
+          "line": 344
         },
         {
           "component": "SectionSymbol",
-          "line": 313
+          "line": 346
         },
         {
           "component": "NavItem",
-          "line": 320
+          "line": 353
         },
         {
           "component": "CloudOff",
-          "line": 322
+          "line": 355
         },
         {
           "component": "NavGroupLabel",
-          "line": 330
+          "line": 363
         },
         {
           "component": "NavItem",
-          "line": 331
+          "line": 364
         },
         {
           "component": "SectionSymbol",
-          "line": 333
+          "line": 366
         },
         {
           "component": "NavGroupLabel",
-          "line": 339
+          "line": 372
         },
         {
           "component": "NavItem",
-          "line": 340
+          "line": 373
         },
         {
           "component": "Users",
-          "line": 342
-        },
-        {
-          "component": "NavItem",
-          "line": 348
-        },
-        {
-          "component": "SectionSymbol",
-          "line": 350
-        },
-        {
-          "component": "div",
-          "line": 368
-        },
-        {
-          "component": "ThreadField",
-          "line": 369
-        },
-        {
-          "component": "div",
-          "line": 370
-        },
-        {
-          "component": "div",
-          "line": 374
-        },
-        {
-          "component": "BrandMark",
           "line": 375
         },
         {
-          "component": "div",
-          "line": 376
+          "component": "NavItem",
+          "line": 381
         },
         {
-          "component": "div",
-          "line": 377
-        },
-        {
-          "component": "p",
-          "line": 378
-        },
-        {
-          "component": "div",
+          "component": "SectionSymbol",
           "line": 383
         },
         {
           "component": "div",
-          "line": 384
-        },
-        {
-          "component": "p",
-          "line": 385
-        },
-        {
-          "component": "div",
-          "line": 389
-        },
-        {
-          "component": "RoleIcon",
-          "line": 390
-        },
-        {
-          "component": "span",
-          "line": 391
-        },
-        {
-          "component": "div",
-          "line": 398
-        },
-        {
-          "component": "div",
-          "line": 402
-        },
-        {
-          "component": "SideAction",
-          "line": 404
-        },
-        {
-          "component": "MonitorDown",
-          "line": 406
-        },
-        {
-          "component": "SideAction",
-          "line": 414
-        },
-        {
-          "component": "Settings",
-          "line": 416
-        },
-        {
-          "component": "SideAction",
-          "line": 423
-        },
-        {
-          "component": "LogOut",
-          "line": 425
-        },
-        {
-          "component": "p",
-          "line": 431
-        },
-        {
-          "component": "MaterialToneContext.Provider",
-          "line": 440
-        },
-        {
-          "component": "GameFocusContext.Provider",
-          "line": 441
-        },
-        {
-          "component": "div",
-          "line": 442
-        },
-        {
-          "component": "a",
-          "line": 450
-        },
-        {
-          "component": "div",
-          "line": 453
-        },
-        {
-          "component": "div",
-          "line": 454
+          "line": 401
         },
         {
           "component": "ThreadField",
-          "line": 456
+          "line": 402
         },
         {
-          "component": "aside",
-          "line": 457
+          "component": "div",
+          "line": 403
+        },
+        {
+          "component": "div",
+          "line": 407
+        },
+        {
+          "component": "BrandMark",
+          "line": 408
+        },
+        {
+          "component": "div",
+          "line": 409
+        },
+        {
+          "component": "div",
+          "line": 413
+        },
+        {
+          "component": "p",
+          "line": 414
+        },
+        {
+          "component": "div",
+          "line": 419
+        },
+        {
+          "component": "div",
+          "line": 423
         },
         {
           "component": "button",
-          "line": 465
+          "line": 424
         },
         {
-          "component": "ChevronsRight",
+          "component": "span",
+          "line": 432
+        },
+        {
+          "component": "span",
+          "line": 435
+        },
+        {
+          "component": "span",
+          "line": 436
+        },
+        {
+          "component": "span",
+          "line": 440
+        },
+        {
+          "component": "RoleIcon",
+          "line": 441
+        },
+        {
+          "component": "span",
+          "line": 442
+        },
+        {
+          "component": "ChevronRight",
+          "line": 446
+        },
+        {
+          "component": "div",
+          "line": 452
+        },
+        {
+          "component": "div",
+          "line": 456
+        },
+        {
+          "component": "SideAction",
+          "line": 458
+        },
+        {
+          "component": "MonitorDown",
+          "line": 460
+        },
+        {
+          "component": "SideAction",
+          "line": 468
+        },
+        {
+          "component": "Settings",
+          "line": 470
+        },
+        {
+          "component": "SideAction",
           "line": 477
         },
         {
-          "component": "ChevronsLeft",
+          "component": "LogOut",
           "line": 479
         },
         {
-          "component": "div",
-          "line": 484
-        },
-        {
-          "component": "header",
+          "component": "p",
           "line": 485
         },
         {
-          "component": "div",
-          "line": 486
+          "component": "MaterialToneContext.Provider",
+          "line": 494
         },
         {
-          "component": "FocusBrandMark",
-          "line": 487
-        },
-        {
-          "component": "p",
-          "line": 488
-        },
-        {
-          "component": "div",
-          "line": 489
-        },
-        {
-          "component": "h2",
-          "line": 490
-        },
-        {
-          "component": "p",
+          "component": "GameFocusContext.Provider",
           "line": 495
         },
         {
           "component": "div",
-          "line": 500
+          "line": 496
         },
         {
-          "component": "Button",
-          "line": 502
+          "component": "a",
+          "line": 506
         },
         {
-          "component": "MonitorDown",
+          "component": "div",
           "line": 509
         },
         {
-          "component": "span",
-          "line": 514
+          "component": "div",
+          "line": 510
         },
         {
-          "component": "RoleIcon",
-          "line": 515
+          "component": "ThreadField",
+          "line": 512
         },
         {
-          "component": "span",
-          "line": 516
+          "component": "aside",
+          "line": 513
         },
         {
           "component": "button",
-          "line": 519
+          "line": 524
         },
         {
-          "component": "span",
-          "line": 528
-        },
-        {
-          "component": "strong",
-          "line": 529
-        },
-        {
-          "component": "small",
-          "line": 532
-        },
-        {
-          "component": "Settings",
+          "component": "ChevronsRight",
           "line": 536
         },
         {
-          "component": "header",
-          "line": 541
+          "component": "ChevronsLeft",
+          "line": 538
         },
         {
-          "component": "span",
-          "line": 542
-        },
-        {
-          "component": "button",
+          "component": "div",
           "line": 543
         },
         {
-          "component": "Menu",
-          "line": 553
+          "component": "header",
+          "line": 544
         },
         {
           "component": "div",
-          "line": 555
+          "line": 545
         },
         {
           "component": "FocusBrandMark",
-          "line": 556
+          "line": 546
+        },
+        {
+          "component": "p",
+          "line": 547
         },
         {
           "component": "div",
-          "line": 557
+          "line": 548
+        },
+        {
+          "component": "h2",
+          "line": 549
         },
         {
           "component": "p",
-          "line": 558
+          "line": 554
         },
         {
-          "component": "p",
+          "component": "div",
+          "line": 559
+        },
+        {
+          "component": "Button",
           "line": 561
         },
         {
-          "component": "div",
+          "component": "MonitorDown",
           "line": 568
         },
         {
-          "component": "GlobalSearch",
-          "line": 569
+          "component": "span",
+          "line": 573
         },
         {
-          "component": "button",
+          "component": "RoleIcon",
           "line": 574
         },
         {
-          "component": "Settings",
-          "line": 584
-        },
-        {
-          "component": "main",
-          "line": 589
-        },
-        {
-          "component": "SelectionGroup",
-          "line": 604
-        },
-        {
-          "component": "Link",
-          "line": 611
-        },
-        {
-          "component": "Home",
-          "line": 618
-        },
-        {
           "component": "span",
-          "line": 619
-        },
-        {
-          "component": "Link",
-          "line": 622
-        },
-        {
-          "component": "LibraryBig",
-          "line": 629
-        },
-        {
-          "component": "span",
-          "line": 630
-        },
-        {
-          "component": "Link",
-          "line": 634
-        },
-        {
-          "component": "SectionSymbol",
-          "line": 640
-        },
-        {
-          "component": "span",
-          "line": 641
-        },
-        {
-          "component": "Link",
-          "line": 645
-        },
-        {
-          "component": "SectionSymbol",
-          "line": 652
-        },
-        {
-          "component": "span",
-          "line": 653
-        },
-        {
-          "component": "Link",
-          "line": 656
-        },
-        {
-          "component": "CloudOff",
-          "line": 662
-        },
-        {
-          "component": "span",
-          "line": 663
-        },
-        {
-          "component": "MobileMoreMenu",
-          "line": 667
+          "line": 575
         },
         {
           "component": "button",
-          "line": 669
-        },
-        {
-          "component": "MoreHorizontal",
-          "line": 677
+          "line": 578
         },
         {
           "component": "span",
-          "line": 678
+          "line": 587
         },
         {
-          "component": "Sheet",
-          "line": 685
+          "component": "strong",
+          "line": 588
         },
         {
-          "component": "SheetContent",
-          "line": 686
+          "component": "small",
+          "line": 591
         },
         {
-          "component": "SheetTitle",
-          "line": 700
+          "component": "Settings",
+          "line": 595
         },
         {
-          "component": "SheetDescription",
-          "line": 701
+          "component": "header",
+          "line": 600
         },
         {
-          "component": "AccountDialog",
-          "line": 708
+          "component": "span",
+          "line": 601
         },
         {
-          "component": "PwaInstallDialog",
-          "line": 716
+          "component": "button",
+          "line": 602
+        },
+        {
+          "component": "Menu",
+          "line": 612
+        },
+        {
+          "component": "div",
+          "line": 614
+        },
+        {
+          "component": "FocusBrandMark",
+          "line": 615
+        },
+        {
+          "component": "div",
+          "line": 616
+        },
+        {
+          "component": "p",
+          "line": 617
+        },
+        {
+          "component": "p",
+          "line": 620
+        },
+        {
+          "component": "div",
+          "line": 627
+        },
+        {
+          "component": "GlobalSearch",
+          "line": 628
+        },
+        {
+          "component": "button",
+          "line": 635
+        },
+        {
+          "component": "Settings",
+          "line": 645
+        },
+        {
+          "component": "main",
+          "line": 650
+        },
+        {
+          "component": "SelectionGroup",
+          "line": 667
         },
         {
           "component": "Link",
+          "line": 674
+        },
+        {
+          "component": "Home",
+          "line": 681
+        },
+        {
+          "component": "span",
+          "line": 682
+        },
+        {
+          "component": "Link",
+          "line": 685
+        },
+        {
+          "component": "LibraryBig",
+          "line": 692
+        },
+        {
+          "component": "span",
+          "line": 693
+        },
+        {
+          "component": "Link",
+          "line": 697
+        },
+        {
+          "component": "SectionSymbol",
+          "line": 705
+        },
+        {
+          "component": "span",
+          "line": 706
+        },
+        {
+          "component": "Link",
+          "line": 710
+        },
+        {
+          "component": "SectionSymbol",
+          "line": 719
+        },
+        {
+          "component": "span",
+          "line": 720
+        },
+        {
+          "component": "Link",
+          "line": 723
+        },
+        {
+          "component": "CloudOff",
+          "line": 731
+        },
+        {
+          "component": "span",
+          "line": 732
+        },
+        {
+          "component": "MobileMoreMenu",
+          "line": 736
+        },
+        {
+          "component": "button",
+          "line": 738
+        },
+        {
+          "component": "MoreHorizontal",
           "line": 746
         },
         {
           "component": "span",
-          "line": 757
+          "line": 747
         },
         {
-          "component": "span",
-          "line": 760
+          "component": "Sheet",
+          "line": 754
         },
         {
-          "component": "p",
-          "line": 769
+          "component": "SheetContent",
+          "line": 755
         },
         {
-          "component": "span",
-          "line": 774
+          "component": "SheetTitle",
+          "line": 771
         },
         {
-          "component": "Button",
-          "line": 793
+          "component": "SheetDescription",
+          "line": 772
         },
         {
-          "component": "span",
-          "line": 806
+          "component": "AccountDialog",
+          "line": 779
         },
         {
-          "component": "Dialog",
-          "line": 850
-        },
-        {
-          "component": "DialogContent",
-          "line": 851
-        },
-        {
-          "component": "div",
-          "line": 852
-        },
-        {
-          "component": "DialogHeader",
-          "line": 856
-        },
-        {
-          "component": "div",
-          "line": 857
-        },
-        {
-          "component": "MonitorDown",
-          "line": 858
-        },
-        {
-          "component": "p",
-          "line": 860
-        },
-        {
-          "component": "DialogTitle",
-          "line": 861
-        },
-        {
-          "component": "p",
-          "line": 863
-        },
-        {
-          "component": "div",
-          "line": 869
-        },
-        {
-          "component": "div",
-          "line": 870
-        },
-        {
-          "component": "CircleCheck",
-          "line": 871
-        },
-        {
-          "component": "p",
-          "line": 874
-        },
-        {
-          "component": "div",
-          "line": 880
-        },
-        {
-          "component": "div",
-          "line": 881
-        },
-        {
-          "component": "Share2",
-          "line": 883
-        },
-        {
-          "component": "MonitorDown",
-          "line": 885
-        },
-        {
-          "component": "p",
-          "line": 889
-        },
-        {
-          "component": "DialogFooter",
-          "line": 895
-        },
-        {
-          "component": "Button",
-          "line": 896
-        },
-        {
-          "component": "Button",
-          "line": 900
-        },
-        {
-          "component": "MonitorDown",
-          "line": 901
-        },
-        {
-          "component": "Dialog",
-          "line": 1004
-        },
-        {
-          "component": "DialogContent",
-          "line": 1005
-        },
-        {
-          "component": "DialogHeader",
-          "line": 1009
-        },
-        {
-          "component": "DialogTitle",
-          "line": 1010
-        },
-        {
-          "component": "div",
-          "line": 1012
-        },
-        {
-          "component": "div",
-          "line": 1013
-        },
-        {
-          "component": "div",
-          "line": 1014
-        },
-        {
-          "component": "Mail",
-          "line": 1015
-        },
-        {
-          "component": "p",
-          "line": 1016
-        },
-        {
-          "component": "Label",
-          "line": 1018
-        },
-        {
-          "component": "Input",
-          "line": 1019
-        },
-        {
-          "component": "p",
-          "line": 1025
-        },
-        {
-          "component": "div",
-          "line": 1028
-        },
-        {
-          "component": "Label",
-          "line": 1029
-        },
-        {
-          "component": "Input",
-          "line": 1030
-        },
-        {
-          "component": "div",
-          "line": 1038
-        },
-        {
-          "component": "div",
-          "line": 1039
-        },
-        {
-          "component": "ShieldCheck",
-          "line": 1040
-        },
-        {
-          "component": "p",
-          "line": 1041
-        },
-        {
-          "component": "p",
-          "line": 1043
-        },
-        {
-          "component": "div",
-          "line": 1044
-        },
-        {
-          "component": "Label",
-          "line": 1045
-        },
-        {
-          "component": "Input",
-          "line": 1046
-        },
-        {
-          "component": "div",
-          "line": 1056
-        },
-        {
-          "component": "Label",
-          "line": 1057
-        },
-        {
-          "component": "Input",
-          "line": 1058
-        },
-        {
-          "component": "Button",
-          "line": 1067
-        },
-        {
-          "component": "div",
-          "line": 1077
-        },
-        {
-          "component": "div",
-          "line": 1078
-        },
-        {
-          "component": "Download",
-          "line": 1079
-        },
-        {
-          "component": "p",
-          "line": 1080
-        },
-        {
-          "component": "p",
-          "line": 1082
-        },
-        {
-          "component": "Button",
-          "line": 1085
+          "component": "PwaInstallDialog",
+          "line": 791
         },
         {
           "component": "Link",
-          "line": 1086
+          "line": 821
+        },
+        {
+          "component": "span",
+          "line": 832
+        },
+        {
+          "component": "span",
+          "line": 835
+        },
+        {
+          "component": "span",
+          "line": 838
+        },
+        {
+          "component": "p",
+          "line": 845
+        },
+        {
+          "component": "span",
+          "line": 850
+        },
+        {
+          "component": "i",
+          "line": 851
+        },
+        {
+          "component": "Button",
+          "line": 870
+        },
+        {
+          "component": "span",
+          "line": 884
+        },
+        {
+          "component": "Dialog",
+          "line": 931
+        },
+        {
+          "component": "DialogContent",
+          "line": 932
+        },
+        {
+          "component": "div",
+          "line": 936
+        },
+        {
+          "component": "DialogHeader",
+          "line": 940
+        },
+        {
+          "component": "div",
+          "line": 941
+        },
+        {
+          "component": "MonitorDown",
+          "line": 942
+        },
+        {
+          "component": "p",
+          "line": 944
+        },
+        {
+          "component": "DialogTitle",
+          "line": 945
+        },
+        {
+          "component": "DialogDescription",
+          "line": 949
+        },
+        {
+          "component": "div",
+          "line": 953
+        },
+        {
+          "component": "div",
+          "line": 954
+        },
+        {
+          "component": "CircleCheck",
+          "line": 955
+        },
+        {
+          "component": "p",
+          "line": 958
+        },
+        {
+          "component": "div",
+          "line": 964
+        },
+        {
+          "component": "div",
+          "line": 965
+        },
+        {
+          "component": "Share2",
+          "line": 967
+        },
+        {
+          "component": "MonitorDown",
+          "line": 969
+        },
+        {
+          "component": "p",
+          "line": 973
         },
         {
           "component": "DialogFooter",
-          "line": 1092
+          "line": 979
         },
         {
           "component": "Button",
-          "line": 1093
+          "line": 980
         },
         {
           "component": "Button",
-          "line": 1096
+          "line": 984
+        },
+        {
+          "component": "MonitorDown",
+          "line": 985
+        },
+        {
+          "component": "Dialog",
+          "line": 1163
+        },
+        {
+          "component": "DialogContent",
+          "line": 1169
+        },
+        {
+          "component": "DialogHeader",
+          "line": 1174
+        },
+        {
+          "component": "div",
+          "line": 1175
+        },
+        {
+          "component": "span",
+          "line": 1176
+        },
+        {
+          "component": "div",
+          "line": 1179
+        },
+        {
+          "component": "DialogTitle",
+          "line": 1180
+        },
+        {
+          "component": "DialogDescription",
+          "line": 1181
+        },
+        {
+          "component": "Role",
+          "line": 1182
+        },
+        {
+          "component": "span",
+          "line": 1182
+        },
+        {
+          "component": "span",
+          "line": 1183
+        },
+        {
+          "component": "Tabs",
+          "line": 1188
+        },
+        {
+          "component": "TabsList",
+          "line": 1198
+        },
+        {
+          "component": "TabsTrigger",
+          "line": 1199
+        },
+        {
+          "component": "UserRound",
+          "line": 1200
+        },
+        {
+          "component": "i",
+          "line": 1201
+        },
+        {
+          "component": "TabsTrigger",
+          "line": 1203
+        },
+        {
+          "component": "ShieldCheck",
+          "line": 1204
+        },
+        {
+          "component": "i",
+          "line": 1205
+        },
+        {
+          "component": "TabsTrigger",
+          "line": 1207
+        },
+        {
+          "component": "SectionSymbol",
+          "line": 1208
+        },
+        {
+          "component": "TabsContent",
+          "line": 1212
+        },
+        {
+          "component": "form",
+          "line": 1213
+        },
+        {
+          "component": "Label",
+          "line": 1220
+        },
+        {
+          "component": "Input",
+          "line": 1221
+        },
+        {
+          "component": "Label",
+          "line": 1232
+        },
+        {
+          "component": "Mail",
+          "line": 1233
+        },
+        {
+          "component": "Input",
+          "line": 1235
+        },
+        {
+          "component": "p",
+          "line": 1246
+        },
+        {
+          "component": "Button",
+          "line": 1251
+        },
+        {
+          "component": "Check",
+          "line": 1255
+        },
+        {
+          "component": "TabsContent",
+          "line": 1260
+        },
+        {
+          "component": "form",
+          "line": 1261
+        },
+        {
+          "component": "Label",
+          "line": 1268
+        },
+        {
+          "component": "div",
+          "line": 1269
+        },
+        {
+          "component": "Input",
+          "line": 1270
+        },
+        {
+          "component": "button",
+          "line": 1282
+        },
+        {
+          "component": "EyeOff",
+          "line": 1287
+        },
+        {
+          "component": "Eye",
+          "line": 1287
+        },
+        {
+          "component": "Label",
+          "line": 1290
+        },
+        {
+          "component": "Input",
+          "line": 1291
+        },
+        {
+          "component": "p",
+          "line": 1302
+        },
+        {
+          "component": "Button",
+          "line": 1309
+        },
+        {
+          "component": "ShieldCheck",
+          "line": 1313
+        },
+        {
+          "component": "Button",
+          "line": 1318
+        },
+        {
+          "component": "LogOut",
+          "line": 1323
+        },
+        {
+          "component": "TabsContent",
+          "line": 1328
+        },
+        {
+          "component": "p",
+          "line": 1329
+        },
+        {
+          "component": "Link",
+          "line": 1348
+        },
+        {
+          "component": "SectionSymbol",
+          "line": 1357
+        },
+        {
+          "component": "span",
+          "line": 1358
+        },
+        {
+          "component": "strong",
+          "line": 1359
+        },
+        {
+          "component": "small",
+          "line": 1360
+        },
+        {
+          "component": "ChevronRight",
+          "line": 1362
+        },
+        {
+          "component": "p",
+          "line": 1367
+        },
+        {
+          "component": "div",
+          "line": 1369
+        },
+        {
+          "component": "p",
+          "line": 1374
+        },
+        {
+          "component": "Button",
+          "line": 1379
+        },
+        {
+          "component": "Button",
+          "line": 1386
         }
       ],
       "actions": [
         {
+          "component": "GlobalSearch",
+          "line": 317,
+          "event": "onAccount",
+          "expression": "{openAccount}",
+          "label": null,
+          "certification": "source-only"
+        },
+        {
+          "component": "GlobalSearch",
+          "line": 318,
+          "event": "onNavigate",
+          "expression": "{() => setMobileOpen(false)}",
+          "label": null,
+          "certification": "source-only"
+        },
+        {
           "component": "NavItem",
-          "line": 293,
+          "line": 326,
           "event": "to",
           "expression": "\"/\"",
           "label": null,
@@ -4543,7 +4699,7 @@
         },
         {
           "component": "NavItem",
-          "line": 298,
+          "line": 331,
           "event": "onClick",
           "expression": "{() => setMobileOpen(false)}",
           "label": null,
@@ -4551,7 +4707,7 @@
         },
         {
           "component": "NavItem",
-          "line": 302,
+          "line": 335,
           "event": "to",
           "expression": "\"/nexus\"",
           "label": null,
@@ -4559,7 +4715,7 @@
         },
         {
           "component": "NavItem",
-          "line": 307,
+          "line": 340,
           "event": "onClick",
           "expression": "{() => setMobileOpen(false)}",
           "label": null,
@@ -4567,7 +4723,7 @@
         },
         {
           "component": "NavItem",
-          "line": 312,
+          "line": 345,
           "event": "to",
           "expression": "\"/tabletop\"",
           "label": null,
@@ -4575,7 +4731,7 @@
         },
         {
           "component": "NavItem",
-          "line": 317,
+          "line": 350,
           "event": "onClick",
           "expression": "{() => setMobileOpen(false)}",
           "label": null,
@@ -4583,7 +4739,7 @@
         },
         {
           "component": "NavItem",
-          "line": 321,
+          "line": 354,
           "event": "to",
           "expression": "\"/offline\"",
           "label": null,
@@ -4591,7 +4747,7 @@
         },
         {
           "component": "NavItem",
-          "line": 326,
+          "line": 359,
           "event": "onClick",
           "expression": "{() => setMobileOpen(false)}",
           "label": null,
@@ -4599,7 +4755,7 @@
         },
         {
           "component": "NavItem",
-          "line": 332,
+          "line": 365,
           "event": "to",
           "expression": "\"/master-panel\"",
           "label": null,
@@ -4607,7 +4763,7 @@
         },
         {
           "component": "NavItem",
-          "line": 337,
+          "line": 370,
           "event": "onClick",
           "expression": "{() => setMobileOpen(false)}",
           "label": null,
@@ -4615,7 +4771,7 @@
         },
         {
           "component": "NavItem",
-          "line": 341,
+          "line": 374,
           "event": "to",
           "expression": "\"/manage-users\"",
           "label": null,
@@ -4623,7 +4779,7 @@
         },
         {
           "component": "NavItem",
-          "line": 346,
+          "line": 379,
           "event": "onClick",
           "expression": "{() => setMobileOpen(false)}",
           "label": null,
@@ -4631,7 +4787,7 @@
         },
         {
           "component": "NavItem",
-          "line": 349,
+          "line": 382,
           "event": "to",
           "expression": "\"/nexus-tools\"",
           "label": null,
@@ -4639,15 +4795,23 @@
         },
         {
           "component": "NavItem",
-          "line": 354,
+          "line": 387,
           "event": "onClick",
           "expression": "{() => setMobileOpen(false)}",
           "label": null,
           "certification": "source-only"
         },
         {
+          "component": "button",
+          "line": 430,
+          "event": "onClick",
+          "expression": "{openAccount}",
+          "label": "\"Editar perfil\"",
+          "certification": "source-only"
+        },
+        {
           "component": "SideAction",
-          "line": 408,
+          "line": 462,
           "event": "onClick",
           "expression": "{() => { setMobileOpen(false); openInstall(); }}",
           "label": null,
@@ -4655,7 +4819,7 @@
         },
         {
           "component": "SideAction",
-          "line": 418,
+          "line": 472,
           "event": "onClick",
           "expression": "{() => { setMobileOpen(false); openAccount(); }}",
           "label": null,
@@ -4663,7 +4827,7 @@
         },
         {
           "component": "SideAction",
-          "line": 428,
+          "line": 482,
           "event": "onClick",
           "expression": "{handleSignOut}",
           "label": null,
@@ -4671,7 +4835,7 @@
         },
         {
           "component": "a",
-          "line": 450,
+          "line": 506,
           "event": "href",
           "expression": "\"#tadeon-main\"",
           "label": null,
@@ -4679,7 +4843,7 @@
         },
         {
           "component": "button",
-          "line": 468,
+          "line": 527,
           "event": "onClick",
           "expression": "{() => toggleSidebar()}",
           "label": "{sidebarCollapsed ? \"Expandir menu\" : \"Recolher menu\"}",
@@ -4687,7 +4851,7 @@
         },
         {
           "component": "Button",
-          "line": 507,
+          "line": 566,
           "event": "onClick",
           "expression": "{() => openInstall()}",
           "label": null,
@@ -4695,7 +4859,7 @@
         },
         {
           "component": "button",
-          "line": 523,
+          "line": 582,
           "event": "onClick",
           "expression": "{() => openAccount()}",
           "label": "\"Abrir configurações da conta\"",
@@ -4703,15 +4867,23 @@
         },
         {
           "component": "button",
-          "line": 546,
+          "line": 605,
           "event": "onClick",
           "expression": "{() => setMobileOpen(true)}",
           "label": "\"Abrir menu\"",
           "certification": "source-only"
         },
         {
+          "component": "GlobalSearch",
+          "line": 630,
+          "event": "onAccount",
+          "expression": "{openAccount}",
+          "label": null,
+          "certification": "source-only"
+        },
+        {
           "component": "button",
-          "line": 577,
+          "line": 638,
           "event": "onClick",
           "expression": "{() => openAccount()}",
           "label": "\"Conta\"",
@@ -4719,7 +4891,7 @@
         },
         {
           "component": "Link",
-          "line": 612,
+          "line": 675,
           "event": "to",
           "expression": "\"/\"",
           "label": null,
@@ -4727,7 +4899,7 @@
         },
         {
           "component": "Link",
-          "line": 623,
+          "line": 686,
           "event": "to",
           "expression": "\"/nexus\"",
           "label": null,
@@ -4735,7 +4907,7 @@
         },
         {
           "component": "Link",
-          "line": 635,
+          "line": 698,
           "event": "to",
           "expression": "\"/tabletop\"",
           "label": null,
@@ -4743,7 +4915,7 @@
         },
         {
           "component": "Link",
-          "line": 646,
+          "line": 711,
           "event": "to",
           "expression": "\"/master-panel\"",
           "label": null,
@@ -4751,7 +4923,7 @@
         },
         {
           "component": "Link",
-          "line": 657,
+          "line": 724,
           "event": "to",
           "expression": "\"/offline\"",
           "label": null,
@@ -4759,7 +4931,7 @@
         },
         {
           "component": "button",
-          "line": 673,
+          "line": 742,
           "event": "onClick",
           "expression": "{() => setMobileOpen(true)}",
           "label": null,
@@ -4767,7 +4939,7 @@
         },
         {
           "component": "Sheet",
-          "line": 685,
+          "line": 754,
           "event": "onOpenChange",
           "expression": "{setMobileOpen}",
           "label": null,
@@ -4775,15 +4947,15 @@
         },
         {
           "component": "SheetContent",
-          "line": 690,
+          "line": 759,
           "event": "onCloseAutoFocus",
-          "expression": "{(event) => { if (accountOpen || installOpen) event.preventDefault(); else if (window.matchMedia(\"(min-width: 768px)\").matches) { event.preventDefault(); document.getElementById(\"tadeon-main\")?.focus({ preventScroll: true }); } }}",
+          "expression": "{(event) => { if (accountOpen || installOpen) event.preventDefault(); else if (window.matchMedia(\"(min-width: 768px)\").matches) { event.preventDefault(); document .getElementById(\"tadeon-main\") ?.focus({ preventScroll: true }); } }}",
           "label": "\"tadeon-mobile-navigation\"",
           "certification": "source-only"
         },
         {
           "component": "AccountDialog",
-          "line": 710,
+          "line": 785,
           "event": "onOpenChange",
           "expression": "{setAccountOpen}",
           "label": null,
@@ -4791,7 +4963,7 @@
         },
         {
           "component": "AccountDialog",
-          "line": 711,
+          "line": 786,
           "event": "onCloseAutoFocus",
           "expression": "{restorePortalFocus}",
           "label": null,
@@ -4799,7 +4971,7 @@
         },
         {
           "component": "AccountDialog",
-          "line": 714,
+          "line": 789,
           "event": "onSaved",
           "expression": "{() => refresh()}",
           "label": null,
@@ -4807,7 +4979,7 @@
         },
         {
           "component": "PwaInstallDialog",
-          "line": 718,
+          "line": 793,
           "event": "onOpenChange",
           "expression": "{setInstallOpen}",
           "label": null,
@@ -4815,7 +4987,7 @@
         },
         {
           "component": "PwaInstallDialog",
-          "line": 719,
+          "line": 794,
           "event": "onCloseAutoFocus",
           "expression": "{restorePortalFocus}",
           "label": null,
@@ -4823,7 +4995,7 @@
         },
         {
           "component": "Link",
-          "line": 747,
+          "line": 822,
           "event": "to",
           "expression": "{to}",
           "label": "{mini ? label : undefined}",
@@ -4831,7 +5003,7 @@
         },
         {
           "component": "Link",
-          "line": 749,
+          "line": 824,
           "event": "onClick",
           "expression": "{onClick}",
           "label": "{mini ? label : undefined}",
@@ -4839,7 +5011,7 @@
         },
         {
           "component": "Button",
-          "line": 795,
+          "line": 872,
           "event": "onClick",
           "expression": "{onClick}",
           "label": "{mini ? label : undefined}",
@@ -4847,7 +5019,7 @@
         },
         {
           "component": "Dialog",
-          "line": 850,
+          "line": 931,
           "event": "onOpenChange",
           "expression": "{onOpenChange}",
           "label": null,
@@ -4855,7 +5027,7 @@
         },
         {
           "component": "DialogContent",
-          "line": 851,
+          "line": 933,
           "event": "onCloseAutoFocus",
           "expression": "{onCloseAutoFocus}",
           "label": null,
@@ -4863,7 +5035,7 @@
         },
         {
           "component": "Button",
-          "line": 896,
+          "line": 980,
           "event": "onClick",
           "expression": "{() => onOpenChange(false)}",
           "label": null,
@@ -4871,7 +5043,7 @@
         },
         {
           "component": "Button",
-          "line": 900,
+          "line": 984,
           "event": "onClick",
           "expression": "{() => void requestInstall()}",
           "label": null,
@@ -4879,89 +5051,121 @@
         },
         {
           "component": "Dialog",
-          "line": 1004,
+          "line": 1165,
           "event": "onOpenChange",
-          "expression": "{onOpenChange}",
+          "expression": "{(next) => { if (!next) close(); }}",
           "label": null,
           "certification": "source-only"
         },
         {
           "component": "DialogContent",
-          "line": 1006,
+          "line": 1170,
           "event": "onCloseAutoFocus",
           "expression": "{onCloseAutoFocus}",
           "label": null,
           "certification": "source-only"
         },
         {
-          "component": "Input",
-          "line": 1022,
-          "event": "onChange",
-          "expression": "{(event) => setNewEmail(event.target.value)}",
+          "component": "Tabs",
+          "line": 1190,
+          "event": "onValueChange",
+          "expression": "{(value) => { if (saving) return; setTab(value); setError(\"\"); setPrompt(null); setShow(false); }}",
+          "label": null,
+          "certification": "source-only"
+        },
+        {
+          "component": "form",
+          "line": 1215,
+          "event": "onSubmit",
+          "expression": "{(e) => { e.preventDefault(); if (profileChanged) void save(\"profile\"); }}",
           "label": null,
           "certification": "source-only"
         },
         {
           "component": "Input",
-          "line": 1032,
+          "line": 1225,
           "event": "onChange",
-          "expression": "{(event) => setName(event.target.value)}",
+          "expression": "{(e) => { setName(e.target.value); setError(\"\"); }}",
+          "label": "\"tadeon-profile-name\"",
+          "certification": "source-only"
+        },
+        {
+          "component": "Input",
+          "line": 1240,
+          "event": "onChange",
+          "expression": "{(e) => { setNewEmail(e.target.value); setError(\"\"); }}",
+          "label": "\"tadeon-profile-email\"",
+          "certification": "source-only"
+        },
+        {
+          "component": "form",
+          "line": 1263,
+          "event": "onSubmit",
+          "expression": "{(e) => { e.preventDefault(); if (secretChanged) void save(\"password\"); }}",
           "label": null,
           "certification": "source-only"
         },
         {
           "component": "Input",
-          "line": 1049,
+          "line": 1276,
           "event": "onChange",
-          "expression": "{(e) => setPassword(e.target.value)}",
-          "label": null,
+          "expression": "{(e) => { setPassword(e.target.value); setError(\"\"); }}",
+          "label": "\"tadeon-password\"",
+          "certification": "source-only"
+        },
+        {
+          "component": "button",
+          "line": 1285,
+          "event": "onClick",
+          "expression": "{() => setShow(!show)}",
+          "label": "{show ? \"Ocultar senha\" : \"Mostrar senha\"}",
           "certification": "source-only"
         },
         {
           "component": "Input",
-          "line": 1061,
+          "line": 1296,
           "event": "onChange",
-          "expression": "{(e) => setConfirm(e.target.value)}",
-          "label": null,
+          "expression": "{(e) => { setConfirm(e.target.value); setError(\"\"); }}",
+          "label": "\"tadeon-confirm\"",
           "certification": "source-only"
         },
         {
           "component": "Button",
-          "line": 1071,
+          "line": 1321,
           "event": "onClick",
-          "expression": "{() => void signOutOtherSessions()}",
+          "expression": "{() => setPrompt(\"sessions\")}",
           "label": null,
           "certification": "source-only"
         },
         {
           "component": "Link",
-          "line": 1086,
+          "line": 1351,
           "event": "to",
-          "expression": "\"/nexus-tools\"",
+          "expression": "{area.to}",
           "label": null,
           "certification": "source-only"
         },
         {
           "component": "Link",
-          "line": 1086,
+          "line": 1353,
           "event": "onClick",
-          "expression": "{() => onOpenChange(false)}",
+          "expression": "{() => { if (!dirty && !saving) onOpenChange(false); }}",
           "label": null,
           "certification": "source-only"
         },
         {
           "component": "Button",
-          "line": 1093,
+          "line": 1382,
           "event": "onClick",
-          "expression": "{() => onOpenChange(false)}",
+          "expression": "{() => setPrompt(null)}",
           "label": null,
           "certification": "source-only"
         },
         {
           "component": "Button",
-          "line": 1096,
+          "line": 1389,
           "event": "onClick",
-          "expression": "{save}",
+          "expression": "{() => prompt === \"sessions\" ? void save(\"sessions\") : onOpenChange(false) }",
           "label": null,
           "certification": "source-only"
         }
@@ -4970,46 +5174,74 @@
         {
           "operation": "getItem",
           "target": "[dynamic]",
-          "line": 85
+          "line": 95
         },
         {
           "operation": "setItem",
           "target": "[dynamic]",
-          "line": 102
+          "line": 112
         },
         {
           "operation": "getItem",
           "target": "[dynamic]",
-          "line": 132
+          "line": 145
         },
         {
           "operation": "setItem",
           "target": "[dynamic]",
-          "line": 189
+          "line": 217
         },
         {
           "operation": "from",
           "target": "profiles",
-          "line": 954
+          "line": 1121
         }
       ],
       "routes": [],
       "guards": [
         {
           "expression": "Button disabled={installing}",
-          "line": 900
+          "line": 984
+        },
+        {
+          "expression": "Input disabled={saving}",
+          "line": 1230
+        },
+        {
+          "expression": "Input disabled={saving}",
+          "line": 1244
+        },
+        {
+          "expression": "Button disabled={!profileChanged || saving || !!prompt}",
+          "line": 1253
+        },
+        {
+          "expression": "Input disabled={saving}",
+          "line": 1280
+        },
+        {
+          "expression": "Input disabled={saving}",
+          "line": 1300
+        },
+        {
+          "expression": "Button disabled={!secretChanged || saving || !!prompt}",
+          "line": 1311
         },
         {
           "expression": "Button disabled={saving}",
-          "line": 1072
+          "line": 1320
+        },
+        {
+          "expression": "Link disabled={dirty || saving}",
+          "line": 1352
         },
         {
           "expression": "Button disabled={saving}",
-          "line": 1093
+          "line": 1381
         },
         {
           "expression": "Button disabled={saving}",
-          "line": 1096
+          "line": 1388
         }
       ]
     },
@@ -7509,12 +7741,13 @@
       "guards": []
     },
     "src/components/global-search.tsx": {
-      "sha256": "74d2f95c5f786abef662670503266967e7271a25d56cc50c067faec781916ef6",
+      "sha256": "711a81a032abdadec70e1e88d31d6f69e0c4eacca73a965fecc104f31ac8cf92",
       "imports": [
         {
           "specifier": "@/lib/utility-areas",
           "names": [
-            "UTILITY_AREAS"
+            "UTILITY_AREAS",
+            "utilitySearchKey"
           ],
           "line": 1,
           "kind": "static",
@@ -7525,6 +7758,7 @@
           "names": [
             "useEffect",
             "useMemo",
+            "useRef",
             "useState"
           ],
           "line": 2,
@@ -7543,27 +7777,33 @@
         {
           "specifier": "lucide-react",
           "names": [
-            "ArchiveRestore",
+            "ArrowUpRight",
             "BookOpenText",
-            "CloudOff",
-            "LayoutDashboard",
-            "LibraryBig",
             "Loader2",
-            "MapPinned",
             "Search",
-            "ShieldCheck",
-            "Users"
+            "Settings",
+            "X",
+            "RotateCw"
           ],
           "line": 4,
           "kind": "static",
           "target": null
         },
         {
+          "specifier": "@/components/section-symbols",
+          "names": [
+            "SectionSymbol"
+          ],
+          "line": 13,
+          "kind": "static",
+          "target": "src/components/section-symbols.tsx"
+        },
+        {
           "specifier": "@/integrations/supabase/client",
           "names": [
             "supabase"
           ],
-          "line": 16,
+          "line": 14,
           "kind": "static",
           "target": "src/integrations/supabase/client.ts"
         },
@@ -7572,7 +7812,7 @@
           "names": [
             "useAuth"
           ],
-          "line": 17,
+          "line": 15,
           "kind": "static",
           "target": "src/lib/auth.tsx"
         },
@@ -7581,7 +7821,7 @@
           "names": [
             "Button"
           ],
-          "line": 18,
+          "line": 16,
           "kind": "static",
           "target": "src/components/ui/button.tsx"
         },
@@ -7589,15 +7829,13 @@
           "specifier": "@/components/ui/command",
           "names": [
             "CommandDialog",
-            "CommandEmpty",
             "CommandGroup",
             "CommandInput",
             "CommandItem",
             "CommandList",
-            "CommandSeparator",
             "CommandShortcut"
           ],
-          "line": 19,
+          "line": 17,
           "kind": "static",
           "target": "src/components/ui/command.tsx"
         },
@@ -7606,14 +7844,14 @@
           "names": [
             "isApplicationAdministrator"
           ],
-          "line": 29,
+          "line": 25,
           "kind": "static",
           "target": "src/lib/permissions.ts"
         },
         {
           "specifier": "@/styles/global-search.css",
           "names": [],
-          "line": 30,
+          "line": 26,
           "kind": "static",
           "target": null
         }
@@ -7621,147 +7859,219 @@
       "renders": [
         {
           "component": "Button",
-          "line": 261
+          "line": 387
         },
         {
           "component": "Search",
-          "line": 274
+          "line": 402
         },
         {
           "component": "span",
-          "line": 277
+          "line": 405
         },
         {
           "component": "kbd",
-          "line": 279
+          "line": 407
         },
         {
           "component": "CommandDialog",
-          "line": 287
+          "line": 415
         },
         {
           "component": "CommandInput",
-          "line": 293
+          "line": 422
+        },
+        {
+          "component": "div",
+          "line": 429
+        },
+        {
+          "component": "button",
+          "line": 440
+        },
+        {
+          "component": "span",
+          "line": 450
+        },
+        {
+          "component": "button",
+          "line": 454
+        },
+        {
+          "component": "X",
+          "line": 462
         },
         {
           "component": "CommandList",
-          "line": 294
-        },
-        {
-          "component": "div",
-          "line": 296
-        },
-        {
-          "component": "Loader2",
-          "line": 300
-        },
-        {
-          "component": "CommandEmpty",
-          "line": 305
-        },
-        {
-          "component": "div",
-          "line": 308
-        },
-        {
-          "component": "CommandSeparator",
-          "line": 309
+          "line": 466
         },
         {
           "component": "CommandGroup",
-          "line": 310
+          "line": 470
         },
         {
           "component": "CommandItem",
-          "line": 312
-        },
-        {
-          "component": "SearchIcon",
-          "line": 318
-        },
-        {
-          "component": "div",
-          "line": 319
-        },
-        {
-          "component": "p",
-          "line": 320
-        },
-        {
-          "component": "p",
-          "line": 321
-        },
-        {
-          "component": "CommandShortcut",
-          "line": 325
-        },
-        {
-          "component": "div",
-          "line": 336
+          "line": 472
         },
         {
           "component": "span",
-          "line": 337
-        },
-        {
-          "component": "span",
-          "line": 340
-        },
-        {
-          "component": "ShieldCheck",
-          "line": 352
-        },
-        {
-          "component": "ArchiveRestore",
-          "line": 353
-        },
-        {
-          "component": "CloudOff",
-          "line": 354
+          "line": 479
         },
         {
           "component": "BookOpenText",
-          "line": 355
+          "line": 481
         },
         {
-          "component": "LibraryBig",
-          "line": 356
+          "component": "Settings",
+          "line": 483
         },
         {
-          "component": "MapPinned",
-          "line": 357
+          "component": "SectionSymbol",
+          "line": 485
         },
         {
-          "component": "Users",
-          "line": 358
+          "component": "div",
+          "line": 492
         },
         {
-          "component": "LayoutDashboard",
-          "line": 359
+          "component": "p",
+          "line": 493
+        },
+        {
+          "component": "p",
+          "line": 496
+        },
+        {
+          "component": "CommandShortcut",
+          "line": 500
+        },
+        {
+          "component": "ArrowUpRight",
+          "line": 502
+        },
+        {
+          "component": "div",
+          "line": 510
+        },
+        {
+          "component": "Loader2",
+          "line": 511
+        },
+        {
+          "component": "div",
+          "line": 516
+        },
+        {
+          "component": "Search",
+          "line": 517
+        },
+        {
+          "component": "strong",
+          "line": 518
+        },
+        {
+          "component": "Button",
+          "line": 522
+        },
+        {
+          "component": "Button",
+          "line": 532
+        },
+        {
+          "component": "div",
+          "line": 540
+        },
+        {
+          "component": "Button",
+          "line": 542
+        },
+        {
+          "component": "RotateCw",
+          "line": 543
+        },
+        {
+          "component": "div",
+          "line": 547
+        },
+        {
+          "component": "span",
+          "line": 548
+        },
+        {
+          "component": "span",
+          "line": 551
         }
       ],
       "actions": [
         {
           "component": "Button",
-          "line": 263,
+          "line": 389,
           "event": "onClick",
-          "expression": "{() => setOpen(true)}",
+          "expression": "{() => changeOpen(true)}",
           "label": "\"Abrir busca global\"",
           "certification": "source-only"
         },
         {
           "component": "CommandDialog",
-          "line": 289,
+          "line": 417,
           "event": "onOpenChange",
-          "expression": "{setOpen}",
+          "expression": "{changeOpen}",
           "label": null,
           "certification": "source-only"
         },
         {
+          "component": "CommandInput",
+          "line": 426,
+          "event": "onValueChange",
+          "expression": "{setQuery}",
+          "label": "\"Buscar no Tadeon\"",
+          "certification": "source-only"
+        },
+        {
+          "component": "button",
+          "line": 445,
+          "event": "onClick",
+          "expression": "{() => { setScope(group); input.current?.focus(); }}",
+          "label": "{group}",
+          "certification": "source-only"
+        },
+        {
+          "component": "button",
+          "line": 457,
+          "event": "onClick",
+          "expression": "{() => { setQuery(\"\"); input.current?.focus(); }}",
+          "label": "\"Limpar busca\"",
+          "certification": "source-only"
+        },
+        {
           "component": "CommandItem",
-          "line": 315,
+          "line": 476,
           "event": "onSelect",
           "expression": "{() => selectItem(item)}",
+          "label": null,
+          "certification": "source-only"
+        },
+        {
+          "component": "Button",
+          "line": 524,
+          "event": "onClick",
+          "expression": "{() => { setScope(\"Tudo\"); input.current?.focus(); }}",
+          "label": null,
+          "certification": "source-only"
+        },
+        {
+          "component": "Button",
+          "line": 532,
+          "event": "onClick",
+          "expression": "{reset}",
+          "label": null,
+          "certification": "source-only"
+        },
+        {
+          "component": "Button",
+          "line": 542,
+          "event": "onClick",
+          "expression": "{() => setRetry((r) => r + 1)}",
           "label": null,
           "certification": "source-only"
         }
@@ -7770,12 +8080,12 @@
         {
           "operation": "from",
           "target": "character_sheets",
-          "line": 168
+          "line": 235
         },
         {
           "operation": "from",
           "target": "game_settings",
-          "line": 173
+          "line": 241
         }
       ],
       "routes": [],
@@ -24789,7 +25099,7 @@
       "guards": []
     },
     "src/components/mobile-more-menu.tsx": {
-      "sha256": "dda85e9b2fc7a30ded256d04bb6f0a9af10b58514900c2f477743167f4c44aaf",
+      "sha256": "da6754c1b79cfda0039d332d4f46e0981e1a1f08f299d1fc2449ed0685e215c1",
       "imports": [
         {
           "specifier": "@/components/ui/popup-presence",
@@ -24893,101 +25203,105 @@
       "renders": [
         {
           "component": "Menu.Root",
-          "line": 39
+          "line": 41
         },
         {
           "component": "Menu.Trigger",
-          "line": 46
+          "line": 48
         },
         {
           "component": "button",
-          "line": 47
+          "line": 49
         },
         {
           "component": "MoreHorizontal",
-          "line": 53
+          "line": 55
         },
         {
           "component": "span",
-          "line": 54
+          "line": 56
         },
         {
           "component": "Menu.Portal",
-          "line": 58
+          "line": 60
         },
         {
           "component": "Menu.Content",
-          "line": 59
+          "line": 61
         },
         {
           "component": "FabricFilaments",
-          "line": 78
+          "line": 82
         },
         {
           "component": "svg",
-          "line": 79
+          "line": 83
         },
         {
           "component": "circle",
-          "line": 85
+          "line": 89
         },
         {
           "component": "circle",
-          "line": 86
-        },
-        {
-          "component": "path",
-          "line": 87
-        },
-        {
-          "component": "path",
-          "line": 88
-        },
-        {
-          "component": "Menu.Label",
           "line": 90
         },
         {
-          "component": "Menu.Item",
+          "component": "path",
+          "line": 91
+        },
+        {
+          "component": "path",
           "line": 92
         },
         {
-          "component": "Link",
-          "line": 93
-        },
-        {
-          "component": "Icon",
-          "line": 111
-        },
-        {
-          "component": "span",
-          "line": 112
-        },
-        {
-          "component": "small",
-          "line": 114
-        },
-        {
-          "component": "div",
-          "line": 119
+          "component": "Menu.Label",
+          "line": 94
         },
         {
           "component": "Menu.Item",
-          "line": 120
+          "line": 98
+        },
+        {
+          "component": "Link",
+          "line": 99
+        },
+        {
+          "component": "Icon",
+          "line": 122
+        },
+        {
+          "component": "span",
+          "line": 123
+        },
+        {
+          "component": "span",
+          "line": 127
+        },
+        {
+          "component": "small",
+          "line": 137
+        },
+        {
+          "component": "div",
+          "line": 142
+        },
+        {
+          "component": "Menu.Item",
+          "line": 143
         },
         {
           "component": "button",
-          "line": 121
+          "line": 148
         },
         {
           "component": "X",
-          "line": 122
+          "line": 149
         }
       ],
       "actions": [
         {
           "component": "Menu.Root",
-          "line": 41,
+          "line": 43,
           "event": "onOpenChange",
           "expression": "{(next) => { if (next) navigatingRef.current = false; setOpen(next); }}",
           "label": null,
@@ -24995,31 +25309,31 @@
         },
         {
           "component": "Menu.Content",
-          "line": 70,
+          "line": 72,
           "event": "onCloseAutoFocus",
-          "expression": "{(event) => { if (navigatingRef.current) { event.preventDefault(); document.getElementById(\"tadeon-main\")?.focus({ preventScroll: true }); } }}",
+          "expression": "{(event) => { if (navigatingRef.current) { event.preventDefault(); document .getElementById(\"tadeon-main\") ?.focus({ preventScroll: true }); } }}",
           "label": "\"Outras áreas\"",
           "certification": "source-only"
         },
         {
           "component": "Link",
-          "line": 94,
+          "line": 100,
           "event": "to",
           "expression": "{to}",
-          "label": null,
+          "label": "{label}",
           "certification": "source-only"
         },
         {
           "component": "Link",
-          "line": 95,
+          "line": 101,
           "event": "onClick",
           "expression": "{(event) => { if ( event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ) return; // Router links prevent default; menu onSelect therefore cannot own navigation dismissal. navigatingRef.current = true; setO",
-          "label": null,
+          "label": "{label}",
           "certification": "source-only"
         },
         {
           "component": "Menu.Item",
-          "line": 120,
+          "line": 146,
           "event": "onSelect",
           "expression": "{() => setOpen(false)}",
           "label": null,
@@ -63656,7 +63970,7 @@
       "guards": []
     },
     "src/components/ui/command.tsx": {
-      "sha256": "484b92cdaa9277ad5ac24bb8d558c138e1dabdf32d1014b60c0088207664551a",
+      "sha256": "34276db405eb7a7a481d67da42af8624752e95380c6f5b2451de9ebe2f523dbf",
       "imports": [
         {
           "specifier": "react",
@@ -63719,59 +64033,59 @@
         },
         {
           "component": "Dialog",
-          "line": 39
-        },
-        {
-          "component": "DialogContent",
-          "line": 40
-        },
-        {
-          "component": "DialogTitle",
           "line": 41
         },
         {
-          "component": "DialogDescription",
+          "component": "DialogContent",
           "line": 42
         },
         {
+          "component": "DialogTitle",
+          "line": 43
+        },
+        {
+          "component": "DialogDescription",
+          "line": 44
+        },
+        {
           "component": "Command",
-          "line": 45
+          "line": 47
         },
         {
           "component": "div",
-          "line": 62
+          "line": 65
         },
         {
           "component": "Search",
-          "line": 67
+          "line": 70
         },
         {
           "component": "CommandPrimitive.Input",
-          "line": 68
+          "line": 71
         },
         {
           "component": "CommandPrimitive.List",
-          "line": 86
+          "line": 89
         },
         {
           "component": "CommandPrimitive.Empty",
-          "line": 103
+          "line": 106
         },
         {
           "component": "CommandPrimitive.Group",
-          "line": 117
+          "line": 120
         },
         {
           "component": "CommandPrimitive.Separator",
-          "line": 134
+          "line": 137
         },
         {
           "component": "CommandPrimitive.Item",
-          "line": 147
+          "line": 150
         },
         {
           "component": "span",
-          "line": 162
+          "line": 165
         }
       ],
       "actions": [],

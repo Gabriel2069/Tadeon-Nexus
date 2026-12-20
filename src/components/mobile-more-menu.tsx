@@ -34,7 +34,9 @@ export function MobileMoreMenu({ path }: { path: string }) {
     desktop.addEventListener("change", closeOnDesktop);
     return () => desktop.removeEventListener("change", closeOnDesktop);
   }, [open]);
-  const active = destinations.some(({ to }) => path === to || path.startsWith(`${to}/`));
+  const active = destinations.some(
+    ({ to }) => path === to || path.startsWith(`${to}/`),
+  );
   return (
     <Menu.Root
       open={open}
@@ -70,7 +72,9 @@ export function MobileMoreMenu({ path }: { path: string }) {
             onCloseAutoFocus={(event) => {
               if (navigatingRef.current) {
                 event.preventDefault();
-                document.getElementById("tadeon-main")?.focus({ preventScroll: true });
+                document
+                  .getElementById("tadeon-main")
+                  ?.focus({ preventScroll: true });
               }
             }}
             loop
@@ -87,7 +91,9 @@ export function MobileMoreMenu({ path }: { path: string }) {
               <path d="M150 82C106 98 100 158 76 206M150 82C194 98 200 158 224 206M76 206C120 239 180 239 224 206" />
               <path d="M150 100V136M103 199L132 175M197 199L168 175" />
             </svg>
-            <Menu.Label className="tadeon-mobile-more__heading">Outras áreas</Menu.Label>
+            <Menu.Label className="tadeon-mobile-more__heading">
+              Outras áreas
+            </Menu.Label>
             {destinations.map(({ to, label, icon: Icon }) => (
               <Menu.Item key={to} asChild textValue={label}>
                 <Link
@@ -105,11 +111,28 @@ export function MobileMoreMenu({ path }: { path: string }) {
                     navigatingRef.current = true;
                     setOpen(false);
                   }}
-                  aria-current={path === to || path.startsWith(`${to}/`) ? "page" : undefined}
+                  aria-current={
+                    path === to || path.startsWith(`${to}/`)
+                      ? "page"
+                      : undefined
+                  }
+                  aria-label={label}
                   className="tadeon-mobile-more__item"
                 >
                   <Icon aria-hidden="true" />
-                  <span>{label}</span>
+                  <span>
+                    {to === UTILITY_AREAS.backup.to ? (
+                      <>
+                        Backup
+                        <span className="tadeon-more-detail">
+                          {" "}
+                          e diagnóstico
+                        </span>
+                      </>
+                    ) : (
+                      label
+                    )}
+                  </span>
                   {(path === to || path.startsWith(`${to}/`)) && (
                     <small aria-hidden="true">Atual</small>
                   )}
@@ -117,7 +140,11 @@ export function MobileMoreMenu({ path }: { path: string }) {
               </Menu.Item>
             ))}
             <div className="tadeon-mobile-more__center">
-              <Menu.Item asChild textValue="Fechar outras áreas" onSelect={() => setOpen(false)}>
+              <Menu.Item
+                asChild
+                textValue="Fechar outras áreas"
+                onSelect={() => setOpen(false)}
+              >
                 <button type="button" aria-label="Fechar outras áreas">
                   <X aria-hidden="true" />
                 </button>

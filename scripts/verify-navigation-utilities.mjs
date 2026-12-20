@@ -133,6 +133,28 @@ try {
 
   }
   await page.emulateMedia({reducedMotion:"reduce"});
+  if(process.env.NEXUS_AUDIT_SCOPE !== "utilities" && [320,820,1440].includes(width)){
+    await page.getByRole("button",{name:"Abrir busca global",exact:true}).click();
+    const search=page.getByRole("dialog",{name:"Busca global",exact:true});
+    const input=search.locator("[cmdk-input]");
+    await input.fill("guardia");
+    await search.getByText("1 resultado",{exact:true}).waitFor();
+    await search.getByRole("button",{name:"Áreas",exact:true}).click();
+    await search.getByText("0 resultados",{exact:true}).waitFor();
+    await search.getByRole("button",{name:"Tudo",exact:true}).click();
+    await input.fill("config");
+    await search.getByRole("option").filter({hasText:"Configurações da Conta"}).click();
+    const panel=page.getByRole("dialog",{name:"Configurações da Conta",exact:true});
+    await panel.getByRole("tab",{name:"Segurança",exact:true}).click();
+    await panel.getByRole("button",{name:"Encerrar outras sessões",exact:true}).click();
+    await panel.getByRole("button",{name:"Voltar",exact:true}).click();
+    await panel.getByRole("tab",{name:"Dados",exact:true}).click();
+    await panel.getByRole("link",{name:/Backup e diagnóstico/}).waitFor();
+    await page.keyboard.press("Escape");
+    await panel.waitFor({state:"hidden"});
+    assert(!writes,"Navigation and cancelled actions never mutate account data");
+    results.push({width,height,label:"search-account"});
+  }
   if (process.env.NEXUS_AUDIT_SCOPE === "navigation") { await geometry("navigation"); await page.getByRole("button",{name:"Limpar cópia local",exact:true}).click();await page.getByRole("button",{name:"Cancelar",exact:true}).click();await context.close();continue; }
   await page.getByRole("button", {name:"Filtrar fichas com detalhes"}).click();
   assert(await page.locator(".tadeon-offline-folio").count() === 1, "Summary-only sheets stay out of details");

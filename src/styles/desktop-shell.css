@@ -348,8 +348,8 @@
     min-height: 2.8rem;
     margin-bottom: 0.35rem;
     border: 1px solid
-      color-mix(in srgb, var(--section-accent) 10%, var(--sidebar-border));
-    background: rgb(255 255 255 / 1.8%);
+      color-mix(in srgb, var(--section-accent) 32%, var(--sidebar-border));
+    background: linear-gradient(115deg, rgb(var(--material-rgb) / 8%), #12171d66);
   }
 
   .tadeon-primary-nav .tadeon-global-search-trigger:hover {
