@@ -1,3 +1,23 @@
+import { FabricFilaments } from "@/components/fabric-filaments";
+import { extractMarkdownHeadings } from "@/lib/knowledge/wikilinks";
+import {
+  KNOWLEDGE_COLLECTIONS,
+  knowledgeGroup,
+  foldKnowledgeText,
+} from "@/lib/knowledge/knowledge-collections";
+import {
+  Columns2,
+  List,
+  LayoutGrid,
+  Globe2,
+  Users,
+  ScrollText,
+  Scale,
+  Sword,
+  Files,
+  Timer,
+  CornerDownRight,
+} from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -165,6 +185,14 @@ const TYPE_LABELS: Record<KnowledgeNodeType, string> = {
   free_note: "Nota livre",
 };
 
+const groupIcons = {
+  world: Globe2,
+  people: Users,
+  story: ScrollText,
+  rules: Scale,
+  items: Sword,
+  archive: Files,
+};
 const STATUS_LABELS: Record<KnowledgeNodeStatus, string> = {
   draft: "Rascunho",
   review: "Em revisão",
@@ -341,6 +369,7 @@ export function NexusWorkspace({
   const [previews, setPreviews] = useState<Record<string, KnowledgeLinkPreview | null>>({});
   const [loading, setLoading] = useState(true);
   const [nodeLoading, setNodeLoading] = useState(false);
+  const [indexError, setIndexError] = useState("");
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [searchPage, setSearchPage] = useState(0);
@@ -369,7 +398,7 @@ export function NexusWorkspace({
   const [commandOpen, setCommandOpen] = useState(false);
   const [inlineGraphFocus, setInlineGraphFocus] = useState<string | null>(null);
   const [graphOpen, setGraphOpen] = useState(false);
-  const [indexView, setIndexView] = useState<"tree" | "list">("tree");
+  const [indexView, setIndexView] = useState<"tree" | "list" | "groups">("tree");
   const { preferences: readingPreferences, update: updateReadingPreferences } =
     useReadingPreferences(actorId, `${workspaceId}:${campaignId}`);
   const readingView = readingPreferences.view;
@@ -383,6 +412,9 @@ export function NexusWorkspace({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [commandSearch, setCommandSearch] = useState("");
+  useEffect(() => {
+    if (!commandOpen) setCommandSearch("");
+  }, [commandOpen]);
   const [aliasValue, setAliasValue] = useState("");
   const [assetPickerOpen, setAssetPickerOpen] = useState(false);
   const [relationOpen, setRelationOpen] = useState(false);
@@ -467,6 +499,7 @@ export function NexusWorkspace({
       setNodeLoading(false);
       return;
     }
+    setIndexError("");
     setNodeLoading(true);
     try {
       const [result, nextRecent, nextFavorites] = await Promise.all([
@@ -502,7 +535,7 @@ export function NexusWorkspace({
       setFavorites(nextFavorites.filter(belongsToScope).slice(0, 12));
     } catch (error) {
       if (!nodeRequests.current.isCurrent(ticket) || currentScope.current !== scopeKey) return;
-      toast.error(errorMessage(error));
+      setIndexError(errorMessage(error));
       setNodes([]);
       setSearchCount(0);
       setSearchHasMore(false);
@@ -541,6 +574,12 @@ export function NexusWorkspace({
   useEffect(() => {
     readingRequests.current.invalidate();
     activePage.current = null;
+    setIndexError("");
+    setNodes([]);
+    setRecent([]);
+    setFavorites([]);
+    setSearchSnippets({});
+    setSearchCount(0);
     setClosedNodes([]);
     setInlineGraphFocus(null);
     setSelected(null);
@@ -1088,28 +1127,74 @@ export function NexusWorkspace({
   );
 
   const filteredCommandNodes = useMemo(() => {
-    const term = commandSearch.trim().toLocaleLowerCase("pt-BR");
-    if (!term) return nodes.slice(0, 12);
-    return nodes
-      .filter(
-        (node) =>
-          node.title.toLocaleLowerCase("pt-BR").includes(term) ||
-          TYPE_LABELS[node.node_type].toLocaleLowerCase("pt-BR").includes(term),
+    const term = foldKnowledgeText(commandSearch);
+    const pool = [
+      ...new Map(
+        [...openNodes, ...favorites, ...recent, ...nodes].map((node) => [node.id, node]),
+      ).values(),
+    ];
+    if (!term) return pool.slice(0, 12);
+    return pool
+      .filter((node) =>
+        foldKnowledgeText(
+          [node.title, TYPE_LABELS[node.node_type], node.summary].join(" "),
+        ).includes(term),
+      )
+      .sort(
+        (a, b) =>
+          Number(foldKnowledgeText(b.title).startsWith(term)) -
+          Number(foldKnowledgeText(a.title).startsWith(term)),
       )
       .slice(0, 16);
-  }, [commandSearch, nodes]);
-
-  const headings = useMemo(
-    () =>
-      draftContent
-        .split("\n")
-        .flatMap((line) => {
-          const match = line.match(/^(#{1,4})\s+(.+)$/);
-          return match ? [{ level: match[1].length, title: match[2].trim() }] : [];
-        })
-        .slice(0, 24),
-    [draftContent],
-  );
+  }, [commandSearch, nodes, openNodes, favorites, recent]);
+  const headings = useMemo(() => extractMarkdownHeadings(draftContent), [draftContent]);
+  const jumpToHeading = (heading: (typeof headings)[number]) => {
+    if (readingView === "graph") setReadingView("document");
+    if (headingFrame.current !== null) cancelAnimationFrame(headingFrame.current);
+    const origin = selected?.id;
+    headingFrame.current = requestAnimationFrame(() => {
+      headingFrame.current = null;
+      if (activePage.current !== origin) return;
+      const editor = editorRef.current;
+      if (editMode && editor) {
+        editor.focus();
+        editor.setSelectionRange(heading.start, heading.start);
+        editor.scrollIntoView({ block: "center" });
+        return;
+      }
+      const target = Array.from(
+        readingRegion.current?.querySelectorAll<HTMLElement>(".tadeon-nexus-reading-copy [id]") ??
+          [],
+      ).find((el) => el.id === heading.anchorSlug);
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({
+        block: "start",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      });
+    });
+  };
+  const outline = headings.map((heading) => (
+    <button
+      key={heading.anchorSlug}
+      type="button"
+      className="nx-section-link"
+      style={{ paddingInlineStart: 8 + 8 * (heading.level - 1) }}
+      onClick={(event) => {
+        const details = event.currentTarget.closest("details");
+        if (details) details.open = false;
+        jumpToHeading(heading);
+      }}
+    >
+      <CornerDownRight aria-hidden="true" />
+      {heading.text}
+    </button>
+  ));
+  const contextRegion = useRef<HTMLElement>(null);
+  const showContext = (panel: RightPanel) => {
+    setRightOpen(true);
+    setRightPanel(panel);
+    requestAnimationFrame(() => focusRegion(contextRegion.current, '[aria-selected="true"]'));
+  };
 
   const applyEditorSyntax = (before: string, after = before) => {
     const textarea = editorRef.current;
@@ -1132,6 +1217,18 @@ export function NexusWorkspace({
     });
   };
 
+  const openFromIndex = async (node: KnowledgeNode | string) => {
+    const id = typeof node === "string" ? node : node.id;
+    await openNode(node);
+    if (
+      activePage.current === id &&
+      currentScope.current === scopeKey &&
+      window.matchMedia("(max-width:1179px)").matches
+    ) {
+      focusRegion(readingRegion.current, '[role="tab"][aria-selected="true"]');
+    }
+  };
+
   if (loading) {
     return (
       <div data-page-layout className="tadeon-page tadeon-route-nexus">
@@ -1139,7 +1236,7 @@ export function NexusWorkspace({
           section="nexus"
           eyebrow="Arquivo vivo de continuidade"
           title="O Nexus"
-          description="Histórias, personagens, lugares e relações em um acervo que pensa junto com a campanha."
+          description="Páginas, mapas e vínculos da campanha."
         />
         <div
           role="status"
@@ -1159,7 +1256,7 @@ export function NexusWorkspace({
           section="nexus"
           eyebrow="Arquivo vivo de continuidade"
           title="O Nexus"
-          description="Histórias, personagens, lugares e relações em um acervo que pensa junto com a campanha."
+          description="Páginas, mapas e vínculos da campanha."
         />
         <Card className="p-10 text-center">
           <BookOpen className="mx-auto h-10 w-10 text-primary" />
@@ -1222,7 +1319,7 @@ export function NexusWorkspace({
         section="nexus"
         eyebrow="Arquivo vivo de continuidade"
         title="O Nexus"
-        description="Histórias, personagens, lugares e relações em um acervo que pensa junto com a campanha."
+        description="Páginas, mapas e vínculos da campanha."
         actions={
           <>
             {!focusMode && (
@@ -1247,7 +1344,7 @@ export function NexusWorkspace({
                   Ferramentas
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+              <DropdownMenuContent className="nx-tools" align="end">
                 <DropdownMenuItem
                   onSelect={() => {
                     toolsDialogOrigin.current = "portability";
@@ -1362,7 +1459,9 @@ export function NexusWorkspace({
                   onClick={() =>
                     focusRegion(
                       readingRegion.current,
-                      ".tadeon-nexus-manuscript-title, input[aria-label='Título da página']",
+                      readingView === "graph"
+                        ? "canvas"
+                        : ".tadeon-nexus-manuscript-title, input[aria-label='Título da página']",
                     )
                   }
                 >
@@ -1521,6 +1620,7 @@ export function NexusWorkspace({
                 <Button
                   size="icon"
                   variant="ghost"
+                  title="Árvore"
                   aria-label="Mostrar árvore de páginas"
                   aria-pressed={indexView === "tree"}
                   onClick={() => setIndexView("tree")}
@@ -1530,11 +1630,22 @@ export function NexusWorkspace({
                 <Button
                   size="icon"
                   variant="ghost"
+                  title="Lista"
                   aria-label="Mostrar lista de páginas"
                   aria-pressed={indexView === "list"}
                   onClick={() => setIndexView("list")}
                 >
-                  <Search />
+                  <List />
+                </Button>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  aria-label="Agrupar páginas por categoria"
+                  title="Por categoria"
+                  aria-pressed={indexView === "groups"}
+                  onClick={() => setIndexView("groups")}
+                >
+                  <LayoutGrid />
                 </Button>
                 <Badge variant="outline">{searchCount}</Badge>
               </div>
@@ -1542,20 +1653,64 @@ export function NexusWorkspace({
             <div className="tadeon-nexus-index__results" aria-busy={nodeLoading}>
               {nodeLoading ? (
                 <Loader2 className="mx-auto my-8 h-5 w-5 animate-spin text-primary" />
+              ) : indexError ? (
+                <div role="alert" className="p-3 text-sm">
+                  <p>{indexError}</p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void loadNodes()}
+                  >
+                    Tentar novamente
+                  </Button>
+                </div>
               ) : collectionNodes.length ? (
-                indexView === "tree" ? (
+                indexView === "groups" ? (
+                  KNOWLEDGE_COLLECTIONS.slice(1).map((group) => {
+                    if (group.id === "all") return null;
+                    const items = collectionNodes.filter(
+                      (n) => knowledgeGroup(n.node_type) === group.id,
+                    );
+                    if (!items.length) return null;
+                    const Mark = groupIcons[group.id];
+                    return (
+                      <details open key={group.id} className="nx-group" data-group={group.id}>
+                        <summary>
+                          <Mark aria-hidden="true" />
+                          {group.label}
+                          <b>{items.length}</b>
+                        </summary>
+                        {items.map((n) => (
+                          <button
+                            type="button"
+                            key={n.id}
+                            aria-current={selected?.id === n.id ? "page" : undefined}
+                            onClick={() => void openFromIndex(n)}
+                          >
+                            <strong>{n.title}</strong>
+                            <small>
+                              {TYPE_LABELS[n.node_type]} · {STATUS_LABELS[n.status]}
+                            </small>
+                          </button>
+                        ))}
+                      </details>
+                    );
+                  })
+                ) : indexView === "tree" ? (
                   <KnowledgeTree
                     nodes={collectionNodes}
                     selectedId={selected?.id}
-                    onOpen={(id) => void openNode(id)}
+                    onOpen={(id) => void openFromIndex(id)}
                   />
                 ) : (
                   collectionNodes.map((node) => (
                     <button
                       type="button"
                       key={node.id}
-                      onClick={() => void openNode(node)}
+                      onClick={() => void openFromIndex(node)}
                       aria-current={selected?.id === node.id ? "page" : undefined}
+                      data-group={knowledgeGroup(node.node_type)}
                       className={`tadeon-nexus-index__node w-full rounded-lg px-3 py-2.5 text-left ${
                         selected?.id === node.id ? "is-active text-primary" : ""
                       }`}
@@ -1577,6 +1732,19 @@ export function NexusWorkspace({
                   {collection === "all"
                     ? "Nenhuma página neste escopo."
                     : "Nenhuma página desta categoria neste resultado."}
+                  {collection === "all" && (search || activeFilterCount > 0) && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setSearch("");
+                        resetSearchFilters();
+                      }}
+                    >
+                      Limpar busca e filtros
+                    </Button>
+                  )}
                   {collection !== "all" && (
                     <Button
                       variant="ghost"
@@ -1632,7 +1800,7 @@ export function NexusWorkspace({
                   <button
                     type="button"
                     key={node.id}
-                    onClick={() => void openNode(node.id)}
+                    onClick={() => void openFromIndex(node.id)}
                     aria-current={selected?.id === node.id ? "page" : undefined}
                     className="tadeon-nexus-index__shortcut block min-h-11 w-full truncate rounded-lg px-2 py-2 text-left text-xs text-muted-foreground sm:min-h-0 sm:py-1"
                   >
@@ -1649,7 +1817,7 @@ export function NexusWorkspace({
                   <button
                     type="button"
                     key={node.id}
-                    onClick={() => void openNode(node.id)}
+                    onClick={() => void openFromIndex(node.id)}
                     aria-current={selected?.id === node.id ? "page" : undefined}
                     className="tadeon-nexus-index__shortcut block min-h-11 w-full truncate rounded-lg px-2 py-2 text-left text-xs text-muted-foreground sm:min-h-0 sm:py-1"
                   >
@@ -1756,11 +1924,11 @@ export function NexusWorkspace({
             >
               {(
                 [
-                  ["document", "Documento"],
-                  ["graph", "Grafo"],
-                  ["split", "Documento e grafo"],
+                  ["document", "Documento", BookOpen],
+                  ["graph", "Grafo", GitBranch],
+                  ["split", "Documento e grafo", Columns2],
                 ] as const
-              ).map(([view, label]) => (
+              ).map(([view, label, Icon]) => (
                 <Button
                   key={view}
                   variant="ghost"
@@ -1768,6 +1936,7 @@ export function NexusWorkspace({
                   aria-pressed={readingView === view}
                   onClick={() => setReadingView(view)}
                 >
+                  <Icon aria-hidden="true" />
                   {label}
                 </Button>
               ))}
@@ -1793,7 +1962,7 @@ export function NexusWorkspace({
               <>
                 {selected ? (
                   <>
-                    <div className="tadeon-nexus-document__toolbar flex flex-col gap-3 border-b px-4 py-3 md:flex-row md:items-center md:justify-between">
+                    <div className="tadeon-nexus-document__toolbar flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
                       <div className="min-w-0">
                         <p className="truncate text-[11px] uppercase tracking-wide text-muted-foreground">
                           {currentCampaign?.name ?? "Workspace"}{" "}
@@ -1892,10 +2061,12 @@ export function NexusWorkspace({
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => setRightOpen((current) => !current)}
+                            onClick={() =>
+                              rightOpen ? setRightOpen(false) : showContext(rightPanel)
+                            }
                             aria-label="Alternar contexto da página"
                             aria-expanded={rightOpen}
-                            className="xl:hidden"
+                            title={rightOpen ? "Ocultar contexto" : "Mostrar contexto"}
                           >
                             <PanelRight className="h-4 w-4" />
                             <span>Contexto</span>
@@ -1904,7 +2075,51 @@ export function NexusWorkspace({
                       </div>
                     </div>
 
-                    <article className="tadeon-nexus-manuscript min-h-[62vh] px-5 py-6 md:px-8 md:py-8">
+                    <article
+                      data-group={knowledgeGroup(selected.node_type)}
+                      className="tadeon-nexus-manuscript min-h-[62vh] px-5 py-6 md:px-8 md:py-8"
+                    >
+                      <div className="nx-folio">
+                        <FabricFilaments className="nx-folio-fabric" />
+                        <div className="nx-stamp">
+                          <span>{TYPE_LABELS[selected.node_type]}</span>
+                          <span>{STATUS_LABELS[selected.status]}</span>
+                          <span>{VISIBILITY_LABELS[selected.visibility]}</span>
+                        </div>
+                        <div className="nx-waypoints">
+                          <span>
+                            <Timer aria-hidden="true" />
+                            {Math.max(1, Math.ceil(wordCount(draftContent) / 200))} min
+                          </span>
+                          {headings.length > 0 && (
+                            <details>
+                              <summary>
+                                <ListTree aria-hidden="true" />
+                                Sumário · {headings.length}
+                              </summary>
+                              <nav aria-label="Seções do documento">{outline}</nav>
+                            </details>
+                          )}
+                          {!focusMode && (
+                            <>
+                              <button type="button" onClick={() => showContext("relations")}>
+                                <Link2 aria-hidden="true" />
+                                Relações · {edges.length}
+                              </button>
+                              <button type="button" onClick={() => showContext("history")}>
+                                <History aria-hidden="true" />
+                                Versões
+                              </button>
+                              {assetsEnabled && (
+                                <button type="button" onClick={() => showContext("assets")}>
+                                  <ImagePlus aria-hidden="true" />
+                                  Anexos · {assetLinks.length}
+                                </button>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      </div>
                       {editMode ? (
                         <div>
                           <Input
@@ -2024,7 +2239,7 @@ export function NexusWorkspace({
                       <div>
                         <p className="tadeon-eyebrow">Entrada do acervo</p>
                         <h2 className="mt-1 font-cinzel text-2xl font-semibold md:text-3xl">
-                          Onde a campanha se conecta
+                          Acervo da campanha
                         </h2>
                         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
                           Encontre uma página pela busca, retome uma memória recente ou comece um
@@ -2071,7 +2286,7 @@ export function NexusWorkspace({
                           <ListTree />
                           <span>
                             <strong>Ver organização</strong>
-                            <small>Explore a teia radial ou em árvore</small>
+                            <small>Teia, árvore e caminhos entre páginas</small>
                           </span>
                           <ChevronRight />
                         </button>
@@ -2141,7 +2356,10 @@ export function NexusWorkspace({
         </section>
 
         {!focusMode && rightOpen && selected && (
-          <aside className="tadeon-nexus-context order-3 min-h-0 rounded-2xl border bg-card/55 p-3">
+          <aside
+            ref={contextRegion}
+            className="tadeon-nexus-context order-3 min-h-0 rounded-2xl border bg-card/55 p-3"
+          >
             <div
               className="tadeon-nexus-context-tabs grid grid-cols-4 gap-1 rounded-lg bg-muted/30 p-1"
               role="tablist"
@@ -2251,17 +2469,7 @@ export function NexusWorkspace({
                   </p>
                   <div className="mt-2 space-y-1">
                     {headings.length ? (
-                      headings.map((heading, index) => (
-                        <p
-                          key={`${heading.title}-${index}`}
-                          className="truncate text-xs text-muted-foreground"
-                          style={{
-                            paddingLeft: `${(heading.level - 1) * 8}px`,
-                          }}
-                        >
-                          {heading.title}
-                        </p>
-                      ))
+                      outline
                     ) : (
                       <p className="text-xs text-muted-foreground">Nenhuma seção criada.</p>
                     )}
@@ -2690,7 +2898,7 @@ export function NexusWorkspace({
           className="tadeon-graph-dialog h-[92vh] max-h-[92vh] overflow-hidden p-4 sm:max-w-[96vw]"
         >
           <DialogHeader className="shrink-0 pr-12">
-            <DialogTitle className="font-cinzel">Teia local de O Nexus</DialogTitle>
+            <DialogTitle className="font-cinzel">Teia local do Nexus</DialogTitle>
             <DialogDescription>
               Vizinhança limitada, filtrável e carregada apenas com metadados visíveis.
             </DialogDescription>
@@ -2713,7 +2921,7 @@ export function NexusWorkspace({
       </Dialog>
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent>
+        <DialogContent className="nx-panel">
           <DialogHeader>
             <DialogTitle className="font-cinzel">Nova página</DialogTitle>
             <DialogDescription>
@@ -2791,7 +2999,7 @@ export function NexusWorkspace({
       <Dialog open={commandOpen} onOpenChange={setCommandOpen}>
         <DialogContent
           onCloseAutoFocus={(event) => restoreToolsFocus("commands", event)}
-          className="gap-0 overflow-hidden p-0 sm:max-w-2xl"
+          className="nx-panel nx-command gap-0 overflow-hidden p-0 sm:max-w-2xl"
         >
           <DialogHeader className="border-b p-4">
             <DialogTitle className="font-cinzel">Paleta de comandos</DialogTitle>
@@ -2802,7 +3010,20 @@ export function NexusWorkspace({
             <Input
               value={commandSearch}
               onChange={(event) => setCommandSearch(event.target.value)}
-              placeholder="Abrir página ou executar ação…"
+              aria-label="Filtrar páginas carregadas"
+              placeholder="Título, tipo ou resumo…"
+              onKeyDown={(event) => {
+                if (
+                  event.key === "Enter" &&
+                  !event.nativeEvent.isComposing &&
+                  filteredCommandNodes[0]
+                ) {
+                  event.preventDefault();
+                  toolsDialogOrigin.current = null;
+                  setCommandOpen(false);
+                  void openNode(filteredCommandNodes[0]);
+                }
+              }}
               className="h-12 rounded-none border-0 pl-11 shadow-none focus-visible:ring-0"
               autoFocus
             />
@@ -2831,7 +3052,12 @@ export function NexusWorkspace({
               <Maximize2 className="h-4 w-4 text-primary" />
               <span className="text-sm">Alternar foco de escrita</span>
             </button>
-            <p className="tadeon-eyebrow mt-3 px-3">Páginas</p>
+            <p className="tadeon-eyebrow mt-3 px-3">Páginas carregadas</p>
+            {!filteredCommandNodes.length && (
+              <p role="status" className="p-3 text-sm text-muted-foreground">
+                Nenhuma correspondência. Use a busca do acervo para consultar outras páginas.
+              </p>
+            )}
             {filteredCommandNodes.map((node) => (
               <button
                 type="button"
@@ -2860,7 +3086,7 @@ export function NexusWorkspace({
           if (!open) setRelationEditing(null);
         }}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+        <DialogContent className="nx-panel max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle className="font-cinzel">
               {relationEditing ? "Editar relação" : "Criar relação"}
@@ -3061,6 +3287,7 @@ export function NexusWorkspace({
       </Dialog>
 
       <KnowledgeLibrary
+        key={scopeKey}
         open={libraryOpen}
         onOpenChange={setLibraryOpen}
         workspaceId={workspaceId}
@@ -3109,7 +3336,7 @@ export function NexusWorkspace({
           if (!open) setConflictReview(null);
         }}
       >
-        <DialogContent>
+        <DialogContent className="nx-panel">
           <DialogHeader>
             <DialogTitle>Revisar versões da página</DialogTitle>
             <DialogDescription>

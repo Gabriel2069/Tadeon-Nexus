@@ -325,3 +325,32 @@ it("returns from a tool dialog to the persistent tools trigger", async () => {
   await waitFor(() => expect(view.queryByRole("dialog")).toBeNull());
   await waitFor(() => expect(document.activeElement).toBe(trigger));
 });
+
+it("groups the visible result without changing the open document", async () => {
+  const v = await setup();
+  fireEvent.click(v.getByRole("button", { name: "Agrupar páginas por categoria" }));
+  expect(v.getByRole("heading", { name: "Alpha" })).toBeTruthy();
+  fireEvent.click(v.getByRole("button", { name: /Beta.*Documento/ }));
+  expect(await v.findByRole("heading", { name: "Beta" })).toBeTruthy();
+});
+it("jumps to the second matching heading, excluding fenced examples", async () => {
+  const scroll = vi.fn();
+  const previous = HTMLElement.prototype.scrollIntoView;
+  HTMLElement.prototype.scrollIntoView = scroll;
+  try {
+    m.get.mockResolvedValueOnce({
+      ...nodes[0],
+      content_markdown: "## Início\n\n~~~\n## Oculto\n~~~\n\n## Início",
+    });
+    const v = await setup();
+    fireEvent.click(v.getByText(/Sumário/));
+    const nav = v.getByRole("navigation", { name: "Seções do documento" });
+    const buttons = nav.querySelectorAll("button");
+    expect(buttons).toHaveLength(2);
+    fireEvent.click(buttons[1]);
+    await waitFor(() => expect(document.activeElement?.id).toBe("inicio-2"));
+    expect(scroll).toHaveBeenCalled();
+  } finally {
+    HTMLElement.prototype.scrollIntoView = previous;
+  }
+});

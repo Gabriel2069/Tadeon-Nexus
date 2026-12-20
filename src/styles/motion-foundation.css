@@ -157,7 +157,7 @@
 
 /* Section depth: foreground comes forward as the user scrolls into it. */
 /* Keep administrative targets still, including when a dialog returns focus. */
-.tadeon-page:where(.tadeon-route-users, .tadeon-route-offline, .tadeon-route-tools, .tadeon-route-master, .tadeon-master-panel) {
+.tadeon-page:where(.tadeon-route-nexus, .tadeon-route-users, .tadeon-route-offline, .tadeon-route-tools, .tadeon-route-master, .tadeon-master-panel) {
   --utility-rest-animation: none;
 }
 .tadeon-page > * {

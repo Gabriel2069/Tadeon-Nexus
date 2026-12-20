@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  knowledgePath,
   buildKnowledgeGraph,
   computeKnowledgeForceLayout,
   graphLinkDistance,
@@ -38,29 +39,22 @@ const payload: KnowledgeMemoryPayload = {
   candidateLimit: 100,
   truncated: false,
   nodes: [
-    node(
-      "myrova",
-      "Myrova",
-      ["myrova", "porto", "comercio", "navios", "maritimo", "mercadores"],
-      { tags: ["mar", "comércio"], explicitDegree: 2, incomingMentions: 4 },
-    ),
+    node("myrova", "Myrova", ["myrova", "porto", "comercio", "navios", "maritimo", "mercadores"], {
+      tags: ["mar", "comércio"],
+      explicitDegree: 2,
+      incomingMentions: 4,
+    }),
     node(
       "porto",
       "Porto de Myrova",
       ["myrova", "porto", "comercio", "navios", "maritimo", "docas"],
       { tags: ["mar", "comércio"], incomingMentions: 1 },
     ),
-    node(
-      "valeris",
-      "Casa Valeris",
-      ["familia", "nobreza", "linhagem", "politica", "herdeiros"],
-      { explicitDegree: 1, incomingMentions: 3 },
-    ),
-    node(
-      "vulcao",
-      "Vulcanismo de Veth",
-      ["magma", "vulcao", "tectonica", "sismicidade", "crosta"],
-    ),
+    node("valeris", "Casa Valeris", ["familia", "nobreza", "linhagem", "politica", "herdeiros"], {
+      explicitDegree: 1,
+      incomingMentions: 3,
+    }),
+    node("vulcao", "Vulcanismo de Veth", ["magma", "vulcao", "tectonica", "sismicidade", "crosta"]),
   ],
   signals: [
     {
@@ -120,8 +114,7 @@ describe("knowledge second-brain graph", () => {
   it("aggregates independent evidence into one stronger connection", () => {
     const graph = buildKnowledgeGraph(payload, { mode: "global" });
     const edge = graph.edges.find(
-      (candidate) =>
-        candidate.sourceNodeId === "myrova" && candidate.targetNodeId === "valeris",
+      (candidate) => candidate.sourceNodeId === "myrova" && candidate.targetNodeId === "valeris",
     );
 
     expect(edge).toBeDefined();
@@ -171,5 +164,37 @@ describe("knowledge second-brain graph", () => {
       expect(Number.isFinite(point.x)).toBe(true);
       expect(Number.isFinite(point.y)).toBe(true);
     }
+  });
+});
+
+describe("visible knowledge paths", () => {
+  it("keeps direction, takes the fewest hops and never travels through filtered nodes", () => {
+    const graph = buildKnowledgeGraph(payload, { mode: "global", includeSemantic: false });
+    const link = (sourceNodeId: string, targetNodeId: string) => ({
+      ...graph.edges[0],
+      sourceNodeId,
+      targetNodeId,
+      direction: "directed" as const,
+    });
+    const edges = [link("myrova", "porto"), link("valeris", "porto"), link("valeris", "vulcao")];
+    const route = knowledgePath({ ...graph, edges }, "myrova", "valeris");
+    expect(route?.map((step) => step.id)).toEqual(["myrova", "porto", "valeris"]);
+    expect(route?.[2].edge?.sourceNodeId).toBe("valeris");
+    expect(
+      knowledgePath(
+        { ...graph, edges: [...edges, link("valeris", "myrova")] },
+        "myrova",
+        "valeris",
+      ),
+    ).toHaveLength(2);
+    expect(
+      knowledgePath(
+        { nodes: graph.nodes.filter((n) => n.id !== "porto"), edges },
+        "myrova",
+        "valeris",
+      ),
+    ).toBeNull();
+    expect(knowledgePath(graph, "myrova", "missing")).toBeNull();
+    expect(knowledgePath(graph, "myrova", "myrova")).toHaveLength(1);
   });
 });

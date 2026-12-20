@@ -50,3 +50,16 @@ export function matchesKnowledgeCollection(
     KNOWLEDGE_COLLECTIONS.find((entry) => entry.id === collection)?.types ?? [];
   return types.includes(type);
 }
+
+export function knowledgeGroup(type: KnowledgeNodeType): Exclude<KnowledgeCollection, "all"> {
+  return (
+    KNOWLEDGE_COLLECTIONS.find(
+      (group): group is Exclude<(typeof KNOWLEDGE_COLLECTIONS)[number], { id: "all" }> =>
+        group.id !== "all" && matchesKnowledgeCollection(type, group.id),
+    )?.id ?? "archive"
+  );
+}
+
+export function foldKnowledgeText(text: string) {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").trim().toLocaleLowerCase("pt-BR");
+}
