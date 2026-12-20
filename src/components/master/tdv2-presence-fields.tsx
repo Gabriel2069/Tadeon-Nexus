@@ -1,7 +1,8 @@
+import { MasterFieldChoice as TdvSelect } from "./master-choice";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { TdvDisclosure, TdvField, TdvNumber, TdvSelect } from "@/components/sheet/tdv2-fields";
+import { TdvDisclosure, TdvField, TdvNumber } from "@/components/sheet/tdv2-fields";
 import {
   APTITUDES, EXPRESSION_BRANCHES, GRADES, MAGNITUDES, MOLDS, PENDORS, POTENCIES,
   PRESENCE_MATRICES, VECTORS, presenceMagnitude, presenceMold, selectPresenceMold,

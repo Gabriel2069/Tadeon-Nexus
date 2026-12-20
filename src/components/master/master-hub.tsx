@@ -1,3 +1,4 @@
+import { MasterChoice, MasterFieldChoice } from "./master-choice";
 import { useMemo, useState } from "react";
 import {
   Activity,
@@ -119,22 +120,7 @@ function SelectField({
   options: readonly (string | number)[];
   onChange: (value: string) => void;
 }) {
-  return (
-    <label className="space-y-1 text-xs">
-      <span className="text-muted-foreground">{label}</span>
-      <select
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="h-9 w-full rounded-md border border-border bg-input px-2 text-sm"
-      >
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {option}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
+  return <MasterFieldChoice label={label} value={value} options={options} onChange={onChange} />;
 }
 
 function EmptyState({ children }: { children: React.ReactNode }) {
@@ -1128,86 +1114,55 @@ export function ThreatHub({
                             })
                           }
                         />
-                        <select
+                        <MasterChoice label="Vetor do ataque"
                           value={attack.vector}
-                          onChange={(event) =>
+                          onChange={(value) =>
                             patch(active.id, {
                               attacks: active.attacks.map((item) =>
                                 item.id === attack.id
                                   ? {
                                       ...item,
-                                      vector: event.target
-                                        .value as typeof item.vector,
+                                      vector: value as typeof item.vector,
                                     }
                                   : item,
                               ),
                             })
                           }
-                          className="rounded-md border border-border bg-input px-2 text-xs"
-                        >
-                          {Object.keys(active.vectors).map((vector) => (
-                            <option key={vector}>{vector}</option>
-                          ))}
-                        </select>
-                        <select
+                          options={Object.keys(active.vectors)} />
+                        <MasterChoice label="Impacto do ataque"
                           value={attack.impact}
-                          onChange={(event) =>
+                          onChange={(value) =>
                             patch(active.id, {
                               attacks: active.attacks.map((item) =>
                                 item.id === attack.id
                                   ? {
                                       ...item,
                                       impact: Number(
-                                        event.target.value,
+                                        value,
                                       ) as typeof item.impact,
                                     }
                                   : item,
                               ),
                             })
                           }
-                          className="rounded-md border border-border bg-input px-2 text-xs"
-                        >
-                          {[1, 2, 3, 4, 5, 6].map((impact) => (
-                            <option
-                              key={impact}
-                              value={impact}
-                              disabled={
-                                impact > maxThreatImpact(active.magnitude)
-                              }
-                            >
-                              Impacto {impact}
-                            </option>
-                          ))}
-                        </select>
-                        <select
+                          options={[1,2,3,4,5,6].map(value => ({value, label:`Impacto ${value}`, disabled:value > maxThreatImpact(active.magnitude)}))} />
+                        <MasterChoice label="Área do ataque"
                           value={
                             attack.area === "Nenhuma" ? "Engajado" : attack.area
                           }
-                          onChange={(event) =>
+                          onChange={(value) =>
                             patch(active.id, {
                               attacks: active.attacks.map((item) =>
                                 item.id === attack.id
                                   ? {
                                       ...item,
-                                      area: event.target
-                                        .value as typeof item.area,
+                                      area: value as typeof item.area,
                                     }
                                   : item,
                               ),
                             })
                           }
-                          className="rounded-md border border-border bg-input px-2 text-xs"
-                        >
-                          {(attack.area === "Cena" ||
-                            attack.area === "Território") && (
-                            <option value={attack.area}>
-                              {attack.area} · inválido para ataque
-                            </option>
-                          )}
-                          {THREAT_AREAS.map((area) => (
-                            <option key={area}>{area}</option>
-                          ))}
-                        </select>
+                          options={[...((attack.area === "Cena" || attack.area === "Território") ? [{value:attack.area,label:`${attack.area} · inválido para ataque`,disabled:true}] : []), ...THREAT_AREAS]} />
                         <Input
                           value={attack.effect}
                           placeholder="Efeito / observação"
@@ -1288,37 +1243,23 @@ export function ThreatHub({
                             })
                           }
                         />
-                        <select
+                        <MasterChoice label="Complexidade da habilidade"
                           value={ability.complexity}
-                          onChange={(event) =>
+                          onChange={(value) =>
                             patch(active.id, {
                               abilities: active.abilities.map((item) =>
                                 item.id === ability.id
                                   ? {
                                       ...item,
                                       complexity: Number(
-                                        event.target.value,
+                                        value,
                                       ) as typeof item.complexity,
                                     }
                                   : item,
                               ),
                             })
                           }
-                          className="rounded-md border border-border bg-input px-2 text-xs"
-                        >
-                          {[1, 2, 3, 4, 5].map((complexity) => (
-                            <option
-                              key={complexity}
-                              value={complexity}
-                              disabled={
-                                complexity >
-                                maxThreatAbilityComplexity(active.magnitude)
-                              }
-                            >
-                              Complexidade {complexity}
-                            </option>
-                          ))}
-                        </select>
+                          options={[1,2,3,4,5].map(value => ({value, label:`Complexidade ${value}`, disabled:value > maxThreatAbilityComplexity(active.magnitude)}))} />
                         <Input
                           value={ability.description}
                           placeholder="Descrição"
@@ -1501,25 +1442,21 @@ export function InterludeHub({
                         })
                       }
                     />
-                    <select
+                    <MasterChoice label="Tipo de atividade"
                       value={activity.kind}
-                      onChange={(event) =>
+                      onChange={(value) =>
                         patch(item.id, {
                           activities: item.activities.map((entry) =>
                             entry.id === activity.id
                               ? {
                                   ...entry,
-                                  kind: event.target.value as typeof entry.kind,
+                                  kind: value as typeof entry.kind,
                                 }
                               : entry,
                           ),
                         })
                       }
-                      className="rounded-md border border-border bg-input px-2 text-sm"
-                    >
-                      <option>Principal</option>
-                      <option>Secundária</option>
-                    </select>
+                      options={["Principal","Secundária"]} />
                     <Input
                       value={activity.activity}
                       placeholder="Atividade"

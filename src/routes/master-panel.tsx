@@ -1,7 +1,9 @@
+import { MasterChoice } from "@/components/master/master-choice";
 import { MasterAppearance } from "@/components/master/master-appearance";
 import { masterAppearance } from "@/components/master/master-tone";
 import { FioIcon } from "@/components/sheet/fio-icon";
 import {
+  PreviousEdition,
   Tdv2CampaignPresences,
   Tdv2EncounterPlan,
 } from "@/components/master/tdv2-campaign-presences";
@@ -578,7 +580,7 @@ function MasterWorkspace() {
     cacheMasterState(s, sheets, user && role ? { userId: user.id, role } : null);
     void (async () => {
       if (dirty || saving) {
-        toast.info("Salvando a condução antes de abrir a ficha…");
+        toast.info("Salvando o painel antes de abrir a ficha…");
         const saved = await save();
         if (!saved) {
           toast.info(
@@ -668,7 +670,7 @@ function MasterWorkspace() {
           }}
         >
           <AlertDialogHeader>
-            <AlertDialogTitle>Salvar a condução antes de sair?</AlertDialogTitle>
+            <AlertDialogTitle>Salvar o painel antes de sair?</AlertDialogTitle>
             <AlertDialogDescription>
               Há alterações no painel. Salve para levá-las à campanha ou continue aqui para revisar.
             </AlertDialogDescription>
@@ -714,10 +716,13 @@ function MasterWorkspace() {
         actions={
           <>
             <WorkspaceActions workspace="/master-panel" />
-            <SaveStatus
+            <div className="tdv-master-storage" role="group" aria-label="Salvamento da campanha">
+              <small>Campanha</small>
+              <SaveStatus
               state={saving ? "saving" : saveError ? "error" : dirty ? "pending" : "saved"}
               savedAt={lastSavedAt}
-            />
+              />
+            </div>
             <Button
               onClick={() => void save()}
               disabled={saving || !dirty}
@@ -796,13 +801,18 @@ function MasterWorkspace() {
         <TabsContent value="initiative" className="mt-0">
           <InitiativePanel s={s} upd={upd} />
           {search.edition !== "legacy" && (
-            <>
-              <p className="tdv-note">
-                A fila livre conserva NPCs, jogadores e marcadores manuais. A condução abaixo
-                registra a prioridade disputada e a economia de 2 Impulsos e 1 Resposta do TdV II.
-              </p>
-              <Tdv2MasterPanel embedded initialTab="scene" />
-            </>
+            <Tdv2MasterPanel
+              embedded
+              initialTab="scene"
+              initiative={{
+                queue: s.initiative_order,
+                onAdd: ({ name, pv }) =>
+                  upd("initiative_order", [
+                    ...s.initiative_order,
+                    { id: genId(), name, init: 0, pv, isPlayer: true },
+                  ]),
+              }}
+            />
           )}
         </TabsContent>
         <TabsContent value="rules" className="mt-0">
@@ -888,10 +898,9 @@ function MasterWorkspace() {
           ) : (
             <>
               <Tdv2MasterPanel embedded initialTab="reference" />
-              <details className="tdv-disclosure">
-                <summary>Parâmetros e tabelas da edição anterior</summary>
+              <PreviousEdition title="Parâmetros e tabelas da edição anterior">
                 <DataPanel s={s} upd={upd} />
-              </details>
+              </PreviousEdition>
             </>
           )}
         </TabsContent>
@@ -1066,20 +1075,9 @@ function ScenesPanel({ s, upd }: PanelProps) {
                   <Label htmlFor="master-scene-status" className="text-sm">
                     Status
                   </Label>
-                  <select
-                    id="master-scene-status"
-                    value={expanded.status}
-                    onChange={(e) =>
-                      update(expanded.id, {
-                        status: e.target.value as Scene["status"],
-                      })
-                    }
-                    className="w-full bg-input border border-border rounded-md px-2 py-2 text-sm"
-                  >
-                    <option>Planejada</option>
-                    <option>Em curso</option>
-                    <option>Concluída</option>
-                  </select>
+                  <MasterChoice id="master-scene-status" label="Status" value={expanded.status}
+                    onChange={(status) => update(expanded.id, { status: status as Scene["status"] })}
+                    options={["Planejada","Em curso","Concluída"]} />
                 </div>
               </div>
               <div>
@@ -1281,7 +1279,7 @@ function InitiativePanel({ s, upd }: PanelProps) {
 
   const add = (isPlayer = false) => {
     if (!name.trim()) return;
-    upd("initiative_order", [...s.initiative_order, { id: genId(), name, init, pv: 0, isPlayer }]);
+    upd("initiative_order", [...s.initiative_order, { id: genId(), name: name.trim(), init, pv: 0, isPlayer }]);
     setName("");
     setInit(0);
   };
@@ -1295,10 +1293,16 @@ function InitiativePanel({ s, upd }: PanelProps) {
       "initiative_order",
       s.initiative_order.filter((e) => e.id !== id),
     );
-  const clear = () => upd("initiative_order", []);
+  const [clearRequest, setClearRequest] = useState<InitEntry[] | null>(null);
+  const players = sorted.filter((entry) => entry.isPlayer).length;
 
   return (
     <Card className="tadeon-master-initiative p-4">
+      <div className="tdv-master-caption">
+        <h2 className="font-cinzel text-xl">Fila manual</h2>
+        <span>Jogadores {players} · NPCs {sorted.length - players}</span>
+      </div>
+      <p className="tdv-note mb-3">Use Salvar painel para guardar a ordem de iniciativa e os PV.</p>
       <div className="tadeon-initiative-form">
         <div className="tadeon-initiative-form__name">
           <Label className="text-xs" htmlFor={`${fieldId}-name`}>
@@ -1308,7 +1312,7 @@ function InitiativePanel({ s, upd }: PanelProps) {
             value={name}
             onChange={(e) => setName(e.target.value)}
             id={`${fieldId}-name`}
-            placeholder="NPC, jogador..."
+            placeholder="Ex. Iria"
           />
         </div>
         <div className="tadeon-initiative-form__score">
@@ -1322,19 +1326,26 @@ function InitiativePanel({ s, upd }: PanelProps) {
             onChange={(e) => setInit(Number(e.target.value))}
           />
         </div>
-        <Button onClick={() => add(false)} className="gap-1.5">
+        <Button disabled={!name.trim()} onClick={() => add(false)} className="gap-1.5">
           <Plus className="w-4 h-4" /> NPC
         </Button>
-        <Button onClick={() => add(true)} variant="secondary" className="gap-1.5">
+        <Button disabled={!name.trim()} onClick={() => add(true)} variant="secondary" className="gap-1.5">
           <Plus className="w-4 h-4" /> Jogador
         </Button>
         {sorted.length > 0 && (
-          <Button onClick={clear} variant="ghost" className="text-destructive">
+          <Button onClick={() => setClearRequest(s.initiative_order)} variant="ghost" className="text-destructive">
             Limpar
           </Button>
         )}
       </div>
 
+      {clearRequest === s.initiative_order && sorted.length > 0 && (
+        <div className="tdv-master-confirm" role="group" aria-label="Limpar fila manual">
+          <p>Retirar todos os nomes da fila manual? A rodada permanece intacta.</p>
+          <Button variant="outline" onClick={() => setClearRequest(null)}>Cancelar</Button>
+          <Button variant="destructive" onClick={() => { upd("initiative_order", []); setClearRequest(null); }}>Limpar fila</Button>
+        </div>
+      )}
       <div className="mt-4 space-y-1.5">
         {sorted.length === 0 ? (
           <p className="text-xs text-muted-foreground italic text-center py-6">
@@ -1355,6 +1366,7 @@ function InitiativePanel({ s, upd }: PanelProps) {
                 className="h-8 min-w-0"
                 aria-label={`Nome de ${e.name || "participante"}`}
               />
+              <label className="tdv-order-number"><span>Inic.</span>
               <Input
                 type="number"
                 value={e.init}
@@ -1362,6 +1374,8 @@ function InitiativePanel({ s, upd }: PanelProps) {
                 aria-label={`Iniciativa de ${e.name || "participante"}`}
                 className="h-8 min-w-0 text-center"
               />
+              </label>
+              <label className="tdv-order-number"><span>PV</span>
               <Input
                 type="number"
                 value={e.pv}
@@ -1370,6 +1384,7 @@ function InitiativePanel({ s, upd }: PanelProps) {
                 aria-label={`PV de ${e.name || "participante"}`}
                 placeholder="PV"
               />
+              </label>
               <span
                 className={`text-[10px] px-1.5 py-0.5 rounded ${e.isPlayer ? "bg-emerald-500/20 text-emerald-400" : "bg-red-500/20 text-red-400"}`}
               >

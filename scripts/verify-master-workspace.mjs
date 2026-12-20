@@ -340,11 +340,12 @@ try {
     }
     const area = async (tab) => {
       if (tab === "assets") await page.locator('[data-master-tab="assets"]').waitFor({ state: "attached" });
-      if (width < 1100)
-        await page
-          .getByRole("combobox", { name: "Ir para uma ferramenta do mestre" })
-          .selectOption(tab);
-      else await page.locator(`[data-master-tab="${tab}"]`).click();
+      if (width < 1100) {
+        await page.getByRole("combobox", { name: "Ir para uma ferramenta do mestre" }).click();
+        const destination = page.locator('[data-master-destination="' + tab + '"]:visible');
+        await destination.click();
+        await destination.waitFor({state:"hidden"});
+      } else await page.locator(`[data-master-tab="${tab}"]`).click();
       await page.waitForFunction(
         (tab) =>
           document.querySelector(`[data-master-head-tab="${tab}"]`) &&
@@ -364,6 +365,13 @@ try {
       assert(await popup.getAttribute("data-material-scope") === "master-" + tool, "Portal retains active instrument: " + tool);
       const pigment = await popup.evaluate((node) => getComputedStyle(node).getPropertyValue("--master-tool-ink").trim());
       assert(pigment.length > 0, "Portal inherits instrument pigment");
+    };
+    const choose = async (trigger, name, tool) => {
+      await trigger.click();
+      const menu = page.locator('[data-slot="select-content"]:visible');
+      await checkPopup(menu, tool);
+      await menu.getByRole("option", {name, exact:true}).click();
+      await menu.waitFor({state:"hidden"});
     };
     const title = page.getByLabel("Campanha", { exact: true });
     if (width === 320 || width >= 1100) {
@@ -429,7 +437,7 @@ try {
       );
     }
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    for (const tab of [
+    const destinations = [
       "session",
       "scenes",
       "initiative",
@@ -445,7 +453,8 @@ try {
       "pinned",
       "notes",
       "data",
-    ]) {
+    ];
+    for (const tab of destinations) {
       await area(tab);
       if (tab === "session") {
         await page.getByRole("combobox", { name: "Cena em foco" }).click();
@@ -623,7 +632,9 @@ try {
     const currentNpc = page.getByRole("dialog");
     await checkPopup(currentNpc, "npcs-v2");
     assert(await currentNpc.getByRole("combobox", { name: "Molde de construção" }).count() === 1, "Current NPC offers the four molds");
-    await currentNpc.getByRole("combobox", { name: "Molde de construção" }).selectOption("Sintético");
+    await choose(currentNpc.getByRole("combobox", { name: "Molde de construção" }), "Sintético", "npcs-v2");
+    await currentNpc.getByRole("button",{name:"Excluir presença",exact:true}).click();
+    await currentNpc.getByRole("button",{name:"Cancelar",exact:true}).click();
     await currentNpc.getByText("Ação · Marco, Matrizes e Aptidões", {exact:true}).waitFor();
     await page.keyboard.press("Escape");
     await currentNpc.waitFor({ state: "hidden" });
@@ -631,17 +642,40 @@ try {
     await page.getByRole("button", { name: "Editar Ameaça de prova", exact: true }).click();
     const currentThreat = page.getByRole("dialog");
     await checkPopup(currentThreat, "threats");
-    await currentThreat.getByRole("combobox", { name: "Molde de construção" }).selectOption("Ameaça");
+    await choose(currentThreat.getByRole("combobox", { name: "Molde de construção" }), "Ameaça", "threats");
     const magnitudeControl = currentThreat.getByRole("combobox", {name:"Magnitude vigente"});
-    assert(await magnitudeControl.inputValue() === "Por definir", "Historical scale must not become a canonical magnitude");
-    await magnitudeControl.selectOption("XX");
+    assert((await magnitudeControl.innerText()).trim() === "Por definir", "Historical scale must not become a canonical magnitude");
+    await choose(magnitudeControl, "XX", "threats");
     const summary = currentThreat.getByLabel("Constituição da Ameaça");
     assert((await summary.innerText()).includes("227") && (await summary.innerText()).includes("75"), "Magnitude XX has canonical PP and ET");
-    await currentThreat.getByRole("combobox", {name:"Pendor",exact:true}).selectOption("Predador");
+    await choose(currentThreat.getByRole("combobox", {name:"Pendor",exact:true}), "Predador", "threats");
     await currentThreat.getByText("Ascendência:",{exact:true}).waitFor();
     await page.keyboard.press("Escape");
     await currentThreat.waitFor({ state: "hidden" });
     await geometry("master-current-presences");
+    const before = writes.length;
+    for (const tab of ["dashboard", ...destinations]) {
+      await area(tab);
+      assert(!new URL(page.url()).searchParams.has("edition"), "Default edition retained");
+      if (["initiative","rules","data"].includes(tab)) {
+        await page.getByRole("button",{name:"Salvar condução",exact:true}).waitFor();
+      }
+      if (tab === "initiative") {
+        await page.getByRole("button",{name:"Ir às etapas"}).click();
+        assert(await page.locator("#tdv-round-phases").evaluate(node => node === document.activeElement), "Round jump transfers focus");
+      }
+      if (tab === "balance") {
+        const first = page.locator(".tdv-master-encounter-choice").first();
+        await first.click();
+        assert(await first.getAttribute("aria-pressed") === "true", "Focus is visible");
+        await page.getByLabel("PP restantes previstos após uma rodada").waitFor();
+        await first.click();
+        const archive = page.locator(".tdv-master-archive");
+        assert(!await archive.evaluate(node => node.open), "Previous calculations are folded");
+      }
+      await geometry("master-current-" + tab, ["initiative","balance"].includes(tab));
+    }
+    assert(writes.length === before, "Reading tools leaves campaign drafts untouched");
     assert(!errors.length, errors.join("\n"));
     await context.close();
   }

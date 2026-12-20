@@ -1,3 +1,13 @@
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectLabel,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { pigment } from "./master-tone";
 import { useEffect, useRef } from "react";
 import {
   Activity,
@@ -133,27 +143,46 @@ export function MasterPanelNavigation({
     <div ref={slotRef} className="tadeon-master-navigation-slot">
       <div className="tadeon-master-navigation">
         <div className="tadeon-master-navigation__scroller">
-          <label className="tadeon-master-navigation__jump">
+          <div className="tadeon-master-navigation__jump">
             <span>Ferramenta em foco</span>
-            <select
-              aria-label="Ir para uma ferramenta do mestre"
-              value={activeTab}
-              onChange={(event) => onNavigate(event.target.value as MasterTab)}
-            >
-              {groups.map((group) => (
-                <optgroup key={group.label} label={group.label}>
-                  {MASTER_TAB_META.filter(
-                    (tab) =>
-                      group.values.includes(tab.value) && (tab.feature !== "assets" || showAssets),
-                  ).map((tab) => (
-                    <option key={tab.value} value={tab.value}>
-                      {tab.label}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-          </label>
+            <Select value={activeTab} onValueChange={(value) => onNavigate(value as MasterTab)}>
+              <SelectTrigger
+                className="tdv-master-choice"
+                aria-label="Ir para uma ferramenta do mestre"
+              >
+                <current.icon aria-hidden="true" className="size-4 shrink-0" />
+                <SelectValue>{current.label}</SelectValue>
+              </SelectTrigger>
+              <SelectContent className="tdv-master-menu">
+                {groups.map((group) => (
+                  <SelectGroup key={group.label}>
+                    <SelectLabel>{group.label}</SelectLabel>
+                    {MASTER_TAB_META.filter(
+                      (tab) =>
+                        group.values.includes(tab.value) &&
+                        (tab.feature !== "assets" || showAssets),
+                    ).map(({ value, label, icon: Icon }) => (
+                      <SelectItem
+                        key={value}
+                        data-master-destination={value}
+                        value={value}
+                        textValue={label}
+                      >
+                        <span className="flex items-center gap-2">
+                          <Icon
+                            aria-hidden="true"
+                            className="size-4 shrink-0"
+                            style={{ color: "rgb(" + pigment(value) + ")" }}
+                          />
+                          {label}
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <div ref={railRef} className="tadeon-master-navigation__rail">
             <TabsList aria-label="Ferramentas do mestre" className="tadeon-master-navigation__tabs">
               {groups.map((group) => (
@@ -187,7 +216,11 @@ export function MasterPanelNavigation({
           <p className="tadeon-master-navigation__context">
             <current.icon className="h-4 w-4" aria-hidden="true" />
             <span>{current.label}</span>
-            <span> · alterações reunidas no botão Salvar painel</span>
+            <span>
+              {["initiative", "rules", "data"].includes(activeTab)
+                ? " · Salvar painel guarda a campanha. Salvar condução guarda a rodada e as operações."
+                : " · use Salvar painel para guardar a campanha"}
+            </span>
           </p>
         </div>
       </div>

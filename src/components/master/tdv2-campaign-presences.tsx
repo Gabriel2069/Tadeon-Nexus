@@ -13,7 +13,13 @@ import {
 } from "@/components/ui/dialog";
 import { TdvField } from "@/components/sheet/tdv2-fields";
 import { TdvPresenceFields, TdvPresenceScale } from "./tdv2-presence-fields";
-import { presenceMold, selectPresenceMold } from "@/lib/tdv2-presence";
+import {
+  MAGNITUDES,
+  presenceMagnitude,
+  presenceMold,
+  selectPresenceMold,
+  threatBudget,
+} from "@/lib/tdv2-presence";
 import type { MasterNpc, MasterThreat } from "@/lib/master-data";
 export interface CampaignRules {
   kind: "Figurante" | "Adversário" | "Ameaça";
@@ -32,6 +38,25 @@ const draft = (item: Presence, threat: boolean): CampaignRules =>
       "Notas privadas": (item as MasterThreat).notes ?? (item as MasterNpc).description ?? "",
     },
   };
+export function PreviousEdition({ title, children }: { title: string; children: ReactNode }) {
+  const [visited, setVisited] = useState(false);
+  return (
+    <details
+      className="tdv-disclosure tdv-master-archive"
+      onToggle={(event) => {
+        if (event.currentTarget.open) setVisited(true);
+      }}
+    >
+      <summary>{title}</summary>
+      <p className="tdv-note">
+        Edição anterior · Consulte aqui os registros antigos. As escalas anteriores não definem a
+        Magnitude vigente.
+      </p>
+      {visited && children}
+    </details>
+  );
+}
+
 export function Tdv2CampaignPresences<T extends Presence>({
   items,
   onChange,
@@ -48,9 +73,18 @@ export function Tdv2CampaignPresences<T extends Presence>({
   const [id, setId] = useState<string | null>(null),
     active = items.find((i) => i.id === id),
     rules = active ? draft(active, threat) : null;
+  const [removing, setRemoving] = useState(false);
   const [query, setQuery] = useState("");
-  const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
-  const filtered = items.filter((item) => normalize(item.name + " " + (presenceMold(draft(item, threat)) ?? draft(item, threat).kind)).includes(normalize(query.trim())));
+  const normalize = (value: string) =>
+    value
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLocaleLowerCase("pt-BR");
+  const filtered = items.filter((item) =>
+    normalize(
+      item.name + " " + (presenceMold(draft(item, threat)) ?? draft(item, threat).kind),
+    ).includes(normalize(query.trim())),
+  );
   const patch = (change: Partial<T>) =>
     onChange(items.map((i) => (i.id === id ? { ...i, ...change } : i)));
   return (
@@ -62,7 +96,13 @@ export function Tdv2CampaignPresences<T extends Presence>({
         <Button
           onClick={() => {
             const item = create();
-            onChange([...items, { ...item, tdv2: selectPresenceMold(draft(item, threat), threat ? "Ameaça" : "Incidental") }]);
+            onChange([
+              ...items,
+              {
+                ...item,
+                tdv2: selectPresenceMold(draft(item, threat), threat ? "Ameaça" : "Incidental"),
+              },
+            ]);
             setId(item.id);
           }}
         >
@@ -71,13 +111,22 @@ export function Tdv2CampaignPresences<T extends Presence>({
       </div>
       <p className="tdv-note">
         Presenças, vínculos com cenas e registros existentes permanecem. Defina capacidades e
-        consequências pela intervenção. A Magnitude I a XX determina PP, Guarda e Entalhes de construção; Enredamento é independente.
+        consequências pela intervenção. A Magnitude I a XX determina PP, Guarda e Entalhes de
+        construção; Enredamento é independente.
       </p>
       {items.length > 0 && (
         <div className="tdv-master-presence-search">
           <label htmlFor="master-presence-search">Buscar presença</label>
-          <Input id="master-presence-search" type="search" placeholder="Nome ou tipo" value={query} onChange={(event) => setQuery(event.target.value)} />
-          <small role="status">{filtered.length} de {items.length}</small>
+          <Input
+            id="master-presence-search"
+            type="search"
+            placeholder="Nome ou tipo"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+          <small role="status">
+            {filtered.length} de {items.length}
+          </small>
         </div>
       )}
       <div className="tdv-folios">
@@ -93,7 +142,9 @@ export function Tdv2CampaignPresences<T extends Presence>({
                 </div>
               </div>
               <TdvPresenceScale record={r} />
-              {r.fields.Intenção && <p className="tdv-note tdv-master-presence-intent">{r.fields.Intenção}</p>}
+              {r.fields.Intenção && (
+                <p className="tdv-note tdv-master-presence-intent">{r.fields.Intenção}</p>
+              )}
               <Button variant="outline" onClick={() => setId(item.id)}>
                 Editar {item.name}
               </Button>
@@ -101,12 +152,27 @@ export function Tdv2CampaignPresences<T extends Presence>({
           );
         })}
       </div>
-      {!filtered.length && <p className="tdv-master-presence-empty">{items.length ? "Nenhuma presença corresponde à busca." : "Nenhuma presença registrada."}</p>}
+      {!filtered.length && (
+        <p className="tdv-master-presence-empty">
+          {items.length ? "Nenhuma presença corresponde à busca." : "Nenhuma presença registrada."}
+        </p>
+      )}
       {active && rules && (
-        <Dialog open onOpenChange={(open) => !open && setId(null)}>
-          <DialogContent className="tdv-master-presence-dialog max-h-[90dvh] overflow-y-auto max-w-3xl" data-kind={rules.kind}>
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open) {
+              setId(null);
+              setRemoving(false);
+            }
+          }}
+        >
+          <DialogContent
+            className="tdv-master-presence-dialog max-h-[90dvh] overflow-y-auto max-w-3xl"
+            data-kind={rules.kind}
+          >
             <DialogHeader>
-              <DialogTitle>{active.name}</DialogTitle>
+              <DialogTitle>{active.name || "Presença sem nome"}</DialogTitle>
               <DialogDescription>
                 Parâmetros TdV II e continuidade desta presença na campanha.
               </DialogDescription>
@@ -117,23 +183,35 @@ export function Tdv2CampaignPresences<T extends Presence>({
               short
               onChange={(name) => patch({ name } as Partial<T>)}
             />
-            <TdvPresenceFields record={rules} onChange={tdv2 => patch({ tdv2 } as Partial<T>)} />
-            <Button
-              variant="destructive"
-              onClick={() => {
-                onChange(items.filter((i) => i.id !== active.id));
-                setId(null);
-              }}
-            >
-              Excluir presença
-            </Button>
+            <TdvPresenceFields record={rules} onChange={(tdv2) => patch({ tdv2 } as Partial<T>)} />
+            {removing ? (
+              <div className="tdv-master-confirm" role="group" aria-label="Confirmar exclusão">
+                <p role="alert">Excluir {active.name || "esta presença"} da campanha?</p>
+                <Button variant="outline" onClick={() => setRemoving(false)}>
+                  Cancelar
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    onChange(items.filter((i) => i.id !== active.id));
+                    setRemoving(false);
+                    setId(null);
+                  }}
+                >
+                  Confirmar exclusão
+                </Button>
+              </div>
+            ) : (
+              <Button variant="destructive" onClick={() => setRemoving(true)}>
+                Excluir presença
+              </Button>
+            )}
           </DialogContent>
         </Dialog>
       )}
-      <details className="tdv-disclosure">
-        <summary>Referência e ferramentas da edição anterior</summary>
+      <PreviousEdition title="Referência e ferramentas da edição anterior">
         {reference}
-      </details>
+      </PreviousEdition>
     </div>
   );
 }
@@ -153,6 +231,52 @@ export function Tdv2EncounterPlan({
   reference: ReactNode;
 }) {
   const [selected, setSelected] = useState<string[]>([]);
+  const groups = [
+    { title: "Personagens", icon: "Impulso", items: players },
+    { title: "NPCs", icon: "Guarda", items: npcs },
+    { title: "Ameaças", icon: "Pressão", items: threats },
+  ].map((group) => ({
+    ...group,
+    items: group.items.map((item) => ({
+      key: group.title + ":" + item.id,
+      name: item.name || "Sem nome",
+    })),
+  }));
+  const focused = groups.flatMap((group) =>
+    group.items.filter((item) => selected.includes(item.key)),
+  );
+  const targets = [
+    ...npcs.map((item) => ({ item, prefix: "NPCs:" })),
+    ...threats.map((item) => ({ item, prefix: "Ameaças:" })),
+  ].flatMap(({ item, prefix }) => {
+    if (!item.tdv2 || !selected.includes(prefix + item.id)) return [];
+    const magnitude = presenceMagnitude(item.tdv2);
+    const budget = threatBudget(item.tdv2);
+    if (!magnitude || !budget) return [];
+    const current = item.tdv2.fields["PP atuais"] ?? "";
+    const hasCurrent = /^[0-9]+$/.test(current) && Number(current) <= budget.maximum;
+    const pp = hasCurrent ? Number(current) : budget.maximum;
+    const source = hasCurrent ? "PP atuais" : "PP máximos";
+    return [
+      {
+        id: prefix + item.id,
+        label: [
+          item.name || "Sem nome",
+          MAGNITUDES[magnitude - 1],
+          pp + " " + source,
+          "Guarda " + budget.guardTotal,
+        ].join(" · "),
+        magnitude,
+        pp,
+        guard: budget.guardTotal,
+      },
+    ];
+  });
+  const toggle = (keys: string[]) =>
+    setSelected((previous) => {
+      const rest = previous.filter((key) => !keys.includes(key));
+      return keys.every((key) => previous.includes(key)) ? rest : [...rest, ...keys];
+    });
   return (
     <div className="tdv-master-encounter space-y-4">
       <h2 className="font-cinzel text-xl">Balanço da situação</h2>
@@ -169,33 +293,56 @@ export function Tdv2EncounterPlan({
           </Card>
         ))}
       </div>
-      <div className="tdv-actions">
-        {[...players, ...npcs, ...threats].map((item) => (
-          <Button
-            key={item.id}
-            variant="outline"
-            className="tdv-master-encounter-choice"
-            aria-pressed={selected.includes(item.id)}
-            onClick={() =>
-              setSelected(
-                selected.includes(item.id)
-                  ? selected.filter((id) => id !== item.id)
-                  : [...selected, item.id],
-              )
-            }
-          >
-            {item.name}
-          </Button>
-        ))}
+      <div className="tdv-master-caption">
+        <h3>Composição do encontro</h3>
+        <span role="status">{focused.length} em foco</span>
+      </div>
+      <div className="tdv-encounter-groups">
+        {groups.map(({ title, icon, items }) => {
+          const count = items.filter((item) => selected.includes(item.key)).length;
+          return (
+            <section key={title} aria-label={title} data-side={icon}>
+              <h4>
+                <FioIcon name={icon} />
+                {title}
+                <span>
+                  {count}/{items.length}
+                </span>
+              </h4>
+              {items.length ? (
+                <>
+                  <Button variant="ghost" onClick={() => toggle(items.map((item) => item.key))}>
+                    {count === items.length ? "Limpar grupo" : "Selecionar grupo"}
+                  </Button>
+                  <div className="tdv-encounter-list">
+                    {items.map((item) => (
+                      <Button
+                        key={item.key}
+                        variant="outline"
+                        className="tdv-master-encounter-choice"
+                        aria-pressed={selected.includes(item.key)}
+                        onClick={() => toggle([item.key])}
+                      >
+                        <span aria-hidden="true" className="tdv-focus-mark" />
+                        {item.name}
+                      </Button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <p>Nenhum registro.</p>
+              )}
+            </section>
+          );
+        })}
       </div>
       <p className="tdv-note">
-        {selected.length} participantes ou presenças em foco. Escalas não são somadas em um Rank de
-        grupo ou orçamento universal.
+        A seleção é temporária. Anote a hipótese no plano e use Salvar painel para guardar os nomes
+        e a estimativa.
       </p>
       <TdvEncounterTrace
-        participants={[...players, ...npcs, ...threats]
-          .filter((item) => selected.includes(item.id))
-          .map((item) => item.name)}
+        participants={focused.map((item) => item.name)}
+        targets={targets}
         notes={notes}
         onChange={onChange}
       />
@@ -204,10 +351,7 @@ export function Tdv2EncounterPlan({
         value={notes}
         onChange={onChange}
       />
-      <details className="tdv-disclosure">
-        <summary>Referência de cálculos anteriores</summary>
-        {reference}
-      </details>
+      <PreviousEdition title="Referência de cálculos anteriores">{reference}</PreviousEdition>
     </div>
   );
 }

@@ -111,11 +111,12 @@
     color: #bd969e;
     font: 0.6875rem/1.4 var(--font-mono);
   }
-  .tadeon-master-navigation__jump select {
+  .tadeon-master-navigation__jump [data-slot="select-trigger"] {
     width: 100%;
     min-height: 2.75rem;
     padding: 0.5rem 0.75rem;
-    border: 1px solid #805761;
+    gap: .65rem;
+    border: 1px solid var(--master-tool-edge);
     border-radius: 0.6rem;
     color: #f2e5e6;
     background: #18171d;
