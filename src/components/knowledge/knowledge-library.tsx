@@ -830,39 +830,62 @@ export function KnowledgeLibrary({
                   <SelectItem value="relevance">Relevância</SelectItem>
                 </SelectContent>
               </Select>
-              <p className="mt-5 px-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Visões
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setNodeType("all");
-                  setPage(0);
-                }}
-                className={`tadeon-library-shelf mt-1 flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs ${
-                  nodeType === "all" ? "is-active" : ""
-                }`}
-                aria-pressed={nodeType === "all"}
-              >
-                Todas as bibliotecas
-                <List className="h-3.5 w-3.5" />
-              </button>
-              {LIBRARY_TYPES.map((type) => (
-                <button
-                  type="button"
-                  key={type}
-                  onClick={() => {
-                    setNodeType(type);
+              <div className="nx-shelf-select">
+                <Select
+                  value={nodeType}
+                  onValueChange={(value) => {
+                    setNodeType(value as typeof nodeType);
                     setPage(0);
                   }}
-                  className={`tadeon-library-shelf mt-0.5 block w-full rounded-lg px-2.5 py-2 text-left text-xs ${
-                    nodeType === type ? "is-active" : ""
-                  }`}
-                  aria-pressed={nodeType === type}
                 >
-                  {TYPE_LABELS[type]}
+                  <SelectTrigger aria-label="Filtrar por tipo na biblioteca">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todos os tipos</SelectItem>
+                    {LIBRARY_TYPES.map((type) => (
+                      <SelectItem key={type} value={type}>
+                        {TYPE_LABELS[type]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="nx-shelves">
+                <p className="mt-5 px-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  Visões
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNodeType("all");
+                    setPage(0);
+                  }}
+                  className={`tadeon-library-shelf mt-1 flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs ${
+                    nodeType === "all" ? "is-active" : ""
+                  }`}
+                  aria-pressed={nodeType === "all"}
+                >
+                  Todas as bibliotecas
+                  <List className="h-3.5 w-3.5" />
                 </button>
-              ))}
+                {LIBRARY_TYPES.map((type) => (
+                  <button
+                    type="button"
+                    key={type}
+                    onClick={() => {
+                      setNodeType(type);
+                      setPage(0);
+                    }}
+                    className={`tadeon-library-shelf mt-0.5 block w-full rounded-lg px-2.5 py-2 text-left text-xs ${
+                      nodeType === type ? "is-active" : ""
+                    }`}
+                    aria-pressed={nodeType === type}
+                  >
+                    {TYPE_LABELS[type]}
+                  </button>
+                ))}
+              </div>
             </aside>
 
             <section
@@ -884,9 +907,17 @@ export function KnowledgeLibrary({
                     aria-label="Selecionar página atual"
                   />
                   <span role="status" className="tadeon-library-results__count">
-                    {loading ? "Consultando acervo…" : `${count} itens encontrados`}
+                    {loading
+                      ? "Consultando acervo…"
+                      : count === 1
+                        ? "1 item encontrado"
+                        : `${count} itens encontrados`}
                   </span>
-                  {selectedIds.size > 0 && <Badge>{selectedIds.size} selecionado(s)</Badge>}
+                  {selectedIds.size > 0 && (
+                    <Badge>
+                      {selectedIds.size} {selectedIds.size === 1 ? "selecionado" : "selecionados"}
+                    </Badge>
+                  )}
                 </div>
                 {selectedIds.size > 0 && (
                   <div className="nx-bulk flex flex-wrap gap-1.5">

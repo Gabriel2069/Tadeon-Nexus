@@ -61,7 +61,7 @@ afterEach(() => {
 });
 it("opens a table preview on compact screens and returns focus to the selected title", async () => {
   const view = render(<KnowledgeLibrary {...props} />);
-  await view.findByText("1 itens encontrados");
+  await view.findByText("1 item encontrado");
   fireEvent.click(view.getByRole("button", { name: "Visualização em tabela" }));
   const title = within(view.getByRole("table")).getByRole("button", {
     name: "Visualizar O fio preservado",
@@ -82,7 +82,7 @@ it("distinguishes failed reading from empty results and retries the current libr
   await act(async () => {
     fireEvent.click(view.getByRole("button", { name: "Tentar novamente" }));
   });
-  await view.findByText("1 itens encontrados");
+  await view.findByText("1 item encontrado");
   expect(view.queryByRole("alert")).toBeNull();
   expect(m.search).toHaveBeenCalledTimes(2);
 });

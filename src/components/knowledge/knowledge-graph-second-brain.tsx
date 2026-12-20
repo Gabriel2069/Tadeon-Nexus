@@ -154,6 +154,15 @@ function nodeRadius(node: KnowledgeGraphNode) {
   return 3.5 + node.importance * 5 + (node.depth === 0 ? 1.5 : 0);
 }
 
+function withPins(
+  base: Map<string, KnowledgeGraphPoint>,
+  pins: Record<string, KnowledgeGraphPoint>,
+) {
+  const next = new Map(base);
+  for (const [id, point] of Object.entries(pins)) if (next.has(id)) next.set(id, point);
+  return next;
+}
+
 function connectionIds(graph: KnowledgeLocalGraph, nodeId: string | null) {
   if (!nodeId) return new Set<string>();
   const ids = new Set<string>([nodeId]);
@@ -383,12 +392,15 @@ export function KnowledgeGraph({
           iterations: graph.nodes.length > 300 ? 72 : graph.nodes.length > 180 ? 88 : 108,
         });
   }, [forceOptions, graph, layout]);
-  const positions = useMemo(() => {
-    const next = new Map(basePositions);
-    for (const [id, point] of Object.entries(pinnedPositions))
-      if (next.has(id)) next.set(id, point);
-    return next;
-  }, [basePositions, pinnedPositions]);
+  const positions = useMemo(
+    () => withPins(basePositions, pinnedPositions),
+    [basePositions, pinnedPositions],
+  );
+  // Atualizar uma posição durante o arrasto não deve disparar um novo enquadramento.
+  const currentPins = useRef(pinnedPositions);
+  useEffect(() => {
+    currentPins.current = pinnedPositions;
+  }, [pinnedPositions]);
   const selectedNode = useMemo(
     () => graph?.nodes.find((node) => node.id === selectedId) ?? null,
     [graph, selectedId],
@@ -406,7 +418,7 @@ export function KnowledgeGraph({
 
   const pathNodes = useMemo(() => new Set(path?.map((step) => step.id)), [path]);
   const pathEdges = useMemo(() => new Set(path?.map((step) => step.edge?.id)), [path]);
-  const fitGraph = () => fitPositions(positions);
+
   const fitPositions = useCallback(
     (coordinates: Map<string, KnowledgeGraphPoint>) => {
       if (!graph || !graph.nodes.length || !coordinates.size) return;
@@ -439,10 +451,14 @@ export function KnowledgeGraph({
     [graph, viewport.height, viewport.width],
   );
 
+  const fitGraph = useCallback(() => {
+    fitPositions(withPins(basePositions, currentPins.current));
+  }, [basePositions, fitPositions]);
+
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => fitPositions(basePositions));
+    const frame = window.requestAnimationFrame(fitGraph);
     return () => window.cancelAnimationFrame(frame);
-  }, [fitPositions, basePositions, layout, mode, expanded]);
+  }, [fitGraph, layout, mode, expanded]);
 
   useEffect(() => {
     if (!canvas) return;
