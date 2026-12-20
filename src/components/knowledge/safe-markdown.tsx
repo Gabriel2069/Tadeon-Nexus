@@ -1,10 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { AlertCircle, FileQuestion, Link2 } from "lucide-react";
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/components/ui/hover-card";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { sanitizeKnowledgeUrl } from "@/lib/knowledge/markdown-url";
 import {
   extractMarkdownHeadings,
@@ -30,8 +26,7 @@ function InlineContent({
   onOpenNode: (nodeId: string, headingSlug?: string) => void;
   onCreateMissing: (title: string) => void;
 }) {
-  const pattern =
-    /(!?\[[^\]]*]\([^)]+\)|!?\[\[[^\]\n]+]]|`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\n]+\*)/g;
+  const pattern = /(!?\[[^\]]*]\([^)]+\)|!?\[\[[^\]\n]+]]|`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\n]+\*)/g;
   const output: ReactNode[] = [];
   let cursor = 0;
 
@@ -58,9 +53,7 @@ function InlineContent({
       }
       const previewKey = `${parsed.normalizedTarget}#${parsed.normalizedSection ?? ""}`;
       const preview = previews[previewKey];
-      const label =
-        parsed.label ??
-        [parsed.target, parsed.section].filter(Boolean).join("#");
+      const label = parsed.label ?? [parsed.target, parsed.section].filter(Boolean).join("#");
       output.push(
         <HoverCard key={`${index}-${token}`} openDelay={280} closeDelay={80}>
           <HoverCardTrigger asChild>
@@ -89,9 +82,7 @@ function InlineContent({
             {preview ? (
               <div>
                 <p className="tadeon-eyebrow">{preview.nodeType}</p>
-                <p className="mt-1 font-cinzel text-base font-semibold">
-                  {preview.title}
-                </p>
+                <p className="mt-1 font-cinzel text-base font-semibold">{preview.title}</p>
                 <p className="mt-2 line-clamp-4 text-xs leading-relaxed text-muted-foreground">
                   {preview.summary || "Página sem resumo."}
                 </p>
@@ -123,10 +114,7 @@ function InlineContent({
             className="my-4 max-h-[34rem] max-w-full rounded-xl border object-contain"
           />
         ) : (
-          <span
-            key={`${index}-${token}`}
-            className="text-xs text-muted-foreground"
-          >
+          <span key={`${index}-${token}`} className="text-xs text-muted-foreground">
             [imagem bloqueada]
           </span>
         ),
@@ -159,9 +147,7 @@ function InlineContent({
         </code>,
       );
     } else if (token.startsWith("**")) {
-      output.push(
-        <strong key={`${index}-${token}`}>{token.slice(2, -2)}</strong>,
-      );
+      output.push(<strong key={`${index}-${token}`}>{token.slice(2, -2)}</strong>);
     } else {
       output.push(<em key={`${index}-${token}`}>{token.slice(1, -1)}</em>);
     }
@@ -258,28 +244,26 @@ export function SafeMarkdown({
       const level = heading[1].length;
       const id = parsedHeadings[headingIndex]?.anchorSlug ?? `secao-${headingIndex + 1}`;
       headingIndex++;
-      const content = (
-        <InlineContent text={heading[2]} {...inlineProps} />
-      );
+      const content = <InlineContent text={heading[2]} {...inlineProps} />;
       const classes =
         level <= 2
           ? "mt-9 scroll-mt-24 font-cinzel text-2xl font-semibold"
           : "mt-7 scroll-mt-24 font-cinzel text-lg font-semibold";
       blocks.push(
         level === 1 ? (
-          <h1 key={`h-${index}`} id={id} className={classes}>
+          <h1 key={`h-${index}`} id={id} tabIndex={-1} className={classes}>
             {content}
           </h1>
         ) : level === 2 ? (
-          <h2 key={`h-${index}`} id={id} className={classes}>
+          <h2 key={`h-${index}`} id={id} tabIndex={-1} className={classes}>
             {content}
           </h2>
         ) : level === 3 ? (
-          <h3 key={`h-${index}`} id={id} className={classes}>
+          <h3 key={`h-${index}`} id={id} tabIndex={-1} className={classes}>
             {content}
           </h3>
         ) : (
-          <h4 key={`h-${index}`} id={id} className={classes}>
+          <h4 key={`h-${index}`} id={id} tabIndex={-1} className={classes}>
             {content}
           </h4>
         ),
@@ -435,9 +419,7 @@ export function SafeMarkdown({
     while (
       index < lines.length &&
       lines[index].trim() &&
-      !/^(#{1,6}\s|>\s|```|~~~|\s*[-*+]\s+|\s*\d+[.)]\s+)/.test(
-        lines[index],
-      )
+      !/^(#{1,6}\s|>\s|```|~~~|\s*[-*+]\s+|\s*\d+[.)]\s+)/.test(lines[index])
     ) {
       paragraph.push(lines[index]);
       index++;

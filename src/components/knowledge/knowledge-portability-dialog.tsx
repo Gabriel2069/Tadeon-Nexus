@@ -28,10 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  KNOWLEDGE_NODE_TYPES,
-  type KnowledgeNodeType,
-} from "@/lib/nexus-contracts";
+import { KNOWLEDGE_NODE_TYPES, type KnowledgeNodeType } from "@/lib/nexus-contracts";
 import {
   parseKnowledgeVaultFile,
   type KnowledgeVaultPreview,
@@ -126,13 +123,9 @@ export function KnowledgePortabilityDialog({
   const [mode, setMode] = useState<"import" | "export">("import");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<KnowledgeVaultPreview | null>(null);
-  const [typeMappings, setTypeMappings] = useState<
-    Record<string, KnowledgeNodeType>
-  >({});
+  const [typeMappings, setTypeMappings] = useState<Record<string, KnowledgeNodeType>>({});
   const [report, setReport] = useState<KnowledgeImportReport | null>(null);
-  const [progress, setProgress] = useState<
-    ImportProgress | ExportProgress | null
-  >(null);
+  const [progress, setProgress] = useState<ImportProgress | ExportProgress | null>(null);
   const [busy, setBusy] = useState(false);
   const [loadingPackId, setLoadingPackId] = useState<string | null>(null);
   const [includeAttachments, setIncludeAttachments] = useState(true);
@@ -145,10 +138,7 @@ export function KnowledgePortabilityDialog({
     [preview],
   );
 
-  const readFile = async (
-    nextFile: File,
-    mappings: Record<string, KnowledgeNodeType>,
-  ) => {
+  const readFile = async (nextFile: File, mappings: Record<string, KnowledgeNodeType>) => {
     setBusy(true);
     setReport(null);
     try {
@@ -157,8 +147,8 @@ export function KnowledgePortabilityDialog({
       const discoveredMappings = { ...mappings };
       for (const sourceType of nextPreview.source_types) {
         discoveredMappings[sourceType] ??=
-          nextPreview.pages.find((page) => page.source_type === sourceType)
-            ?.node_type ?? "free_note";
+          nextPreview.pages.find((page) => page.source_type === sourceType)?.node_type ??
+          "free_note";
       }
       setTypeMappings(discoveredMappings);
       return true;
@@ -190,9 +180,7 @@ export function KnowledgePortabilityDialog({
       setFile(nextFile);
       const parsed = await readFile(nextFile, {});
       if (parsed) {
-        toast.success(
-          `${pack.title} carregado e verificado. Execute o dry-run.`,
-        );
+        toast.success(`${pack.title} carregado e verificado. Execute o dry-run.`);
       } else {
         setFile(null);
       }
@@ -237,9 +225,7 @@ export function KnowledgePortabilityDialog({
         ? {
             ...current,
             pages: current.pages.map((page) =>
-              page.import_key === importKey
-                ? { ...page, conflict_action: action }
-                : page,
+              page.import_key === importKey ? { ...page, conflict_action: action } : page,
             ),
           }
         : current,
@@ -259,9 +245,7 @@ export function KnowledgePortabilityDialog({
       });
       setReport(result);
       await onImported();
-      toast.success(
-        `${result.pages_created} página(s) importada(s) com transação concluída.`,
-      );
+      toast.success(`${result.pages_created} página(s) importada(s) com transação concluída.`);
     } catch (error) {
       toast.error(portabilityError(error));
     } finally {
@@ -283,9 +267,7 @@ export function KnowledgePortabilityDialog({
       });
       const date = new Date().toISOString().slice(0, 10);
       downloadKnowledgeArchive(result.bytes, `tadeon-nexus-${date}.zip`);
-      toast.success(
-        `${result.snapshot.pages.length} página(s) exportada(s) em ZIP reimportável.`,
-      );
+      toast.success(`${result.snapshot.pages.length} página(s) exportada(s) em ZIP reimportável.`);
     } catch (error) {
       toast.error(portabilityError(error));
     } finally {
@@ -302,7 +284,7 @@ export function KnowledgePortabilityDialog({
     <Dialog open={open} onOpenChange={busy ? undefined : onOpenChange}>
       <DialogContent
         onCloseAutoFocus={onCloseAutoFocus}
-        className="max-h-[90vh] max-w-4xl overflow-y-auto"
+        className="nx-panel max-h-[90vh] max-w-4xl overflow-y-auto"
       >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -310,8 +292,8 @@ export function KnowledgePortabilityDialog({
             Portabilidade de O Nexus
           </DialogTitle>
           <DialogDescription>
-            ZIP versionado com Markdown, YAML, pastas, aliases, tags, relações e
-            anexos. A importação exige dry-run e nunca sobrescreve uma página.
+            ZIP versionado com Markdown, YAML, pastas, aliases, tags, relações e anexos. A
+            importação exige dry-run e nunca sobrescreve uma página.
           </DialogDescription>
         </DialogHeader>
 
@@ -373,9 +355,7 @@ export function KnowledgePortabilityDialog({
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <h4 className="font-medium">{pack.title}</h4>
-                          {pack.recommended ? (
-                            <Badge variant="secondary">Recomendado</Badge>
-                          ) : null}
+                          {pack.recommended ? <Badge variant="secondary">Recomendado</Badge> : null}
                         </div>
                         <p className="tadeon-mono mt-0.5 text-[10px] uppercase tracking-[0.12em] text-primary/80">
                           {pack.eyebrow}
@@ -406,9 +386,8 @@ export function KnowledgePortabilityDialog({
                 ))}
               </div>
               <p className="text-[11px] leading-relaxed text-muted-foreground">
-                A Biblioteca completa preserva todas as conexões entre volumes.
-                Os demais pacotes servem para importações seletivas e nunca
-                substituem páginas já existentes.
+                A Biblioteca completa preserva todas as conexões entre volumes. Os demais pacotes
+                servem para importações seletivas e nunca substituem páginas já existentes.
               </p>
             </div>
 
@@ -453,8 +432,8 @@ export function KnowledgePortabilityDialog({
                   <div>
                     <h3 className="font-medium">Mapeamento de tipos</h3>
                     <p className="text-xs text-muted-foreground">
-                      Tipos desconhecidos começam como Nota livre e podem ser
-                      corrigidos antes do dry-run.
+                      Tipos desconhecidos começam como Nota livre e podem ser corrigidos antes do
+                      dry-run.
                     </p>
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -464,10 +443,7 @@ export function KnowledgePortabilityDialog({
                         <Select
                           value={typeMappings[sourceType] ?? "free_note"}
                           onValueChange={(value: string) =>
-                            void remapType(
-                              sourceType,
-                              value as KnowledgeNodeType,
-                            )
+                            void remapType(sourceType, value as KnowledgeNodeType)
                           }
                           disabled={busy}
                         >
@@ -500,21 +476,13 @@ export function KnowledgePortabilityDialog({
                     <div className="flex items-center gap-2">
                       <ShieldCheck className="h-4 w-4 text-primary" />
                       <h3 className="font-medium">
-                        {report.dry_run
-                          ? "Relatório do dry-run"
-                          : "Relatório da importação"}
+                        {report.dry_run ? "Relatório do dry-run" : "Relatório da importação"}
                       </h3>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <Badge variant="secondary">
-                        {report.pages_created} para criar
-                      </Badge>
-                      <Badge variant="secondary">
-                        {report.pages_skipped} preservadas
-                      </Badge>
-                      <Badge variant="secondary">
-                        {report.conflicts.length} conflitos
-                      </Badge>
+                      <Badge variant="secondary">{report.pages_created} para criar</Badge>
+                      <Badge variant="secondary">{report.pages_skipped} preservadas</Badge>
+                      <Badge variant="secondary">{report.conflicts.length} conflitos</Badge>
                     </div>
                     {report.conflicts.map((conflict) => (
                       <div
@@ -522,24 +490,18 @@ export function KnowledgePortabilityDialog({
                         className="flex flex-col gap-2 rounded-md border border-border/60 p-3 sm:flex-row sm:items-center"
                       >
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium">
-                            {conflict.title}
-                          </p>
+                          <p className="truncate text-sm font-medium">{conflict.title}</p>
                           <p className="truncate text-xs text-muted-foreground">
                             slug já existente: {conflict.slug}
                           </p>
                         </div>
                         <Select
                           value={
-                            preview.pages.find(
-                              (page) => page.import_key === conflict.import_key,
-                            )?.conflict_action ?? "skip"
+                            preview.pages.find((page) => page.import_key === conflict.import_key)
+                              ?.conflict_action ?? "skip"
                           }
                           onValueChange={(value: string) =>
-                            setConflictAction(
-                              conflict.import_key,
-                              value as "skip" | "copy",
-                            )
+                            setConflictAction(conflict.import_key, value as "skip" | "copy")
                           }
                           disabled={busy}
                         >
@@ -547,12 +509,8 @@ export function KnowledgePortabilityDialog({
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="skip">
-                              Preservar e ignorar
-                            </SelectItem>
-                            <SelectItem value="copy">
-                              Criar cópia importada
-                            </SelectItem>
+                            <SelectItem value="skip">Preservar e ignorar</SelectItem>
+                            <SelectItem value="copy">Criar cópia importada</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -582,9 +540,7 @@ export function KnowledgePortabilityDialog({
                 <input
                   type="checkbox"
                   checked={includeAttachments}
-                  onChange={(event) =>
-                    setIncludeAttachments(event.target.checked)
-                  }
+                  onChange={(event) => setIncludeAttachments(event.target.checked)}
                   disabled={!assetsEnabled || busy}
                   className="h-4 w-4 accent-primary"
                 />
@@ -592,15 +548,14 @@ export function KnowledgePortabilityDialog({
               </label>
               {!assetsEnabled ? (
                 <p className="mt-2 text-xs text-amber-600">
-                  Nexus Assets não está ativo para este usuário; o ZIP será
-                  gerado somente com conteúdo e metadados.
+                  Nexus Assets não está ativo para este usuário; o ZIP será gerado somente com
+                  conteúdo e metadados.
                 </p>
               ) : null}
             </div>
             <div className="rounded-lg border border-border/60 bg-muted/20 p-4 text-sm text-muted-foreground">
-              O ZIP inclui Markdown, YAML, estrutura de pastas, aliases, tags,
-              manifesto de relações e relatório. O download só começa quando
-              todos os arquivos estiverem prontos.
+              O ZIP inclui Markdown, YAML, estrutura de pastas, aliases, tags, manifesto de relações
+              e relatório. O download só começa quando todos os arquivos estiverem prontos.
             </div>
           </div>
         )}
@@ -632,9 +587,7 @@ export function KnowledgePortabilityDialog({
                 onClick={() => void dryRun()}
                 disabled={!preview || busy}
               >
-                {busy ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : null}
+                {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                 Executar dry-run
               </Button>
               <Button

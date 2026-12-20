@@ -635,7 +635,7 @@
         "https://github.com/Gabriel2069/tadeon-nexus/actions/runs/38554284521",
         "https://github.com/Gabriel2069/tadeon-nexus/actions/runs/38554551969"
       ],
-      "checkpoint": "Integrado pela PR #267 em d638567 após Quality do HEAD 9d24151. 128 suítes/561 testes, audit zero, 16 casos da ficha e Dashboard, repetição final de quatro larguras do Dashboard e Nexus/biblioteca com 120 páginas. Produção confirmou HTTP 200 e SHA exato às 11:11:25Z. 57 módulos/12 links, 5.406 !important, três removidos. Fixtures não certificam RLS/contas reais/dispositivos físicos."
+      "checkpoint": "Integrado pela PR #267 em d638567 após Quality do HEAD 9d24151. 128 suítes/561 testes, audit zero, 16 casos da ficha e Dashboard, repetição final de quatro larguras do Dashboard e Nexus/biblioteca com 120 páginas. Produção confirmou HTTP 200 e SHA exato às 11:11:25Z. 57 módulos/12 links, 5.406 !important, três removidos. Fixtures não certificam RLS/contas reais/dispositivos físicos. Revisão de 20/12/2026 sobre d3744bf, em branch. Índice por categoria, sumário navegável, biblioteca por atualização, leitura combinada, caminhos sobre vínculos visíveis e ampliação com retorno de foco. Verificação local em Chromium com dados sintéticos, inclusive títulos repetidos e caminho indireto. 65 testes de conhecimento passaram. Sem escrita em conta real, validação de RLS, merge ou publicação desta revisão."
     },
     {
       "id": "NEX-007",

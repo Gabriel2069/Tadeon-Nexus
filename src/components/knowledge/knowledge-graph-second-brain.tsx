@@ -1,3 +1,7 @@
+import * as GraphDialog from "@radix-ui/react-dialog";
+import { foldKnowledgeText, knowledgeGroup } from "@/lib/knowledge/knowledge-collections";
+import { Route, X, BookOpen, MapPin } from "lucide-react";
+
 import { knowledgeTreePositions } from "@/lib/knowledge/knowledge-tree";
 import { createLatestRequestGate } from "@/lib/latest-request";
 import {
@@ -40,6 +44,7 @@ import {
 } from "@/components/ui/select";
 import { KnowledgeServiceError } from "@/lib/knowledge/knowledge-errors";
 import {
+  knowledgePath,
   buildKnowledgeGraph,
   computeKnowledgeForceLayout,
   type KnowledgeForceOptions,
@@ -208,7 +213,7 @@ export function KnowledgeGraph({
   onOpenNode,
 }: KnowledgeGraphProps) {
   const memoryRequests = useRef(createLatestRequestGate());
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   const dragRef = useRef<{
     active: boolean;
     moved: boolean;
@@ -236,6 +241,7 @@ export function KnowledgeGraph({
   const [pan, setPan] = useState<KnowledgeGraphPoint>({ x: 450, y: 280 });
   const [zoom, setZoom] = useState(1);
   const [expanded, setExpanded] = useState(false);
+  const expandTrigger = useRef<HTMLButtonElement>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [inspectorOpen, setInspectorOpen] = useState(false);
   const [includeExplicit, setIncludeExplicit] = useState(true);
@@ -246,7 +252,15 @@ export function KnowledgeGraph({
   const [minimumStrength, setMinimumStrength] = useState(0.16);
   const [labelZoom, setLabelZoom] = useState(0.98);
   const [showArrows, setShowArrows] = useState(false);
-  const [colorGroups, setColorGroups] = useState(false);
+  const [colorGroups, setColorGroups] = useState(true);
+  const [directory, setDirectory] = useState(false);
+  const [destination, setDestination] = useState("");
+  const [needle, setNeedle] = useState("");
+  const opener = useRef<HTMLButtonElement>(null);
+  const exitDirectory = () => {
+    setDirectory(false);
+    opener.current?.focus();
+  };
   const [pinnedPositions, setPinnedPositions] = useState<Record<string, KnowledgeGraphPoint>>({});
   const [forceOptions, setForceOptions] = useState<KnowledgeForceOptions>({
     linkDistance: 140,
@@ -258,6 +272,9 @@ export function KnowledgeGraph({
 
   useEffect(() => {
     setGraphFocusId(focusNodeId);
+    setDestination("");
+    setNeedle("");
+    setHoveredId(null);
     setSelectedId(focusNodeId);
   }, [focusNodeId]);
 
@@ -265,15 +282,7 @@ export function KnowledgeGraph({
     if (!expanded) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setExpanded(false);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
     return () => {
-      window.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
     };
   }, [expanded]);
@@ -314,14 +323,16 @@ export function KnowledgeGraph({
   }, [loadMemory]);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
     if (!canvas) return;
     const observer = new ResizeObserver(([entry]) => {
       if (entry.contentRect.width < 1 || entry.contentRect.height < 1) return;
       const width = Math.round(entry.contentRect.width);
-      const height = Math.max(420, Math.round(entry.contentRect.height));
+      const height = Math.max(1, Math.round(entry.contentRect.height));
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
+      if (
+        canvas.width !== Math.round(width * ratio) ||
+        canvas.height !== Math.round(height * ratio)
+      ) {
         canvas.width = Math.round(width * ratio);
         canvas.height = Math.round(height * ratio);
         setViewport({ width, height });
@@ -329,7 +340,7 @@ export function KnowledgeGraph({
     });
     observer.observe(canvas);
     return () => observer.disconnect();
-  }, []);
+  }, [canvas]);
 
   const filteredMemory = useMemo(() => {
     if (!memory) return null;
@@ -388,37 +399,58 @@ export function KnowledgeGraph({
     [activeId, graph],
   );
 
-  const fitGraph = useCallback(() => {
-    if (!graph || !graph.nodes.length || !positions.size) return;
-    const points = graph.nodes
-      .map((node) => positions.get(node.id))
-      .filter((point): point is KnowledgeGraphPoint => Boolean(point));
-    if (!points.length) return;
-    const minX = Math.min(...points.map((point) => point.x)),
-      maxX = Math.max(...points.map((point) => point.x)),
-      minY = Math.min(...points.map((point) => point.y)),
-      maxY = Math.max(...points.map((point) => point.y));
-    const width = Math.max(120, maxX - minX + 190),
-      height = Math.max(120, maxY - minY + 190);
-    const nextZoom = Math.min(
-      1.4,
-      Math.max(0.001, Math.min((viewport.width - 56) / width, (viewport.height - 56) / height)),
-    );
-    setZoom(nextZoom);
-    setPan({
-      x: viewport.width / 2 - ((minX + maxX) / 2) * nextZoom,
-      y: viewport.height / 2 - ((minY + maxY) / 2) * nextZoom,
-    });
-  }, [graph, positions, viewport.height, viewport.width]);
+  const path = useMemo(
+    () => (graph && destination ? knowledgePath(graph, graph.focusNodeId, destination) : null),
+    [graph, destination],
+  );
+
+  const pathNodes = useMemo(() => new Set(path?.map((step) => step.id)), [path]);
+  const pathEdges = useMemo(() => new Set(path?.map((step) => step.edge?.id)), [path]);
+  const fitGraph = () => fitPositions(positions);
+  const fitPositions = useCallback(
+    (coordinates: Map<string, KnowledgeGraphPoint>) => {
+      if (!graph || !graph.nodes.length || !coordinates.size) return;
+      const points = graph.nodes
+        .map((node) => coordinates.get(node.id))
+        .filter((point): point is KnowledgeGraphPoint => Boolean(point));
+      if (!points.length) return;
+      const minX = Math.min(...points.map((point) => point.x)),
+        maxX = Math.max(...points.map((point) => point.x)),
+        minY = Math.min(...points.map((point) => point.y)),
+        maxY = Math.max(...points.map((point) => point.y));
+      const width = Math.max(120, maxX - minX + (viewport.width < 430 ? 80 : 190)),
+        height = Math.max(120, maxY - minY + 190);
+      const nextZoom = Math.min(
+        1.4,
+        Math.max(
+          0.001,
+          Math.min(
+            (viewport.width - (viewport.width < 430 ? 28 : 56)) / width,
+            (viewport.height - 96) / height,
+          ),
+        ),
+      );
+      setZoom(nextZoom);
+      setPan({
+        x: viewport.width / 2 - ((minX + maxX) / 2) * nextZoom,
+        y: viewport.height / 2 - ((minY + maxY) / 2) * nextZoom,
+      });
+    },
+    [graph, viewport.height, viewport.width],
+  );
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(fitGraph);
+    const frame = window.requestAnimationFrame(() => fitPositions(basePositions));
     return () => window.cancelAnimationFrame(frame);
-  }, [fitGraph, layout, mode, expanded]);
+  }, [fitPositions, basePositions, layout, mode, expanded]);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || !graph) return;
+    if (!canvas) return;
+    if (!graph && !error) return;
+    if (!graph) {
+      canvas.width = Math.round(viewport.width * Math.min(window.devicePixelRatio || 1, 2));
+      return;
+    }
     const context = canvas.getContext("2d");
     if (!context) return;
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -432,7 +464,7 @@ export function KnowledgeGraph({
       viewport.height * 0.45,
       Math.max(viewport.width, viewport.height) * 0.7,
     );
-    gradient.addColorStop(0, "rgba(35, 48, 60, 0.28)");
+    gradient.addColorStop(0, "rgba(47, 95, 76, 0.35)");
     gradient.addColorStop(0.62, "rgba(12, 17, 22, 0.1)");
     gradient.addColorStop(1, "rgba(5, 8, 11, 0)");
     context.fillStyle = gradient;
@@ -444,6 +476,7 @@ export function KnowledgeGraph({
       const source = positions.get(edge.sourceNodeId),
         target = positions.get(edge.targetNodeId);
       if (!source || !target) continue;
+      const traced = pathEdges.has(edge.id);
       const active = edge.sourceNodeId === activeId || edge.targetNodeId === activeId;
       const contextual =
         !activeId ||
@@ -453,8 +486,8 @@ export function KnowledgeGraph({
       context.beginPath();
       context.moveTo(source.x, source.y);
       context.lineTo(target.x, target.y);
-      context.lineWidth = (active ? 1.2 : 0.45) + edge.strength * 0.55;
-      context.strokeStyle = `rgba(${rgb}, ${alpha})`;
+      context.lineWidth = traced ? 2.5 / zoom : (active ? 1.2 : 0.45) + edge.strength * 0.55;
+      context.strokeStyle = traced ? "#e9d698" : `rgba(${rgb}, ${alpha})`;
       if (!active && edge.kinds.length === 1 && edge.kinds[0] === "semantic")
         context.setLineDash([5, 7]);
       else if (!active && edge.kinds.length === 1 && edge.kinds[0] === "mention")
@@ -480,11 +513,11 @@ export function KnowledgeGraph({
         context.fillStyle = `rgba(${rgb}, ${active ? 0.86 : alpha + 0.08})`;
         context.fill();
       }
-      if (active && zoom >= 0.55) {
+      if (active && zoom >= 0.55 && activeConnections.size <= 10) {
         const x = (source.x + target.x) / 2,
           y = (source.y + target.y) / 2,
           label = `${edge.label} · ${Math.round(edge.strength * 100)}%`;
-        context.font = "600 10px ui-sans-serif, system-ui";
+        context.font = '600 10px "Alegreya Sans", system-ui';
         const width = context.measureText(label).width + 12;
         context.fillStyle = "rgba(8, 12, 16, 0.88)";
         context.fillRect(x - width / 2, y - 11, width, 18);
@@ -494,13 +527,19 @@ export function KnowledgeGraph({
         context.fillText(label, x, y - 2);
       }
     }
-    for (const node of graph.nodes) {
+    const labels: { x: number; y: number; width: number; height: number }[] = [];
+    const priority = (id: string) =>
+      id === activeId ? 3 : id === selectedId ? 2 : id === graph.focusNodeId ? 1 : 0;
+    for (const node of [...graph.nodes].sort(
+      (a, b) => priority(b.id) - priority(a.id) || b.importance - a.importance,
+    )) {
       const point = positions.get(node.id);
       if (!point) continue;
-      const radius = nodeRadius(node);
+      const radius = Math.max(nodeRadius(node), Math.min(50, 3.4 / zoom));
       const active = node.id === activeId;
       const selected = node.id === selectedId;
-      const connected = !activeId || activeConnections.has(node.id);
+      const connected =
+        pathNodes.size > 0 ? pathNodes.has(node.id) : !activeId || activeConnections.has(node.id);
       context.save();
       context.globalAlpha = connected ? 1 : 0.22;
       context.shadowBlur = 0;
@@ -508,7 +547,11 @@ export function KnowledgeGraph({
       context.beginPath();
       context.arc(point.x, point.y, radius, 0, Math.PI * 2);
       context.fillStyle =
-        active || selected ? "#d9d7a4" : colorGroups ? nodeColor(node.nodeType) : "#a1a8b3";
+        active || selected || pathNodes.has(node.id)
+          ? "#d9d7a4"
+          : colorGroups
+            ? nodeColor(node.nodeType)
+            : "#a1a8b3";
       context.fill();
       context.shadowBlur = 0;
       context.beginPath();
@@ -528,25 +571,49 @@ export function KnowledgeGraph({
         context.stroke();
       }
       const shouldLabel =
+        pathNodes.has(node.id) ||
+        graph.nodes.length <= 14 ||
         selected ||
         active ||
         node.id === graph.focusNodeId ||
         (zoom >= labelZoom && (node.importance >= 0.18 || graph.nodes.length <= 80));
       if (shouldLabel) {
-        const fontSize = Math.max(9, Math.min(14, 9.5 + node.importance * 4.2));
-        context.font = `${node.importance > 0.62 ? 700 : 600} ${fontSize}px ui-sans-serif, system-ui`;
+        const fontSize =
+          Math.max(10, Math.min(15, 11 + node.importance * 4.2)) / Math.max(0.18, zoom);
+        context.font = `${node.importance > 0.62 ? 700 : 600} ${fontSize}px "Alegreya Sans", system-ui`;
+        const maxWidth = Math.max(48, Math.min(185, viewport.width * 0.55)) / zoom;
+        const title = node.title.length > 36 ? node.title.slice(0, 34) + "…" : node.title;
+        const width = Math.min(maxWidth, context.measureText?.(title)?.width ?? maxWidth);
+        const x = point.x,
+          y = point.y + radius + 7;
+        if (
+          !priority(node.id) &&
+          labels.some(
+            (l) =>
+              Math.abs(l.x - x) < (l.width + width) / 2 + 6 / zoom &&
+              Math.abs(l.y - y) < Math.max(l.height, fontSize) + 5 / zoom,
+          )
+        ) {
+          context.restore();
+          continue;
+        }
+        labels.push({ x, y, width, height: fontSize });
         context.textAlign = "center";
         context.textBaseline = "top";
         context.lineWidth = 3.5;
         context.strokeStyle = "rgba(5, 8, 11, 0.92)";
-        context.strokeText(node.title, point.x, point.y + radius + 7);
+        context.strokeText(title, x, y, maxWidth);
         context.fillStyle = connected ? "rgba(236, 238, 239, 0.92)" : "rgba(236, 238, 239, 0.42)";
-        context.fillText(node.title, point.x, point.y + radius + 7);
+        context.fillText(title, x, y, maxWidth);
       }
       context.restore();
     }
     context.restore();
   }, [
+    canvas,
+    pathNodes,
+    pathEdges,
+    error,
     activeConnections,
     activeId,
     graph,
@@ -563,12 +630,11 @@ export function KnowledgeGraph({
 
   const clientToWorld = useCallback(
     (clientX: number, clientY: number) => {
-      const canvas = canvasRef.current;
       if (!canvas) return null;
       const rect = canvas.getBoundingClientRect();
       return { x: (clientX - rect.left - pan.x) / zoom, y: (clientY - rect.top - pan.y) / zoom };
     },
-    [pan.x, pan.y, zoom],
+    [canvas, pan.x, pan.y, zoom],
   );
   const hitNode = useCallback(
     (clientX: number, clientY: number) => {
@@ -649,13 +715,39 @@ export function KnowledgeGraph({
       ),
     [graph?.nodes],
   );
+  const centerNode = (id: string) => {
+    setSelectedId(id);
+    const point = positions.get(id);
+    if (point)
+      setPan({ x: viewport.width / 2 - point.x * zoom, y: viewport.height / 2 - point.y * zoom });
+  };
+  const zoomAtCenter = (factor: number) => {
+    const next = Math.min(3, Math.max(0.001, zoom * factor));
+    setPan({
+      x: viewport.width / 2 + ((pan.x - viewport.width / 2) * next) / zoom,
+      y: viewport.height / 2 + ((pan.y - viewport.height / 2) * next) / zoom,
+    });
+    setZoom(next);
+  };
+  const visibleNodes = useMemo(() => new Map(orderedNodes.map((n) => [n.id, n])), [orderedNodes]);
+  const candidates = useMemo(() => {
+    const text = foldKnowledgeText(needle);
+    return orderedNodes.filter(
+      (n) =>
+        n.id !== graph?.focusNodeId &&
+        (!text ||
+          foldKnowledgeText(
+            [n.title, typeLabel(n.nodeType), ...n.tags, n.summary].join(" "),
+          ).includes(text)),
+    );
+  }, [orderedNodes, needle, graph?.focusNodeId]);
   const keyDown = (event: ReactKeyboardEvent<HTMLCanvasElement>) => {
     const currentIndex = orderedNodes.findIndex((node) => node.id === selectedId);
     const move = (offset: number) => {
       if (!orderedNodes.length) return;
       const index =
         currentIndex < 0 ? 0 : (currentIndex + offset + orderedNodes.length) % orderedNodes.length;
-      setSelectedId(orderedNodes[index].id);
+      centerNode(orderedNodes[index].id);
     };
     if (["ArrowRight", "ArrowDown"].includes(event.key)) {
       event.preventDefault();
@@ -668,10 +760,10 @@ export function KnowledgeGraph({
       onOpenNode(selectedNode.id);
     } else if (event.key === "+" || event.key === "=") {
       event.preventDefault();
-      setZoom((current) => Math.min(3, current * 1.2));
+      zoomAtCenter(1.2);
     } else if (event.key === "-" || event.key === "_") {
       event.preventDefault();
-      setZoom((current) => Math.max(0.001, current / 1.2));
+      zoomAtCenter(1 / 1.2);
     } else if (event.key === "0") {
       event.preventDefault();
       fitGraph();
@@ -679,14 +771,11 @@ export function KnowledgeGraph({
   };
 
   const matches = useMemo(() => {
-    const normalized = query.trim().toLocaleLowerCase("pt-BR");
+    const normalized = foldKnowledgeText(query);
     if (!normalized || !graph) return [];
     return graph.nodes
       .filter((node) =>
-        [node.title, node.summary, ...node.tags]
-          .join(" ")
-          .toLocaleLowerCase("pt-BR")
-          .includes(normalized),
+        foldKnowledgeText([node.title, node.summary, ...node.tags].join(" ")).includes(normalized),
       )
       .sort((left, right) => right.importance - left.importance)
       .slice(0, 10);
@@ -720,8 +809,9 @@ export function KnowledgeGraph({
       </div>
     );
 
-  return (
+  const surface = (
     <div
+      {...(expanded ? { "aria-label": "Grafo ampliado" } : {})}
       data-expanded={expanded ? "true" : "false"}
       data-controls-open={inspectorOpen}
       className={
@@ -730,6 +820,7 @@ export function KnowledgeGraph({
           : `tadeon-knowledge-graph tadeon-second-brain grid min-h-[570px] gap-3 ${inspectorOpen ? "lg:grid-cols-[minmax(0,1fr)_330px]" : ""}`
       }
     >
+      {expanded && <GraphDialog.Title className="sr-only">Grafo ampliado</GraphDialog.Title>}
       <div
         className={
           expanded
@@ -737,11 +828,14 @@ export function KnowledgeGraph({
             : "tadeon-graph-canvas relative min-h-[570px] overflow-hidden rounded-xl border bg-[#070a0e]"
         }
       >
+        <span className="sr-only" role="status">
+          {selectedNode?.title}
+        </span>
         <span className="tadeon-graph-count" aria-live="polite">
           {graph?.nodes.length ?? 0} nós · {graph?.edges.length ?? 0} conexões
         </span>
         <canvas
-          ref={canvasRef}
+          ref={setCanvas}
           className={
             expanded
               ? "h-full min-h-0 w-full cursor-grab touch-none active:cursor-grabbing"
@@ -762,6 +856,7 @@ export function KnowledgeGraph({
             if (!dragRef.current.active) setHoveredId(null);
           }}
           onWheel={wheel}
+          inert={directory && !!graph && !loading}
           onKeyDown={keyDown}
           aria-label={`${layout === "tree" ? "Árvore" : "Teia ponderada"} de O Nexus`}
           aria-describedby="nexus-graph-help"
@@ -773,7 +868,10 @@ export function KnowledgeGraph({
             size="icon"
             aria-label="Controles do grafo"
             aria-expanded={inspectorOpen}
-            onClick={() => setInspectorOpen((value) => !value)}
+            onClick={() => {
+              setDirectory(false);
+              setInspectorOpen((value) => !value);
+            }}
           >
             <Settings2 className="h-4 w-4" />
           </Button>
@@ -781,7 +879,10 @@ export function KnowledgeGraph({
             <Button
               size="sm"
               variant="ghost"
-              onClick={() => setLayout("force")}
+              onClick={() => {
+                setLayout("force");
+                if (layout !== "force") setPinnedPositions({});
+              }}
               aria-pressed={layout === "force"}
             >
               <Network className="h-4 w-4" /> Teia
@@ -789,17 +890,36 @@ export function KnowledgeGraph({
             <Button
               size="sm"
               variant="ghost"
-              onClick={() => setLayout("tree")}
+              onClick={() => {
+                setLayout("tree");
+                if (layout !== "tree") setPinnedPositions({});
+              }}
               aria-pressed={layout === "tree"}
             >
               <Workflow className="h-4 w-4" /> Árvore
             </Button>
           </div>
+          <Button
+            disabled={!graph || loading}
+            ref={opener}
+            aria-expanded={directory}
+            aria-label="Explorar caminhos"
+            title="Explorar caminhos"
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setInspectorOpen(false);
+              setDirectory((v) => !v);
+            }}
+          >
+            <Route />
+            <span>Caminhos</span>
+          </Button>
           <span className="tadeon-graph-toolbar__divider" aria-hidden="true" />
           <Button
             size="icon"
             variant="ghost"
-            onClick={() => setZoom((current) => Math.min(3, current * 1.2))}
+            onClick={() => zoomAtCenter(1.2)}
             aria-label="Aproximar"
           >
             <ZoomIn className="h-4 w-4" />
@@ -807,7 +927,7 @@ export function KnowledgeGraph({
           <Button
             size="icon"
             variant="ghost"
-            onClick={() => setZoom((current) => Math.max(0.001, current / 1.2))}
+            onClick={() => zoomAtCenter(1 / 1.2)}
             aria-label="Afastar"
           >
             <ZoomOut className="h-4 w-4" />
@@ -818,7 +938,10 @@ export function KnowledgeGraph({
           <Button
             size="icon"
             variant="ghost"
-            onClick={() => setPinnedPositions({})}
+            onClick={() => {
+              setPinnedPositions({});
+              fitPositions(basePositions);
+            }}
             aria-label="Soltar nós fixados"
             title="Soltar nós fixados"
           >
@@ -827,6 +950,7 @@ export function KnowledgeGraph({
           <Button
             size="icon"
             variant="ghost"
+            ref={expandTrigger}
             onClick={() => setExpanded((current) => !current)}
             aria-label={expanded ? "Reduzir grafo" : "Ampliar grafo"}
             aria-pressed={expanded}
@@ -835,14 +959,179 @@ export function KnowledgeGraph({
             {expanded ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
           </Button>
         </div>
-        <div className="tadeon-brain-mode absolute bottom-3 left-3 flex overflow-hidden rounded-xl border">
-          <button type="button" data-active={mode === "local"} onClick={() => setMode("local")}>
+        <div
+          inert={directory && !!graph && !loading}
+          className="tadeon-brain-mode absolute bottom-3 left-3 flex overflow-hidden rounded-xl border"
+        >
+          <button
+            type="button"
+            data-active={mode === "local"}
+            aria-pressed={mode === "local"}
+            onClick={() => setMode("local")}
+          >
             <Crosshair /> Vizinhança
           </button>
-          <button type="button" data-active={mode === "global"} onClick={() => setMode("global")}>
+          <button
+            type="button"
+            data-active={mode === "global"}
+            aria-pressed={mode === "global"}
+            onClick={() => setMode("global")}
+          >
             <BrainCircuit /> Todo o Nexus
           </button>
         </div>
+        {!directory && path && !loading && (
+          <button
+            type="button"
+            className="nx-path-clear"
+            onClick={() => {
+              setDestination("");
+              setNeedle("");
+            }}
+          >
+            <Route />
+            Limpar caminho <X />
+          </button>
+        )}
+        {directory && !error && !loading && graph && (
+          <section
+            className="nx-paths"
+            aria-label="Caminhos entre páginas"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.preventDefault();
+                event.stopPropagation();
+                exitDirectory();
+              }
+            }}
+          >
+            <header>
+              <Route aria-hidden="true" />
+              <h3>Caminhos</h3>
+              <Button
+                size="icon"
+                variant="ghost"
+                aria-label="Fechar caminhos"
+                onClick={exitDirectory}
+              >
+                <X />
+              </Button>
+            </header>
+            <p>
+              Menor caminho a partir de{" "}
+              <strong>{visibleNodes.get(graph.focusNodeId)?.title}</strong> pelos vínculos exibidos,
+              em ambos os sentidos.
+            </p>
+            <Input
+              autoFocus
+              aria-label="Buscar destino"
+              value={needle}
+              onChange={(e) => {
+                setNeedle(e.target.value);
+                setDestination("");
+              }}
+              placeholder="Buscar destino, tipo ou tag…"
+            />
+            {destination && visibleNodes.has(destination) ? (
+              <>
+                <button className="nx-path-back" type="button" onClick={() => setDestination("")}>
+                  Escolher outro destino
+                </button>
+                {path && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      fitGraph();
+                      exitDirectory();
+                    }}
+                  >
+                    Ver caminho no grafo
+                  </Button>
+                )}
+                {!path && (
+                  <p role="status">
+                    Sem caminho visível até {visibleNodes.get(destination)?.title}. Confira os
+                    filtros e o limite de nós.
+                  </p>
+                )}
+                <ol>
+                  {(path ?? [{ id: destination, edge: null }]).map(({ id, edge }) => {
+                    const node = visibleNodes.get(id);
+                    if (!node) return null;
+                    return (
+                      <li key={id} data-group={knowledgeGroup(node.nodeType)}>
+                        {edge && (
+                          <small>
+                            {edge.direction === "directed"
+                              ? edge.targetNodeId === id
+                                ? "↓ "
+                                : "↑ "
+                              : "↕ "}
+                            {edge.label} ·{" "}
+                            {edge.kinds
+                              .map(
+                                (k) =>
+                                  ({
+                                    semantic: "Afinidade",
+                                    hierarchy: "Hierarquia",
+                                    explicit: "Relação",
+                                    mention: "Menção",
+                                  })[k],
+                              )
+                              .join(" + ")}
+                          </small>
+                        )}
+                        <strong>{node.title}</strong>
+                        <div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              centerNode(id);
+                              exitDirectory();
+                            }}
+                          >
+                            <MapPin />
+                            Localizar
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              exitDirectory();
+                              onOpenNode(id);
+                            }}
+                          >
+                            <BookOpen />
+                            Abrir
+                          </button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </>
+            ) : (
+              <div className="nx-destinations">
+                {!candidates.length && (
+                  <p role="status">
+                    {needle ? "Nenhum destino encontrado." : "Nenhuma outra página visível."}
+                  </p>
+                )}
+                {candidates.map((node) => (
+                  <button
+                    key={node.id}
+                    data-group={knowledgeGroup(node.nodeType)}
+                    type="button"
+                    onClick={() => setDestination(node.id)}
+                  >
+                    <span>{node.title}</span>
+                    <small>{typeLabel(node.nodeType)}</small>
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
         {loading && (
           <div className="absolute inset-0 flex items-center justify-center bg-background/55 backdrop-blur-sm">
             <Loader2 className="h-7 w-7 animate-spin text-primary" />
@@ -850,7 +1139,10 @@ export function KnowledgeGraph({
         )}
         {error && (
           <div className="absolute inset-x-4 bottom-16 rounded-lg border border-destructive/40 bg-destructive/15 p-3 text-sm text-destructive">
-            {error}
+            {error}{" "}
+            <Button size="sm" variant="outline" onClick={() => void loadMemory()}>
+              Tentar novamente
+            </Button>
           </div>
         )}
         {graph?.truncated && (
@@ -904,6 +1196,9 @@ export function KnowledgeGraph({
             className="pl-9"
           />
         </div>
+        {query.trim() && !matches.length && !loading && (
+          <p role="status">Nenhum nó visível corresponde à busca.</p>
+        )}
         {matches.length > 0 && (
           <div className="tadeon-brain-matches">
             {matches.map((node) => (
@@ -1179,6 +1474,8 @@ export function KnowledgeGraph({
                 variant="outline"
                 onClick={() => {
                   setGraphFocusId(selectedNode.id);
+                  setDestination("");
+                  setNeedle("");
                   setMode("local");
                   setSelectedId(selectedNode.id);
                 }}
@@ -1195,7 +1492,7 @@ export function KnowledgeGraph({
               <div className="tadeon-brain-relations">
                 <h4>Relações mais fortes</h4>
                 {selectedEdges.map(({ edge, node }) => (
-                  <button key={edge.id} type="button" onClick={() => setSelectedId(node.id)}>
+                  <button key={edge.id} type="button" onClick={() => centerNode(node.id)}>
                     <span
                       className="tadeon-brain-relation-dot"
                       style={{ backgroundColor: nodeColor(node.nodeType) }}
@@ -1216,5 +1513,30 @@ export function KnowledgeGraph({
         )}
       </aside>
     </div>
+  );
+
+  if (!expanded) return surface;
+  return (
+    <GraphDialog.Root open onOpenChange={setExpanded}>
+      <GraphDialog.Portal>
+        <GraphDialog.Overlay className="fixed inset-0 z-[219] bg-black/80" />
+        <GraphDialog.Content
+          asChild
+          aria-describedby={undefined}
+          onEscapeKeyDown={(event) => {
+            if (directory) {
+              event.preventDefault();
+              exitDirectory();
+            }
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            expandTrigger.current?.focus({ preventScroll: true });
+          }}
+        >
+          {surface}
+        </GraphDialog.Content>
+      </GraphDialog.Portal>
+    </GraphDialog.Root>
   );
 }

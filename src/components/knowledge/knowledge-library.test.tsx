@@ -86,3 +86,22 @@ it("distinguishes failed reading from empty results and retries the current libr
   expect(view.queryByRole("alert")).toBeNull();
   expect(m.search).toHaveBeenCalledTimes(2);
 });
+
+it("orders the current results by update date and keeps the selection", async () => {
+  m.search.mockResolvedValueOnce({
+    ...result,
+    count: 2,
+    hits: [
+      ...result.hits,
+      { node: { ...node, id: "page-b", title: "Mais recente", updated_at: "2026-12-10" } },
+    ],
+  });
+  const view = render(<KnowledgeLibrary {...props} />);
+  await view.findByText("2 itens encontrados");
+  fireEvent.click(view.getByLabelText("Selecionar página atual"));
+  fireEvent.click(view.getByRole("button", { name: "Linha do tempo de atualizações" }));
+  const cards = view.container.ownerDocument.querySelectorAll(".nx-timeline article");
+  expect(cards[0].getAttribute("aria-label")).toBe("Visualizar Mais recente");
+  expect(cards[1].getAttribute("aria-label")).toBe("Visualizar O fio preservado");
+  expect(cards[0].getAttribute("data-selected")).toBe("true");
+});

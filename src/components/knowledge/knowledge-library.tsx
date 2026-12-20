@@ -1,3 +1,5 @@
+import { knowledgeGroup } from "@/lib/knowledge/knowledge-collections";
+import { History } from "lucide-react";
 import { SelectionGroup } from "@/components/selection-plate";
 import { PageHeader } from "@/components/page-header";
 import { createLatestRequestGate } from "@/lib/latest-request";
@@ -70,7 +72,7 @@ import {
   type RelationType,
 } from "@/lib/nexus-contracts";
 
-type LibraryView = "cards" | "table" | "compact";
+type LibraryView = "cards" | "table" | "compact" | "timeline";
 
 interface CampaignOption {
   id: string;
@@ -216,6 +218,7 @@ export function KnowledgeLibrary({
   const mobilePreviewRef = useRef<HTMLElement>(null);
   const previewTriggerRef = useRef<HTMLElement | null>(null);
   const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
+  const templateRequests = useRef(createLatestRequestGate());
   const libraryRequests = useRef(createLatestRequestGate());
   const [nodes, setNodes] = useState<KnowledgeNode[]>([]);
   const [count, setCount] = useState(0);
@@ -300,7 +303,7 @@ export function KnowledgeLibrary({
       setFavoriteIds(new Set(favorites.map((node) => node.id)));
       setPreview((current) => {
         if (current && result.hits.some((hit) => hit.node.id === current.id)) {
-          return current;
+          return result.hits.find((hit) => hit.node.id === current.id)?.node ?? null;
         }
         return result.hits[0]?.node ?? null;
       });
@@ -324,14 +327,19 @@ export function KnowledgeLibrary({
 
   const loadTemplates = useCallback(async () => {
     if (!open || !workspaceId) return;
+    const ticket = templateRequests.current.begin();
     try {
       const canManage = await knowledgeLibraryService.canManageWorkspace(workspaceId);
+      if (!templateRequests.current.isCurrent(ticket)) return;
       setCanManageTemplates(canManage);
       if (canManage) {
         await knowledgeLibraryService.ensureDefaultTemplates(workspaceId);
       }
-      setTemplates(await knowledgeLibraryService.listTemplates(workspaceId));
+      if (!templateRequests.current.isCurrent(ticket)) return;
+      const result = await knowledgeLibraryService.listTemplates(workspaceId);
+      if (templateRequests.current.isCurrent(ticket)) setTemplates(result);
     } catch (error) {
+      if (!templateRequests.current.isCurrent(ticket)) return;
       toast.error(messageFor(error));
       setTemplates([]);
     }
@@ -345,17 +353,29 @@ export function KnowledgeLibrary({
 
   useEffect(() => {
     if (!open || !workspaceId) return;
+    const requests = templateRequests.current;
+    let active = true;
+    setTemplates([]);
+    setCanManageTemplates(false);
+    setSheets([]);
     setTargetCampaignId(campaignId ?? "");
     void loadTemplates();
     void knowledgeLibraryService
       .listSheets(workspaceId)
       .then((nextSheets) => {
+        if (!active) return;
         setSheets(nextSheets);
         setSheetId((current) =>
           nextSheets.some((sheet) => sheet.id === current) ? current : (nextSheets[0]?.id ?? ""),
         );
       })
-      .catch((error) => toast.error(messageFor(error)));
+      .catch((error) => {
+        if (active) toast.error(messageFor(error));
+      });
+    return () => {
+      active = false;
+      requests.invalidate();
+    };
   }, [campaignId, loadTemplates, open, workspaceId]);
 
   const selectedNodes = useMemo(
@@ -525,6 +545,17 @@ export function KnowledgeLibrary({
     previewTriggerRef.current?.focus({ preventScroll: true });
   };
 
+  const chronology = new Map<string, KnowledgeNode[]>();
+  if (view === "timeline") {
+    for (const node of [...nodes].sort(
+      (a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at),
+    )) {
+      const date = new Date(node.updated_at).toLocaleDateString("pt-BR", { dateStyle: "long" });
+      const group = chronology.get(date) ?? [];
+      group.push(node);
+      chronology.set(date, group);
+    }
+  }
   const nodeCard = (node: KnowledgeNode, compact = false, index = 0) => {
     const selected = selectedIds.has(node.id);
     return (
@@ -533,6 +564,7 @@ export function KnowledgeLibrary({
         data-slot="card"
         key={node.id}
         data-node-type={node.node_type}
+        data-group={knowledgeGroup(node.node_type)}
         data-selected={selected ? "true" : "false"}
         role="group"
         tabIndex={0}
@@ -702,14 +734,12 @@ export function KnowledgeLibrary({
                 asChild
                 className="[font-size:inherit] [line-height:inherit] [letter-spacing:inherit]"
               >
-                <span>Bibliotecas de O Nexus</span>
+                <span>Bibliotecas do Nexus</span>
               </DialogTitle>
             }
             description={
               <DialogDescription asChild className="[font-size:inherit] [line-height:inherit]">
-                <span>
-                  Explore as páginas por tipo, compare prévias e reúna referências da campanha.
-                </span>
+                <span>Páginas e referências da campanha.</span>
               </DialogDescription>
             }
             actions={
@@ -753,12 +783,22 @@ export function KnowledgeLibrary({
                   >
                     <Rows3 className="h-4 w-4" />
                   </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    title="Por atualização"
+                    aria-label="Linha do tempo de atualizações"
+                    aria-pressed={view === "timeline"}
+                    onClick={() => setView("timeline")}
+                  >
+                    <History />
+                  </Button>
                 </SelectionGroup>
               </>
             }
           />
 
-          <div className="tadeon-library-layout grid min-h-0 flex-1 lg:grid-cols-[240px_minmax(0,1fr)_340px]">
+          <div className="tadeon-library-layout grid min-h-0 flex-1 lg:grid-cols-[minmax(180px,18%)_minmax(0,1fr)_minmax(245px,26%)]">
             <aside className="tadeon-library-filters min-h-0 overflow-y-auto border-r p-3">
               <div className="tadeon-library-filters__label">
                 <Filter className="h-3.5 w-3.5" aria-hidden="true" />
@@ -848,47 +888,49 @@ export function KnowledgeLibrary({
                   </span>
                   {selectedIds.size > 0 && <Badge>{selectedIds.size} selecionado(s)</Badge>}
                 </div>
-                <div className="flex flex-wrap gap-1.5">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => void runBulkFavorite()}
-                    disabled={!selectedIds.size || actionBusy}
-                  >
-                    <Star className="h-3.5 w-3.5" />
-                    Favoritar
-                  </Button>
-                  <Select value={targetCampaignId} onValueChange={setTargetCampaignId}>
-                    <SelectTrigger className="h-9 w-[170px]" aria-label="Campanha de destino">
-                      <SelectValue placeholder="Campanha" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {campaigns
-                        .filter((campaign) => campaign.workspace_id === workspaceId)
-                        .map((campaign) => (
-                          <SelectItem key={campaign.id} value={campaign.id}>
-                            {campaign.name}
-                          </SelectItem>
-                        ))}
-                    </SelectContent>
-                  </Select>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => void runCampaignLink()}
-                    disabled={!selectedIds.size || !targetCampaignId || actionBusy}
-                  >
-                    Vincular campanha
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setSheetDialogOpen(true)}
-                    disabled={!selectedIds.size || !sheets.length || actionBusy}
-                  >
-                    Vincular à ficha
-                  </Button>
-                </div>
+                {selectedIds.size > 0 && (
+                  <div className="nx-bulk flex flex-wrap gap-1.5">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => void runBulkFavorite()}
+                      disabled={!selectedIds.size || actionBusy}
+                    >
+                      <Star className="h-3.5 w-3.5" />
+                      Favoritar
+                    </Button>
+                    <Select value={targetCampaignId} onValueChange={setTargetCampaignId}>
+                      <SelectTrigger className="h-9 w-[170px]" aria-label="Campanha de destino">
+                        <SelectValue placeholder="Campanha" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {campaigns
+                          .filter((campaign) => campaign.workspace_id === workspaceId)
+                          .map((campaign) => (
+                            <SelectItem key={campaign.id} value={campaign.id}>
+                              {campaign.name}
+                            </SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => void runCampaignLink()}
+                      disabled={!selectedIds.size || !targetCampaignId || actionBusy}
+                    >
+                      Vincular campanha
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setSheetDialogOpen(true)}
+                      disabled={!selectedIds.size || !sheets.length || actionBusy}
+                    >
+                      Vincular à ficha
+                    </Button>
+                  </div>
+                )}
               </div>
 
               {preview && mobilePreviewOpen && (
@@ -922,6 +964,16 @@ export function KnowledgeLibrary({
               ) : !nodes.length ? (
                 <div className="flex min-h-72 items-center justify-center rounded-xl border border-dashed text-sm text-muted-foreground">
                   Nenhum item corresponde à visão e aos filtros.
+                </div>
+              ) : view === "timeline" ? (
+                <div className="nx-timeline">
+                  <p>Atualizações desta página de resultados</p>
+                  {[...chronology].map(([date, items]) => (
+                    <section key={date}>
+                      <h3>{date}</h3>
+                      {items.map((node) => nodeCard(node, true, nodes.indexOf(node)))}
+                    </section>
+                  ))}
                 </div>
               ) : view === "table" ? (
                 <div className="tadeon-library-table overflow-x-auto rounded-xl border">
@@ -1022,7 +1074,7 @@ export function KnowledgeLibrary({
       </Dialog>
 
       <Dialog open={templatesOpen} onOpenChange={setTemplatesOpen}>
-        <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
+        <DialogContent className="nx-panel max-h-[90vh] max-w-4xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="font-cinzel">Templates de página</DialogTitle>
             <DialogDescription>
@@ -1046,7 +1098,14 @@ export function KnowledgeLibrary({
                     <p className="font-semibold">{template.name}</p>
                     <p className="mt-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">
                       {TYPE_LABELS[template.node_type]}
-                      {template.default_properties && typeof template.default_properties === "object" && !Array.isArray(template.default_properties) && template.default_properties.rules_version===2 ? " · TdV II" : template.is_default ? " · referência anterior" : ""}
+                      {template.default_properties &&
+                      typeof template.default_properties === "object" &&
+                      !Array.isArray(template.default_properties) &&
+                      template.default_properties.rules_version === 2
+                        ? " · TdV II"
+                        : template.is_default
+                          ? " · referência anterior"
+                          : ""}
                     </p>
                   </div>
                   <Badge variant="outline">{template.required_fields.length} obrigatório(s)</Badge>
@@ -1102,7 +1161,7 @@ export function KnowledgeLibrary({
       </Dialog>
 
       <Dialog open={templateEditorOpen} onOpenChange={setTemplateEditorOpen}>
-        <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto">
+        <DialogContent className="nx-panel max-h-[92vh] max-w-3xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="font-cinzel">
               {editingTemplate ? "Editar template" : "Novo template"}
@@ -1216,7 +1275,7 @@ export function KnowledgeLibrary({
       </Dialog>
 
       <Dialog open={templateUseOpen} onOpenChange={setTemplateUseOpen}>
-        <DialogContent>
+        <DialogContent className="nx-panel">
           <DialogHeader>
             <DialogTitle className="font-cinzel">Criar pelo template</DialogTitle>
             <DialogDescription>
@@ -1252,7 +1311,7 @@ export function KnowledgeLibrary({
       </Dialog>
 
       <Dialog open={sheetDialogOpen} onOpenChange={setSheetDialogOpen}>
-        <DialogContent>
+        <DialogContent className="nx-panel">
           <DialogHeader>
             <DialogTitle className="font-cinzel">Vincular à ficha</DialogTitle>
             <DialogDescription>

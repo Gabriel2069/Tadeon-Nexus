@@ -6,11 +6,7 @@ import type {
   RelationType,
 } from "@/lib/nexus-contracts";
 
-export type KnowledgeGraphSignalKind =
-  | "explicit"
-  | "mention"
-  | "hierarchy"
-  | "semantic";
+export type KnowledgeGraphSignalKind = "explicit" | "mention" | "hierarchy" | "semantic";
 
 export interface KnowledgeMemoryNode {
   id: string;
@@ -299,15 +295,9 @@ function deriveSemanticSignals(
         rightMass += value * value;
       }
       const contentSimilarity =
-        leftMass > 0 && rightMass > 0
-          ? clamp(intersection / Math.sqrt(leftMass * rightMass))
-          : 0;
-      const sharedTags = right.tags
-        .map(normalizedTerm)
-        .filter((tag) => tag && leftTags.has(tag));
-      const tagStrength = sharedTags.length
-        ? Math.min(0.72, 0.32 + sharedTags.length * 0.12)
-        : 0;
+        leftMass > 0 && rightMass > 0 ? clamp(intersection / Math.sqrt(leftMass * rightMass)) : 0;
+      const sharedTags = right.tags.map(normalizedTerm).filter((tag) => tag && leftTags.has(tag));
+      const tagStrength = sharedTags.length ? Math.min(0.72, 0.32 + sharedTags.length * 0.12) : 0;
       const contentStrength = clamp(contentSimilarity * 1.45, 0, 0.82);
       const strength = 1 - (1 - contentStrength) * (1 - tagStrength);
       if (strength < threshold) continue;
@@ -350,10 +340,7 @@ interface PairMetadata {
   primaryStrength: number;
 }
 
-function combineSignals(
-  payload: KnowledgeMemoryPayload,
-  semanticCandidates: SemanticCandidate[],
-) {
+function combineSignals(payload: KnowledgeMemoryPayload, semanticCandidates: SemanticCandidate[]) {
   const grouped = new Map<string, KnowledgeGraphSignal[]>();
   const metadata = new Map<string, PairMetadata>();
 
@@ -426,10 +413,7 @@ function combineSignals(
   return [...grouped.entries()].map(([key, signals]) => {
     const primary = metadata.get(key)!;
     const strength = clamp(
-      1 - signals.reduce(
-        (remaining, signal) => remaining * (1 - clamp(signal.strength) * 0.88),
-        1,
-      ),
+      1 - signals.reduce((remaining, signal) => remaining * (1 - clamp(signal.strength) * 0.88), 1),
       0,
       0.99,
     );
@@ -444,16 +428,15 @@ function combineSignals(
       strength,
       kinds: [...new Set(signals.map((signal) => signal.kind))],
       signals: [...signals].sort((left, right) => right.strength - left.strength),
-      evidence: unique(signals.flatMap((signal) => signal.evidence), 6),
+      evidence: unique(
+        signals.flatMap((signal) => signal.evidence),
+        6,
+      ),
     } satisfies KnowledgeGraphEdge;
   });
 }
 
-function graphDepths(
-  focusNodeId: string,
-  edges: KnowledgeGraphEdge[],
-  minimumStrength: number,
-) {
+function graphDepths(focusNodeId: string, edges: KnowledgeGraphEdge[], minimumStrength: number) {
   const adjacency = new Map<string, string[]>();
   for (const edge of edges) {
     if (edge.strength < minimumStrength) continue;
@@ -488,19 +471,14 @@ export function buildKnowledgeGraph(
   const requestedDepth = Math.max(1, Math.min(4, Math.trunc(options.depth ?? 2)));
   const limit = Math.max(20, Math.min(500, Math.trunc(options.limit ?? 220)));
   const semanticThreshold = clamp(options.semanticThreshold ?? 0.22, 0.08, 0.85);
-  const semanticNeighbors = Math.max(
-    1,
-    Math.min(12, Math.trunc(options.semanticNeighbors ?? 5)),
-  );
+  const semanticNeighbors = Math.max(1, Math.min(12, Math.trunc(options.semanticNeighbors ?? 5)));
   const minimumStrength = clamp(options.minimumStrength ?? 0.12, 0, 0.85);
   const semantic =
     options.includeSemantic === false
       ? []
       : deriveSemanticSignals(payload.nodes, semanticThreshold, semanticNeighbors);
   const allEdges = combineSignals(payload, semantic).filter(
-    (edge) =>
-      edge.strength >= minimumStrength ||
-      edge.kinds.some((kind) => kind !== "semantic"),
+    (edge) => edge.strength >= minimumStrength || edge.kinds.some((kind) => kind !== "semantic"),
   );
   const depths = graphDepths(payload.focusNodeId, allEdges, minimumStrength);
 
@@ -527,36 +505,26 @@ export function buildKnowledgeGraph(
       ...node,
       depth: depths.get(node.id) ?? 99,
       importance:
-        node.id === payload.focusNodeId
-          ? 1
-          : clamp(1 - Math.exp(-referenceWeight / 4.2), 0.08, 1),
+        node.id === payload.focusNodeId ? 1 : clamp(1 - Math.exp(-referenceWeight / 4.2), 0.08, 1),
       weightedDegree: degree,
     } satisfies KnowledgeGraphNode;
   });
 
   let selected =
-    mode === "local"
-      ? enriched.filter((node) => node.depth <= requestedDepth)
-      : enriched;
+    mode === "local" ? enriched.filter((node) => node.depth <= requestedDepth) : enriched;
   selected.sort((left, right) => {
     if (left.id === payload.focusNodeId) return -1;
     if (right.id === payload.focusNodeId) return 1;
     if (mode === "local" && left.depth !== right.depth) {
       return left.depth - right.depth;
     }
-    return (
-      right.importance - left.importance ||
-      left.title.localeCompare(right.title, "pt-BR")
-    );
+    return right.importance - left.importance || left.title.localeCompare(right.title, "pt-BR");
   });
   const wasLimited = selected.length > limit;
   selected = selected.slice(0, limit);
   const selectedIds = new Set(selected.map((node) => node.id));
   const edges = allEdges
-    .filter(
-      (edge) =>
-        selectedIds.has(edge.sourceNodeId) && selectedIds.has(edge.targetNodeId),
-    )
+    .filter((edge) => selectedIds.has(edge.sourceNodeId) && selectedIds.has(edge.targetNodeId))
     .sort((left, right) => right.strength - left.strength);
 
   return {
@@ -586,16 +554,9 @@ function hashNumber(value: string) {
 function nodeGroup(type: KnowledgeNodeType) {
   if (["character", "npc", "creature", "people"].includes(type)) return 0;
   if (
-    [
-      "kingdom",
-      "region",
-      "city",
-      "location",
-      "river",
-      "sea",
-      "terrain",
-      "tectonic_plate",
-    ].includes(type)
+    ["kingdom", "region", "city", "location", "river", "sea", "terrain", "tectonic_plate"].includes(
+      type,
+    )
   ) {
     return 1;
   }
@@ -628,10 +589,7 @@ export function computeKnowledgeForceLayout(
     };
   });
   const velocity = nodes.map(() => ({ x: 0, y: 0 }));
-  const iterations = Math.max(
-    30,
-    Math.min(180, Math.trunc(options.iterations ?? 105)),
-  );
+  const iterations = Math.max(30, Math.min(180, Math.trunc(options.iterations ?? 105)));
   const linkStrength = Math.max(0, options.linkStrength);
   const repelStrength = Math.max(0, options.repelStrength);
   const centerStrength = Math.max(0, options.centerStrength);
@@ -646,16 +604,13 @@ export function computeKnowledgeForceLayout(
         let distanceSquared = dx * dx + dy * dy;
         if (distanceSquared < 4) {
           const jitter =
-            (((hashNumber(`${nodes[left].id}:${nodes[right].id}`) % 101) - 50) /
-              50) *
-            0.8;
+            (((hashNumber(`${nodes[left].id}:${nodes[right].id}`) % 101) - 50) / 50) * 0.8;
           dx += jitter || 0.3;
           dy -= jitter || 0.2;
           distanceSquared = dx * dx + dy * dy;
         }
         const distance = Math.sqrt(distanceSquared);
-        const force =
-          (repelStrength * 820 * cooling) / Math.max(280, distanceSquared);
+        const force = (repelStrength * 820 * cooling) / Math.max(280, distanceSquared);
         const ux = dx / distance;
         const uy = dy / distance;
         velocity[left].x -= ux * force;
@@ -685,10 +640,7 @@ export function computeKnowledgeForceLayout(
       const distance = Math.max(1, Math.hypot(dx, dy));
       const desired = graphLinkDistance(edge.strength, options.linkDistance);
       const spring =
-        ((distance - desired) / distance) *
-        linkStrength *
-        (0.016 + edge.strength * 0.03) *
-        cooling;
+        ((distance - desired) / distance) * linkStrength * (0.016 + edge.strength * 0.03) * cooling;
       const fx = dx * spring;
       const fy = dy * spring;
       velocity[source].x += fx;
@@ -708,10 +660,8 @@ export function computeKnowledgeForceLayout(
       const groupRadius = graph.mode === "global" ? 150 : 72;
       const gx = Math.cos(groupAngle) * groupRadius;
       const gy = Math.sin(groupAngle) * groupRadius;
-      velocity[index].x +=
-        (gx - point.x) * clusterStrength * 0.00075 * cooling;
-      velocity[index].y +=
-        (gy - point.y) * clusterStrength * 0.00075 * cooling;
+      velocity[index].x += (gx - point.x) * clusterStrength * 0.00075 * cooling;
+      velocity[index].y += (gy - point.y) * clusterStrength * 0.00075 * cooling;
 
       if (node.id === graph.focusNodeId && graph.mode === "local") {
         velocity[index].x -= point.x * 0.028 * cooling;
@@ -735,4 +685,43 @@ export function computeKnowledgeForceLayout(
   }
 
   return new Map(nodes.map((node, index) => [node.id, positions[index]]));
+}
+
+/** Shortest connection inside the visible subset. Direction belongs to the edge, not to traversal. */
+export function knowledgePath(
+  graph: Pick<KnowledgeLocalGraph, "nodes" | "edges">,
+  start: string,
+  end: string,
+) {
+  const adjacent = new Map(graph.nodes.map((n) => [n.id, [] as KnowledgeGraphEdge[]]));
+  if (!adjacent.has(start) || !adjacent.has(end)) return null;
+  for (const edge of graph.edges) {
+    if (!adjacent.has(edge.sourceNodeId) || !adjacent.has(edge.targetNodeId)) continue;
+    adjacent.get(edge.sourceNodeId)?.push(edge);
+    adjacent.get(edge.targetNodeId)?.push(edge);
+  }
+  const queue = [start],
+    seen = new Set(queue);
+  const parent = new Map<string, { id: string; edge: KnowledgeGraphEdge }>();
+  for (let i = 0; i < queue.length && !seen.has(end); i++) {
+    const current = queue[i];
+    for (const edge of adjacent.get(current) ?? []) {
+      const next = edge.sourceNodeId === current ? edge.targetNodeId : edge.sourceNodeId;
+      if (seen.has(next)) continue;
+      seen.add(next);
+      parent.set(next, { id: current, edge });
+      queue.push(next);
+    }
+  }
+  if (!seen.has(end)) return null;
+  const path: { id: string; edge: KnowledgeGraphEdge | null }[] = [];
+  let id = end;
+  while (id !== start) {
+    const step = parent.get(id);
+    if (!step) return null;
+    path.push({ id, edge: step.edge });
+    id = step.id;
+  }
+  path.push({ id: start, edge: null });
+  return path.reverse();
 }
